@@ -152,6 +152,12 @@ test('previous and next year names exist in every language and are not Korean ou
       assert.match(value, /\{month\}/, `${language}.${key}`);
       if (language !== 'ko') assert.equal(/[가-힣]/.test(value), false, `${language}.${key}`);
     }
+    for (const key of ['dateWheelYear', 'dateWheelMonth', 'dateWheelDay']) {
+      const value = dictionaries[language][key];
+      assert.equal(typeof value, 'string', `${language}.${key}`);
+      assert.notEqual(value, '', `${language}.${key}`);
+      if (language !== 'ko') assert.equal(/[가-힣]/.test(value), false, `${language}.${key}`);
+    }
     assert.equal(dictionaries[language].weekdayNames.length, 7, language);
     if (language !== 'ko') {
       for (const name of dictionaries[language].weekdayNames) {
@@ -196,7 +202,64 @@ test('closed dates are zero-padded digits and the grid stays numeric', () => {
   assert.equal(dates.moveDateFocus(cells, focus, 'Enter'), null);
 });
 
-test('member dates use the app date picker and keep YYYY-MM-DD ids', () => {
+test('the wheel keeps month length, leap years, and the YYYY-MM-DD value', () => {
+  assert.equal(dates.isLeapYear(2024), true);
+  assert.equal(dates.isLeapYear(2000), true);
+  assert.equal(dates.isLeapYear(1900), false);
+  assert.equal(dates.isLeapYear(2026), false);
+  assert.equal(dates.daysInMonth(2026, 1), 31);
+  assert.equal(dates.daysInMonth(2026, 4), 30);
+  assert.equal(dates.daysInMonth(2026, 6), 30);
+  assert.equal(dates.daysInMonth(2026, 9), 30);
+  assert.equal(dates.daysInMonth(2026, 11), 30);
+  assert.equal(dates.daysInMonth(2026, 2), 28);
+  assert.equal(dates.daysInMonth(2024, 2), 29);
+  assert.equal(dates.daysInMonth(2000, 2), 29);
+  assert.equal(dates.daysInMonth(1900, 2), 28);
+  assert.equal(dates.wheelColumnValues('month', { year: 2026, month: 1, day: 1 }).length, 12);
+  assert.equal(dates.wheelColumnValues('day', { year: 2026, month: 2, day: 1 }).length, 28);
+  assert.equal(dates.wheelColumnValues('day', { year: 2024, month: 2, day: 1 }).length, 29);
+  assert.equal(dates.wheelColumnValues('day', { year: 2026, month: 1, day: 31 }).length, 31);
+  assert.equal(dates.wheelLabel('year', 2026), '2026');
+  assert.equal(dates.wheelLabel('month', 2), '02');
+  assert.equal(dates.wheelLabel('day', 5), '05');
+
+  const february = dates.setWheelPart({ year: 2026, month: 1, day: 31 }, 'month', 2);
+  assert.deepEqual(plain(february), { year: 2026, month: 2, day: 28 });
+  assert.equal(dates.formatDateValue(february.year, february.month, february.day), '2026-02-28');
+  assert.equal(dates.formatDateDisplay(february.year, february.month, february.day), '2026.02.28');
+
+  const leapDay = dates.setWheelPart({ year: 2024, month: 1, day: 31 }, 'month', 2);
+  assert.equal(leapDay.day, 29);
+  assert.equal(dates.formatDateValue(leapDay.year, leapDay.month, leapDay.day), '2024-02-29');
+  const nonLeap = dates.setWheelPart(leapDay, 'year', 2025);
+  assert.deepEqual(plain(nonLeap), { year: 2025, month: 2, day: 28 });
+  assert.equal(dates.formatDateValue(nonLeap.year, nonLeap.month, nonLeap.day), '2025-02-28');
+  assert.equal(dates.formatDateDisplay(nonLeap.year, nonLeap.month, nonLeap.day), '2025.02.28');
+
+  const original = { year: 2026, month: 1, day: 31 };
+  dates.setWheelPart(original, 'month', 2);
+  assert.deepEqual(plain(original), { year: 2026, month: 1, day: 31 });
+
+  assert.deepEqual(plain(dates.stepWheel({ year: 2026, month: 12, day: 15 }, 'month', 1)), {
+    year: 2026, month: 1, day: 15
+  });
+  assert.deepEqual(plain(dates.stepWheel({ year: 2026, month: 1, day: 1 }, 'month', -1)), {
+    year: 2026, month: 12, day: 1
+  });
+  assert.deepEqual(plain(dates.stepWheel({ year: 2026, month: 1, day: 31 }, 'day', 1)), {
+    year: 2026, month: 1, day: 1
+  });
+  assert.deepEqual(plain(dates.stepWheel({ year: 2024, month: 3, day: 31 }, 'month', -1)), {
+    year: 2024, month: 2, day: 29
+  });
+  assert.equal(dates.stepWheel({ year: dates.MIN_YEAR, month: 1, day: 1 }, 'year', -1).year, dates.MIN_YEAR);
+  assert.equal(dates.stepWheel({ year: dates.MAX_YEAR, month: 12, day: 31 }, 'year', 1).year, dates.MAX_YEAR);
+  assert.equal(dates.setWheelPart({ year: 2026, month: 5, day: 5 }, 'nope', 1), null);
+  assert.equal(dates.stepWheel({ year: 2026, month: 5, day: 5 }, 'nope', 1), null);
+});
+
+test('member dates use the year month day wheel and keep YYYY-MM-DD ids', () => {
   assert.equal(page.includes('type="date"'), false);
   assert.equal(page.includes('type="month"'), false);
   for (const id of ['startDate', 'expireDate', 'editStartDate', 'editExpireDate']) {
@@ -204,10 +267,23 @@ test('member dates use the app date picker and keep YYYY-MM-DD ids', () => {
     assert.match(page, new RegExp(`type="hidden" id="${id}"`));
     assert.match(page, new RegExp(`id="${id}Trigger"`));
     assert.match(page, new RegExp(`id="${id}Panel"`));
+    const panelStart = page.indexOf(`id="${id}Panel"`);
+    const panel = page.slice(panelStart, panelStart + 1800);
+    assert.match(panel, /class="date-wheel"/);
+    assert.match(panel, /data-column="year"/);
+    assert.match(panel, /data-column="month"/);
+    assert.match(panel, /data-column="day"/);
+    assert.equal(panel.includes('date-picker-grid'), false);
+    assert.equal(panel.includes('date-picker-weekdays'), false);
   }
   assert.match(page, /RememberDatePicker/);
+  assert.match(page, /scroll-snap-type:\s*y mandatory/);
+  assert.match(page, /stepWheel\(state, column, delta\)/);
+  assert.match(page, /setWheelPart\(state, column,/);
+  assert.match(page, /shiftMonth\(state, delta\)/);
+  assert.match(page, /ArrowUp/);
+  assert.match(page, /ArrowDown/);
   assert.match(page, /t\('weekdayNames'\)/);
-  assert.match(page, /t\('datePickerPrevMonth'/);
   assert.match(page, /getElementById\('startDate'\)\.addEventListener\('change'/);
   assert.match(page, /getElementById\('expireDate'\)\.value = addDays\(e\.target\.value \|\| getTodayDateOnly\(\), 30\)/);
   assert.match(page, /getElementById\('editStartDate'\)\.value = member\.startDate/);

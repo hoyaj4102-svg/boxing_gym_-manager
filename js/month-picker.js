@@ -74,8 +74,90 @@
     return null;
   }
 
+  function isLeapYear(year) {
+    const value = Number(year);
+    if (value % 400 === 0) return true;
+    if (value % 100 === 0) return false;
+    return value % 4 === 0;
+  }
+
+  // Gregorian month length. February follows the leap-year rule, including
+  // century years. This does not use Date, so years 1–99 stay real years.
   function daysInMonth(year, month) {
-    return new Date(year, month, 0).getDate();
+    const value = Number(month);
+    if (value === 2) return isLeapYear(year) ? 29 : 28;
+    if (value === 4 || value === 6 || value === 9 || value === 11) return 30;
+    return 31;
+  }
+
+  function clampDateParts(parts) {
+    let year = Math.trunc(Number(parts && parts.year));
+    let month = Math.trunc(Number(parts && parts.month));
+    let day = Math.trunc(Number(parts && parts.day));
+    if (!Number.isFinite(year)) year = MIN_YEAR;
+    if (!Number.isFinite(month)) month = 1;
+    if (!Number.isFinite(day)) day = 1;
+    year = Math.min(MAX_YEAR, Math.max(MIN_YEAR, year));
+    month = Math.min(12, Math.max(1, month));
+    const maxDay = daysInMonth(year, month);
+    day = Math.min(maxDay, Math.max(1, day));
+    return { year, month, day };
+  }
+
+  function wheelColumnValues(column, parts) {
+    const safe = clampDateParts(parts || { year: MIN_YEAR, month: 1, day: 1 });
+    const values = [];
+    if (column === 'year') {
+      for (let year = MIN_YEAR; year <= MAX_YEAR; year += 1) values.push(year);
+      return values;
+    }
+    if (column === 'month') {
+      for (let month = 1; month <= 12; month += 1) values.push(month);
+      return values;
+    }
+    if (column === 'day') {
+      const count = daysInMonth(safe.year, safe.month);
+      for (let day = 1; day <= count; day += 1) values.push(day);
+      return values;
+    }
+    return values;
+  }
+
+  function wheelLabel(column, value) {
+    const number = Number(value);
+    if (column === 'year') return String(number);
+    return pad2(number);
+  }
+
+  // Sets one wheel column and clamps the day to that month.
+  // January 31 moved to February becomes the 28th, or the 29th in a leap year.
+  function setWheelPart(parts, column, rawValue) {
+    const safe = clampDateParts(parts);
+    const value = Math.trunc(Number(rawValue));
+    if (!Number.isFinite(value)) return safe;
+    if (column === 'year') return clampDateParts({ year: value, month: safe.month, day: safe.day });
+    if (column === 'month') return clampDateParts({ year: safe.year, month: value, day: safe.day });
+    if (column === 'day') return clampDateParts({ year: safe.year, month: safe.month, day: value });
+    return null;
+  }
+
+  // Moves one column by delta. Month and day wrap inside their column.
+  // Year stops at MIN_YEAR and MAX_YEAR. Day is clamped when the month shrinks.
+  function stepWheel(parts, column, delta) {
+    const safe = clampDateParts(parts);
+    const step = Math.trunc(Number(delta));
+    if (!Number.isFinite(step) || step === 0) return safe;
+    if (column === 'year') return setWheelPart(safe, 'year', safe.year + step);
+    if (column === 'month') {
+      const month = ((safe.month - 1 + step) % 12 + 12) % 12 + 1;
+      return setWheelPart(safe, 'month', month);
+    }
+    if (column === 'day') {
+      const count = daysInMonth(safe.year, safe.month);
+      const day = ((safe.day - 1 + step) % count + count) % count + 1;
+      return setWheelPart(safe, 'day', day);
+    }
+    return null;
   }
 
   function parseDateValue(value) {
@@ -179,7 +261,13 @@
   global.RememberDatePicker = {
     MIN_YEAR,
     MAX_YEAR,
+    isLeapYear,
     daysInMonth,
+    clampDateParts,
+    wheelColumnValues,
+    wheelLabel,
+    setWheelPart,
+    stepWheel,
     parseDateValue,
     formatDateValue,
     formatDateDisplay,

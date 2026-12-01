@@ -1319,81 +1319,115 @@
       box-shadow: var(--shadow);
     }
 
-    .date-picker-nav {
+    .date-wheel {
+      --wheel-item: 40px;
+      --wheel-rows: 5;
+    }
+
+    .date-wheel-captions {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 8px;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 6px;
     }
 
-    .date-picker-heading {
-      min-width: 5.5rem;
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-      font-weight: 800;
-    }
-
-    .date-picker-nav-btn,
-    .date-picker-day {
-      min-height: 40px;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, .04);
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .date-picker-nav-btn {
-      min-width: 0;
-      padding: 0 4px;
-      font-size: .72rem;
-      white-space: nowrap;
-    }
-
-    .date-picker-nav-btn:disabled {
-      opacity: .35;
-      cursor: default;
-    }
-
-    .date-picker-weekdays,
-    .date-picker-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 2px;
-    }
-
-    .date-picker-weekday {
-      padding: 2px 0 6px;
+    .date-wheel-captions span {
+      overflow: hidden;
       color: var(--text-muted);
       font-size: .68rem;
       font-weight: 800;
       text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .date-picker-day {
-      background: transparent;
-      font-size: .82rem;
+    .date-wheel-columns {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 4px;
+      height: calc(var(--wheel-item) * var(--wheel-rows));
     }
 
-    .date-picker-day.is-outside {
-      color: var(--text-muted);
-      opacity: .4;
+    .date-wheel-col {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      user-select: none;
     }
 
-    .date-picker-day[aria-selected="true"] {
-      background: var(--accent);
-      color: #fff;
-      opacity: 1;
+    .date-wheel-col::-webkit-scrollbar {
+      display: none;
     }
 
-    .date-picker-trigger:focus-visible,
-    .date-picker-nav-btn:focus-visible,
-    .date-picker-day:focus-visible {
+    .date-wheel-pad,
+    .date-wheel-item {
+      height: var(--wheel-item);
+      flex: 0 0 var(--wheel-item);
+    }
+
+    .date-wheel-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: center;
+      color: var(--text);
+      font-size: 1.02rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .date-wheel-item[aria-selected="true"] {
+      font-weight: 800;
+    }
+
+    .date-wheel-highlight,
+    .date-wheel-fade {
+      position: absolute;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+    }
+
+    .date-wheel-highlight {
+      z-index: 0;
+      top: calc(var(--wheel-item) * 2);
+      height: var(--wheel-item);
+      border-top: 1px solid rgba(43, 92, 255, .85);
+      border-bottom: 1px solid rgba(43, 92, 255, .85);
+      border-radius: 8px;
+      background: rgba(43, 92, 255, .22);
+    }
+
+    .date-wheel-fade {
+      z-index: 2;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        var(--surface-card) 0%,
+        rgba(26, 36, 56, .15) 28%,
+        rgba(26, 36, 56, 0) 42%,
+        rgba(26, 36, 56, 0) 58%,
+        rgba(26, 36, 56, .15) 72%,
+        var(--surface-card) 100%
+      );
+    }
+
+    .date-picker-trigger:focus-visible {
       outline: 2px solid var(--brand-blue);
       outline-offset: 2px;
+    }
+
+    .date-wheel-col:focus-visible {
+      outline: none;
+      box-shadow: inset 0 0 0 2px var(--brand-blue);
     }
 
     .calendar-grid {
@@ -2423,7 +2457,7 @@
           <div class="panel-header">
             <div>
               <h2 data-i18n="registerTitle">회원 등록</h2>
-              <p class="panel-subtitle" data-i18n="registerSubtitle">등록일과 만기일을 달력에서 선택합니다.</p>
+              <p class="panel-subtitle" data-i18n="registerSubtitle">등록일과 만기일을 휠에서 선택합니다.</p>
             </div>
           </div>
           <div class="panel-body">
@@ -2449,13 +2483,20 @@
                   </button>
                   <input type="hidden" id="startDate" value="">
                   <div class="date-picker-panel" id="startDatePanel" role="dialog" aria-labelledby="startDateFieldLabel" hidden>
-                    <div class="date-picker-nav">
-                      <button type="button" class="date-picker-nav-btn" data-month-step="-1"></button>
-                      <span class="date-picker-heading"></span>
-                      <button type="button" class="date-picker-nav-btn" data-month-step="1"></button>
+                    <div class="date-wheel">
+                      <div class="date-wheel-captions">
+                        <span data-i18n="dateWheelYear">년</span>
+                        <span data-i18n="dateWheelMonth">월</span>
+                        <span data-i18n="dateWheelDay">일</span>
+                      </div>
+                      <div class="date-wheel-columns">
+                        <div class="date-wheel-col" data-column="year" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelYear"></div>
+                        <div class="date-wheel-col" data-column="month" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelMonth"></div>
+                        <div class="date-wheel-col" data-column="day" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelDay"></div>
+                        <div class="date-wheel-highlight" aria-hidden="true"></div>
+                        <div class="date-wheel-fade" aria-hidden="true"></div>
+                      </div>
                     </div>
-                    <div class="date-picker-weekdays"></div>
-                    <div class="date-picker-grid" role="grid"></div>
                   </div>
                 </div>
               </div>
@@ -2468,13 +2509,20 @@
                   </button>
                   <input type="hidden" id="expireDate" value="">
                   <div class="date-picker-panel" id="expireDatePanel" role="dialog" aria-labelledby="expireDateFieldLabel" hidden>
-                    <div class="date-picker-nav">
-                      <button type="button" class="date-picker-nav-btn" data-month-step="-1"></button>
-                      <span class="date-picker-heading"></span>
-                      <button type="button" class="date-picker-nav-btn" data-month-step="1"></button>
+                    <div class="date-wheel">
+                      <div class="date-wheel-captions">
+                        <span data-i18n="dateWheelYear">년</span>
+                        <span data-i18n="dateWheelMonth">월</span>
+                        <span data-i18n="dateWheelDay">일</span>
+                      </div>
+                      <div class="date-wheel-columns">
+                        <div class="date-wheel-col" data-column="year" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelYear"></div>
+                        <div class="date-wheel-col" data-column="month" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelMonth"></div>
+                        <div class="date-wheel-col" data-column="day" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelDay"></div>
+                        <div class="date-wheel-highlight" aria-hidden="true"></div>
+                        <div class="date-wheel-fade" aria-hidden="true"></div>
+                      </div>
                     </div>
-                    <div class="date-picker-weekdays"></div>
-                    <div class="date-picker-grid" role="grid"></div>
                   </div>
                 </div>
               </div>
@@ -2680,13 +2728,20 @@
                 </button>
                 <input type="hidden" id="editStartDate" value="">
                 <div class="date-picker-panel" id="editStartDatePanel" role="dialog" aria-labelledby="editStartDateFieldLabel" hidden>
-                  <div class="date-picker-nav">
-                    <button type="button" class="date-picker-nav-btn" data-month-step="-1"></button>
-                    <span class="date-picker-heading"></span>
-                    <button type="button" class="date-picker-nav-btn" data-month-step="1"></button>
+                  <div class="date-wheel">
+                    <div class="date-wheel-captions">
+                      <span data-i18n="dateWheelYear">년</span>
+                      <span data-i18n="dateWheelMonth">월</span>
+                      <span data-i18n="dateWheelDay">일</span>
+                    </div>
+                    <div class="date-wheel-columns">
+                      <div class="date-wheel-col" data-column="year" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelYear"></div>
+                      <div class="date-wheel-col" data-column="month" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelMonth"></div>
+                      <div class="date-wheel-col" data-column="day" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelDay"></div>
+                      <div class="date-wheel-highlight" aria-hidden="true"></div>
+                      <div class="date-wheel-fade" aria-hidden="true"></div>
+                    </div>
                   </div>
-                  <div class="date-picker-weekdays"></div>
-                  <div class="date-picker-grid" role="grid"></div>
                 </div>
               </div>
             </div>
@@ -2699,13 +2754,20 @@
                 </button>
                 <input type="hidden" id="editExpireDate" value="">
                 <div class="date-picker-panel" id="editExpireDatePanel" role="dialog" aria-labelledby="editExpireDateFieldLabel" hidden>
-                  <div class="date-picker-nav">
-                    <button type="button" class="date-picker-nav-btn" data-month-step="-1"></button>
-                    <span class="date-picker-heading"></span>
-                    <button type="button" class="date-picker-nav-btn" data-month-step="1"></button>
+                  <div class="date-wheel">
+                    <div class="date-wheel-captions">
+                      <span data-i18n="dateWheelYear">년</span>
+                      <span data-i18n="dateWheelMonth">월</span>
+                      <span data-i18n="dateWheelDay">일</span>
+                    </div>
+                    <div class="date-wheel-columns">
+                      <div class="date-wheel-col" data-column="year" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelYear"></div>
+                      <div class="date-wheel-col" data-column="month" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelMonth"></div>
+                      <div class="date-wheel-col" data-column="day" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelDay"></div>
+                      <div class="date-wheel-highlight" aria-hidden="true"></div>
+                      <div class="date-wheel-fade" aria-hidden="true"></div>
+                    </div>
                   </div>
-                  <div class="date-picker-weekdays"></div>
-                  <div class="date-picker-grid" role="grid"></div>
                 </div>
               </div>
             </div>
@@ -2830,6 +2892,9 @@
         calendarMonthNextYear: '다음 해 {year}',
         datePickerPrevMonth: '이전 달 {month}',
         datePickerNextMonth: '다음 달 {month}',
+        dateWheelYear: '년',
+        dateWheelMonth: '월',
+        dateWheelDay: '일',
         memberListTitle: '회원 목록',
         memberListSubtitle: '출석, PT, 만기, 메모를 빠르게 확인하고 수정합니다.',
         searchPlaceholder: '이름, 연락처, 주소, 메모 검색',
@@ -2840,7 +2905,7 @@
         filterAbsent14: '14일+ 미방문',
         filterAbsent30: '30일+ 미방문',
         registerTitle: '회원 등록',
-        registerSubtitle: '등록일과 만기일을 달력에서 선택합니다.',
+        registerSubtitle: '등록일과 만기일을 휠에서 선택합니다.',
         nameLabel: '이름',
         namePlaceholder: '홍길동',
         phoneLabel: '연락처',
@@ -3172,6 +3237,9 @@
         calendarMonthNextYear: 'Next year {year}',
         datePickerPrevMonth: 'Previous month {month}',
         datePickerNextMonth: 'Next month {month}',
+        dateWheelYear: 'Year',
+        dateWheelMonth: 'Month',
+        dateWheelDay: 'Day',
         memberListTitle: 'Member List',
         memberListSubtitle: 'Quickly review and edit attendance, PT, expiry, and notes.',
         searchPlaceholder: 'Search name, phone, address, or notes',
@@ -3182,7 +3250,7 @@
         filterAbsent14: '14+ days absent',
         filterAbsent30: '30+ days absent',
         registerTitle: 'Register Member',
-        registerSubtitle: 'Choose registration and expiry dates from the calendar.',
+        registerSubtitle: 'Choose the registration and expiry dates on the wheel.',
         nameLabel: 'Name',
         namePlaceholder: 'John Kim',
         phoneLabel: 'Phone',
@@ -3514,6 +3582,9 @@
         calendarMonthNextYear: 'Año siguiente {year}',
         datePickerPrevMonth: 'Mes anterior {month}',
         datePickerNextMonth: 'Mes siguiente {month}',
+        dateWheelYear: 'Año',
+        dateWheelMonth: 'Mes',
+        dateWheelDay: 'Día',
         memberListTitle: 'Lista de miembros',
         memberListSubtitle: 'Revisa y edita asistencia, PT, vencimiento y notas rápidamente.',
         searchPlaceholder: 'Buscar nombre, teléfono, dirección o notas',
@@ -3524,7 +3595,7 @@
         filterAbsent14: '14+ días ausente',
         filterAbsent30: '30+ días ausente',
         registerTitle: 'Registrar miembro',
-        registerSubtitle: 'Elige fecha de registro y vencimiento desde el calendario.',
+        registerSubtitle: 'Elige la fecha de registro y de vencimiento en la rueda.',
         nameLabel: 'Nombre',
         namePlaceholder: 'Juan Kim',
         phoneLabel: 'Teléfono',
@@ -3833,6 +3904,9 @@
         calendarMonthNextYear: 'Следующий год {year}',
         datePickerPrevMonth: 'Предыдущий месяц {month}',
         datePickerNextMonth: 'Следующий месяц {month}',
+        dateWheelYear: 'Год',
+        dateWheelMonth: 'Месяц',
+        dateWheelDay: 'День',
         memberListTitle: 'Список клиентов',
         memberListSubtitle: 'Быстро проверяйте и редактируйте посещения, PT, истечение и заметки.',
         searchPlaceholder: 'Поиск по имени, телефону, адресу или заметкам',
@@ -3843,7 +3917,7 @@
         filterAbsent14: '14+ дней отсутствует',
         filterAbsent30: '30+ дней отсутствует',
         registerTitle: 'Регистрация клиента',
-        registerSubtitle: 'Выберите дату регистрации и истечения в календаре.',
+        registerSubtitle: 'Выберите дату регистрации и истечения на колесе.',
         nameLabel: 'Имя',
         namePlaceholder: 'Иван Ким',
         phoneLabel: 'Телефон',
@@ -4152,6 +4226,9 @@
         calendarMonthNextYear: 'Дараагийн жил {year}',
         datePickerPrevMonth: 'Өмнөх сар {month}',
         datePickerNextMonth: 'Дараагийн сар {month}',
+        dateWheelYear: 'Жил',
+        dateWheelMonth: 'Сар',
+        dateWheelDay: 'Өдөр',
         memberListTitle: 'Гишүүдийн жагсаалт',
         memberListSubtitle: 'Ирц, PT, дуусах хугацаа, тэмдэглэлийг хурдан шалгаж засна.',
         searchPlaceholder: 'Нэр, утас, хаяг, тэмдэглэлээр хайх',
@@ -4162,7 +4239,7 @@
         filterAbsent14: '14+ хоног ирээгүй',
         filterAbsent30: '30+ хоног ирээгүй',
         registerTitle: 'Гишүүн бүртгэх',
-        registerSubtitle: 'Бүртгэлийн болон дуусах огноог календараас сонгоно.',
+        registerSubtitle: 'Бүртгэлийн болон дуусах огноог хүрдээр сонгоно.',
         nameLabel: 'Нэр',
         namePlaceholder: 'Бат',
         phoneLabel: 'Утас',
@@ -4471,6 +4548,9 @@
         calendarMonthNextYear: '下一年 {year}',
         datePickerPrevMonth: '上一月 {month}',
         datePickerNextMonth: '下一月 {month}',
+        dateWheelYear: '年',
+        dateWheelMonth: '月',
+        dateWheelDay: '日',
         memberListTitle: '会员列表',
         memberListSubtitle: '快速查看和编辑出勤、PT、到期日和备注。',
         searchPlaceholder: '搜索姓名、电话、地址或备注',
@@ -4481,7 +4561,7 @@
         filterAbsent14: '14天+未到访',
         filterAbsent30: '30天+未到访',
         registerTitle: '会员登记',
-        registerSubtitle: '从日历选择登记日和到期日。',
+        registerSubtitle: '在滚轮上选择登记日和到期日。',
         nameLabel: '姓名',
         namePlaceholder: '张三',
         phoneLabel: '联系方式',
@@ -4790,6 +4870,9 @@
         calendarMonthNextYear: 'अगला वर्ष {year}',
         datePickerPrevMonth: 'पिछला महीना {month}',
         datePickerNextMonth: 'अगला महीना {month}',
+        dateWheelYear: 'वर्ष',
+        dateWheelMonth: 'माह',
+        dateWheelDay: 'दिन',
         memberListTitle: 'सदस्य सूची',
         memberListSubtitle: 'उपस्थिति, PT, समाप्ति और नोट्स को जल्दी देखें और संपादित करें।',
         searchPlaceholder: 'नाम, फोन, पता या नोट खोजें',
@@ -4800,7 +4883,7 @@
         filterAbsent14: '14+ दिन अनुपस्थित',
         filterAbsent30: '30+ दिन अनुपस्थित',
         registerTitle: 'सदस्य पंजीकरण',
-        registerSubtitle: 'कैलेंडर से पंजीकरण और समाप्ति तारीख चुनें।',
+        registerSubtitle: 'पहिये से पंजीकरण और समाप्ति तारीख चुनें।',
         nameLabel: 'नाम',
         namePlaceholder: 'राहुल',
         phoneLabel: 'संपर्क',
@@ -5109,6 +5192,9 @@
         calendarMonthNextYear: 'Année suivante {year}',
         datePickerPrevMonth: 'Mois précédent {month}',
         datePickerNextMonth: 'Mois suivant {month}',
+        dateWheelYear: 'Année',
+        dateWheelMonth: 'Mois',
+        dateWheelDay: 'Jour',
         memberListTitle: 'Liste des membres',
         memberListSubtitle: 'Consultez et modifiez rapidement les présences, PT, échéances et notes.',
         searchPlaceholder: 'Rechercher nom, téléphone, adresse ou notes',
@@ -5119,7 +5205,7 @@
         filterAbsent14: '14+ jours absent',
         filterAbsent30: '30+ jours absent',
         registerTitle: 'Inscrire un membre',
-        registerSubtitle: "Choisissez la date d'inscription et la date d'échéance dans le calendrier.",
+        registerSubtitle: "Choisissez la date d'inscription et la date d'échéance sur la molette.",
         nameLabel: 'Nom',
         namePlaceholder: 'Jean Dupont',
         phoneLabel: 'Téléphone',
@@ -7321,6 +7407,7 @@
     let datePickerRendering = false;
     let datePickerSuppressClick = false;
     const DATE_PICKER_IDS = ['startDate', 'expireDate', 'editStartDate', 'editExpireDate'];
+    const DATE_WHEEL_COLUMNS = ['year', 'month', 'day'];
 
     function datePickerRoot(id) {
       return document.querySelector(`.date-picker[data-date-for="${id}"]`);
@@ -7345,7 +7432,7 @@
       DATE_PICKER_IDS.forEach(id => {
         syncDatePicker(id);
         const panel = datePickerPanel(id);
-        if (panel && !panel.hidden) renderDatePicker(id);
+        if (panel && !panel.hidden) positionDatePickerPanel(id);
       });
     }
 
@@ -7355,7 +7442,7 @@
       const trigger = root.querySelector('.date-picker-trigger');
       const rect = trigger.getBoundingClientRect();
       const margin = 8;
-      const width = Math.min(300, window.innerWidth - margin * 2);
+      const width = Math.min(340, window.innerWidth - margin * 2);
       panel.style.width = `${width}px`;
       let left = rect.left;
       if (left + width > window.innerWidth - margin) left = window.innerWidth - margin - width;
@@ -7370,47 +7457,130 @@
       panel.style.top = `${Math.round(top)}px`;
     }
 
-    function renderDatePicker(id) {
-      const picker = window.RememberDatePicker;
-      const panel = datePickerPanel(id);
-      const input = document.getElementById(id);
-      const state = datePickerViews.get(id);
-      const cells = picker.calendarCells(state.year, state.month);
-      const names = t('weekdayNames');
-      datePickerRendering = true;
-      panel.querySelector('.date-picker-weekdays').innerHTML = (Array.isArray(names) ? names : [])
-        .map(name => `<div class="date-picker-weekday">${escapeHtml(name)}</div>`)
-        .join('');
-      const previous = picker.shiftMonth({ year: state.year, month: state.month, day: 1 }, -1);
-      const next = picker.shiftMonth({ year: state.year, month: state.month, day: 1 }, 1);
-      const prevButton = panel.querySelector('[data-month-step="-1"]');
-      const nextButton = panel.querySelector('[data-month-step="1"]');
-      const prevLabel = picker.formatMonthDisplay(previous.year, previous.month);
-      const nextLabel = picker.formatMonthDisplay(next.year, next.month);
-      const samePrev = previous.year === state.year && previous.month === state.month;
-      const sameNext = next.year === state.year && next.month === state.month;
-      prevButton.textContent = samePrev ? '' : prevLabel;
-      nextButton.textContent = sameNext ? '' : nextLabel;
-      prevButton.disabled = samePrev;
-      nextButton.disabled = sameNext;
-      prevButton.setAttribute('aria-label', t('datePickerPrevMonth', { month: prevLabel }));
-      nextButton.setAttribute('aria-label', t('datePickerNextMonth', { month: nextLabel }));
-      panel.querySelector('.date-picker-heading').textContent = picker.formatMonthDisplay(state.year, state.month);
-      panel.querySelector('.date-picker-grid').innerHTML = cells.map(cell => {
-        const value = picker.formatDateValue(cell.year, cell.month, cell.day);
-        const selected = value === input.value;
-        const focused = value === state.focus;
-        return `<button type="button" class="date-picker-day${cell.inMonth ? '' : ' is-outside'}" data-date="${value}" role="gridcell" tabindex="${focused ? '0' : '-1'}" aria-selected="${selected ? 'true' : 'false'}" aria-label="${picker.formatDateDisplay(cell.year, cell.month, cell.day)}">${cell.day}</button>`;
-      }).join('');
-      datePickerRendering = false;
-      syncDatePicker(id);
+    function wheelColumn(id, column) {
+      return datePickerPanel(id).querySelector(`.date-wheel-col[data-column="${column}"]`);
     }
 
-    function focusDatePickerDay(id) {
+    function wheelItemHeight(col) {
+      const raw = getComputedStyle(col).getPropertyValue('--wheel-item').trim();
+      const parsed = parseFloat(raw);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 40;
+    }
+
+    function wheelColumnHtml(id, column, state) {
+      const picker = window.RememberDatePicker;
+      const values = picker.wheelColumnValues(column, state);
+      const selected = state[column];
+      const pad = '<div class="date-wheel-pad" aria-hidden="true"></div>';
+      const rows = new Array(values.length);
+      for (let i = 0; i < values.length; i += 1) {
+        const value = values[i];
+        const on = value === selected;
+        rows[i] = `<div class="date-wheel-item" role="option" data-value="${value}" aria-selected="${on ? 'true' : 'false'}"${on ? ` id="${id}-${column}-${value}"` : ''}>${picker.wheelLabel(column, value)}</div>`;
+      }
+      return pad + pad + rows.join('') + pad + pad;
+    }
+
+    function renderWheelColumn(id, column) {
+      const col = wheelColumn(id, column);
       const state = datePickerViews.get(id);
-      const panel = datePickerPanel(id);
-      const button = panel.querySelector(`.date-picker-day[data-date="${state.focus}"]`);
-      if (button) button.focus();
+      datePickerRendering = true;
+      col.dataset.syncing = '1';
+      col.innerHTML = wheelColumnHtml(id, column, state);
+      datePickerRendering = false;
+      window.requestAnimationFrame(() => {
+        col.dataset.syncing = '0';
+      });
+    }
+
+    function markWheelSelected(id, column) {
+      const col = wheelColumn(id, column);
+      const state = datePickerViews.get(id);
+      const value = state[column];
+      const current = col.querySelector('[aria-selected="true"]');
+      if (current && Number(current.dataset.value) === value) {
+        if (!current.id) current.id = `${id}-${column}-${value}`;
+        col.setAttribute('aria-activedescendant', current.id);
+        return;
+      }
+      if (current) {
+        current.setAttribute('aria-selected', 'false');
+        current.removeAttribute('id');
+      }
+      const item = col.querySelector(`[data-value="${value}"]`);
+      if (!item) return;
+      item.id = `${id}-${column}-${value}`;
+      item.setAttribute('aria-selected', 'true');
+      col.setAttribute('aria-activedescendant', item.id);
+    }
+
+    function scrollWheelColumn(col, column, value, behavior) {
+      const picker = window.RememberDatePicker;
+      const min = column === 'year' ? picker.MIN_YEAR : 1;
+      const top = (value - min) * wheelItemHeight(col);
+      if (Math.abs(col.scrollTop - top) < 1) return;
+      col.dataset.syncing = '1';
+      const smooth = behavior === 'smooth' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (smooth) {
+        col.scrollTo({ top, behavior: 'smooth' });
+        const release = () => {
+          col.dataset.syncing = '0';
+        };
+        col.addEventListener('scrollend', release, { once: true });
+        window.setTimeout(release, 400);
+      } else {
+        col.scrollTop = top;
+        window.requestAnimationFrame(() => {
+          col.dataset.syncing = '0';
+        });
+      }
+    }
+
+    function readCenteredValue(col, column, state) {
+      const picker = window.RememberDatePicker;
+      const index = Math.round(col.scrollTop / wheelItemHeight(col));
+      if (!Number.isFinite(index)) return null;
+      const min = column === 'year' ? picker.MIN_YEAR : 1;
+      const max = column === 'year'
+        ? picker.MAX_YEAR
+        : column === 'month'
+          ? 12
+          : picker.daysInMonth(state.year, state.month);
+      return Math.max(min, Math.min(max, min + index));
+    }
+
+    function setWheelState(id, parts, options = {}) {
+      const picker = window.RememberDatePicker;
+      const state = datePickerViews.get(id);
+      if (!state) return;
+      const next = picker.clampDateParts(parts);
+      const dayCountChanged = picker.daysInMonth(state.year, state.month) !== picker.daysInMonth(next.year, next.month);
+      const changed = state.year !== next.year || state.month !== next.month || state.day !== next.day;
+      state.year = next.year;
+      state.month = next.month;
+      state.day = next.day;
+      if (changed) commitDatePicker(id, picker.formatDateValue(next.year, next.month, next.day));
+      if (dayCountChanged) renderWheelColumn(id, 'day');
+      DATE_WHEEL_COLUMNS.forEach(column => markWheelSelected(id, column));
+      const behavior = options.behavior || 'auto';
+      if (options.scroll === 'all') {
+        DATE_WHEEL_COLUMNS.forEach(column => {
+          scrollWheelColumn(wheelColumn(id, column), column, state[column], behavior);
+        });
+        return;
+      }
+      if (options.scroll) {
+        scrollWheelColumn(wheelColumn(id, options.scroll), options.scroll, state[options.scroll], behavior);
+      }
+      if (dayCountChanged && options.scroll !== 'day') {
+        scrollWheelColumn(wheelColumn(id, 'day'), 'day', state.day, 'auto');
+      }
+    }
+
+    function focusWheelColumn(id, column) {
+      const col = wheelColumn(id, column);
+      col.tabIndex = 0;
+      col.focus({ preventScroll: true });
     }
 
     function openDatePicker(id) {
@@ -7422,18 +7592,23 @@
       const picker = window.RememberDatePicker;
       const input = document.getElementById(id);
       const parsed = picker.parseDateValue(input.value) || picker.parseDateValue(getTodayDateOnly());
-      datePickerViews.set(id, {
-        year: parsed.year,
-        month: parsed.month,
-        focus: picker.formatDateValue(parsed.year, parsed.month, parsed.day)
-      });
+      const state = { year: parsed.year, month: parsed.month, day: parsed.day };
+      datePickerViews.set(id, state);
       datePickerOpening = true;
       panel.hidden = false;
       document.body.appendChild(panel);
       datePickerRoot(id).querySelector('.date-picker-trigger').setAttribute('aria-expanded', 'true');
-      renderDatePicker(id);
+      DATE_WHEEL_COLUMNS.forEach(column => {
+        const col = wheelColumn(id, column);
+        col.tabIndex = 0;
+        renderWheelColumn(id, column);
+      });
+      panel.getBoundingClientRect();
+      DATE_WHEEL_COLUMNS.forEach(column => {
+        scrollWheelColumn(wheelColumn(id, column), column, state[column], 'auto');
+      });
       positionDatePickerPanel(id);
-      focusDatePickerDay(id);
+      focusWheelColumn(id, 'day');
       datePickerOpening = false;
     }
 
@@ -7442,6 +7617,11 @@
       const panel = datePickerPanel(id);
       if (!root || !panel || panel.hidden) return;
       panel.hidden = true;
+      panel.querySelectorAll('.date-wheel-col').forEach(col => {
+        col.innerHTML = '';
+        col.tabIndex = -1;
+        col.removeAttribute('aria-activedescendant');
+      });
       root.appendChild(panel);
       root.querySelector('.date-picker-trigger').setAttribute('aria-expanded', 'false');
       if (options.restoreFocus) root.querySelector('.date-picker-trigger').focus();
@@ -7455,21 +7635,6 @@
         input.dispatchEvent(new Event('change', { bubbles: true }));
       }
       syncDatePicker(id);
-    }
-
-    function showDatePickerMonth(id, delta) {
-      const picker = window.RememberDatePicker;
-      const state = datePickerViews.get(id);
-      const next = picker.shiftMonth({ year: state.year, month: state.month, day: 1 }, delta);
-      if (next.year === state.year && next.month === state.month) return;
-      const focus = picker.parseDateValue(state.focus);
-      const day = Math.min(focus ? focus.day : 1, picker.daysInMonth(next.year, next.month));
-      state.year = next.year;
-      state.month = next.month;
-      state.focus = picker.formatDateValue(next.year, next.month, day);
-      renderDatePicker(id);
-      positionDatePickerPanel(id);
-      focusDatePickerDay(id);
     }
 
     function bindDatePickers() {
@@ -7504,16 +7669,38 @@
           }
         });
 
+        panel.querySelectorAll('.date-wheel-col').forEach(col => {
+          col.addEventListener('pointerdown', (event) => {
+            col.dataset.pointerX = String(event.clientX);
+            col.dataset.pointerY = String(event.clientY);
+            if (document.activeElement !== col) col.focus({ preventScroll: true });
+          });
+
+          col.addEventListener('scroll', () => {
+            if (col.dataset.syncing === '1') return;
+            const state = datePickerViews.get(id);
+            if (!state) return;
+            const column = col.dataset.column;
+            const value = readCenteredValue(col, column, state);
+            if (value == null || state[column] === value) return;
+            const next = window.RememberDatePicker.setWheelPart(state, column, value);
+            const dayCountChanged = window.RememberDatePicker.daysInMonth(state.year, state.month)
+              !== window.RememberDatePicker.daysInMonth(next.year, next.month);
+            setWheelState(id, next, { scroll: dayCountChanged ? 'day' : null });
+          }, { passive: true });
+        });
+
         panel.addEventListener('click', (event) => {
-          const step = event.target.closest('[data-month-step]');
-          if (step && panel.contains(step)) {
-            showDatePickerMonth(id, Number(step.dataset.monthStep));
-            return;
-          }
-          const day = event.target.closest('.date-picker-day');
-          if (!day || !panel.contains(day)) return;
-          commitDatePicker(id, day.dataset.date);
-          closeDatePicker(id, { restoreFocus: true });
+          const item = event.target.closest('.date-wheel-item');
+          const col = event.target.closest('.date-wheel-col');
+          if (!item || !col || !panel.contains(col)) return;
+          const dx = event.clientX - Number(col.dataset.pointerX || event.clientX);
+          const dy = event.clientY - Number(col.dataset.pointerY || event.clientY);
+          if (Math.hypot(dx, dy) > 8) return;
+          const state = datePickerViews.get(id);
+          const column = col.dataset.column;
+          const next = window.RememberDatePicker.setWheelPart(state, column, Number(item.dataset.value));
+          setWheelState(id, next, { scroll: 'all', behavior: 'auto' });
         });
 
         panel.addEventListener('keydown', (event) => {
@@ -7522,27 +7709,40 @@
             closeDatePicker(id, { restoreFocus: true });
             return;
           }
+          const state = datePickerViews.get(id);
+          if (!state) return;
           if (event.key === 'PageUp' || event.key === 'PageDown') {
             event.preventDefault();
-            showDatePickerMonth(id, event.key === 'PageUp' ? -1 : 1);
+            const delta = event.key === 'PageUp' ? -1 : 1;
+            const next = window.RememberDatePicker.shiftMonth(state, delta);
+            setWheelState(id, next, { scroll: 'all', behavior: 'auto' });
             return;
           }
-          const day = event.target.closest('.date-picker-day');
-          if (!day) return;
-          if (event.key === 'Enter' || event.key === ' ') {
+          const col = event.target.closest('.date-wheel-col');
+          if (!col || !panel.contains(col)) return;
+          const column = col.dataset.column;
+          if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
             event.preventDefault();
-            commitDatePicker(id, day.dataset.date);
-            closeDatePicker(id, { restoreFocus: true });
+            const delta = event.key === 'ArrowUp' ? -1 : 1;
+            const next = window.RememberDatePicker.stepWheel(state, column, delta);
+            setWheelState(id, next, { scroll: column, behavior: 'auto' });
             return;
           }
-          const state = datePickerViews.get(id);
-          const cells = window.RememberDatePicker.calendarCells(state.year, state.month);
-          const moved = window.RememberDatePicker.moveDateFocus(cells, state.focus, event.key);
-          if (!moved) return;
-          event.preventDefault();
-          state.focus = moved;
-          renderDatePicker(id);
-          focusDatePickerDay(id);
+          if (event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            const values = window.RememberDatePicker.wheelColumnValues(column, state);
+            const value = event.key === 'Home' ? values[0] : values[values.length - 1];
+            const next = window.RememberDatePicker.setWheelPart(state, column, value);
+            setWheelState(id, next, { scroll: column, behavior: 'auto' });
+            return;
+          }
+          if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            const index = DATE_WHEEL_COLUMNS.indexOf(column);
+            const nextIndex = event.key === 'ArrowLeft' ? index - 1 : index + 1;
+            if (nextIndex < 0 || nextIndex >= DATE_WHEEL_COLUMNS.length) return;
+            event.preventDefault();
+            focusWheelColumn(id, DATE_WHEEL_COLUMNS[nextIndex]);
+          }
         });
 
         const onFocusOut = (event) => {
