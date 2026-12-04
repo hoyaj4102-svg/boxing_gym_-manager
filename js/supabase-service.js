@@ -20,6 +20,15 @@
     return error;
   }
 
+  function assertNewPassword(password, email) {
+    const policy = global.RememberPasswordPolicy;
+    if (!policy || typeof policy.validate !== 'function') {
+      throw serviceError('serviceNotConfigured');
+    }
+    const result = policy.validate(password, { email });
+    if (!result.ok) throw serviceError(result.key);
+  }
+
   function getConfig() {
     return global.SWEAT_MANAGER_SUPABASE || {};
   }
@@ -196,22 +205,33 @@
     return url.toString();
   }
 
-  async function signUp({ email, password, gymName, ownerName, phone, locale }) {
+  function signupAcquisition(acquisition) {
+    const helper = global.RememberAcquisition;
+    if (!helper || typeof helper.forSignup !== 'function') return null;
+    return helper.forSignup(acquisition);
+  }
+
+  async function signUp({ email, password, gymName, ownerName, phone, locale, acquisition }) {
     if (!STATE.client) throw serviceError('serviceNotConfigured');
+    assertNewPassword(password, email);
     const language = locale || 'ko';
+    const metadata = {
+      gym_name: gymName,
+      owner_name: ownerName || '',
+      phone: phone || '',
+      // Display language only. Never used for authorization.
+      locale: language
+    };
+    // Sanitized attribution only. The helper drops raw queries and contact fields.
+    const source = signupAcquisition(acquisition);
+    if (source) metadata.acquisition = source;
 
     const { data, error } = await STATE.client.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: authRedirectTo('/login', language),
-        data: {
-          gym_name: gymName,
-          owner_name: ownerName || '',
-          phone: phone || '',
-          // Display language only. Never used for authorization.
-          locale: language
-        }
+        data: metadata
       }
     });
 
@@ -253,6 +273,8 @@
 
   async function updatePassword(newPassword) {
     if (!STATE.client) throw serviceError('serviceNotConfigured');
+    const email = STATE.user && STATE.user.email;
+    assertNewPassword(newPassword, email);
     const { data, error } = await STATE.client.auth.updateUser({ password: newPassword });
     if (error) throw error;
     return data;
