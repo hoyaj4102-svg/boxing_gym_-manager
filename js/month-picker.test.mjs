@@ -253,10 +253,77 @@ test('the wheel keeps month length, leap years, and the YYYY-MM-DD value', () =>
   assert.deepEqual(plain(dates.stepWheel({ year: 2024, month: 3, day: 31 }, 'month', -1)), {
     year: 2024, month: 2, day: 29
   });
-  assert.equal(dates.stepWheel({ year: dates.MIN_YEAR, month: 1, day: 1 }, 'year', -1).year, dates.MIN_YEAR);
-  assert.equal(dates.stepWheel({ year: dates.MAX_YEAR, month: 12, day: 31 }, 'year', 1).year, dates.MAX_YEAR);
+  assert.equal(dates.stepWheel({ year: dates.WHEEL_MIN_YEAR, month: 1, day: 1 }, 'year', -1).year, dates.WHEEL_MIN_YEAR);
+  assert.equal(dates.stepWheel({ year: dates.WHEEL_MAX_YEAR, month: 12, day: 31 }, 'year', 1).year, dates.WHEEL_MAX_YEAR);
   assert.equal(dates.setWheelPart({ year: 2026, month: 5, day: 5 }, 'nope', 1), null);
   assert.equal(dates.stepWheel({ year: 2026, month: 5, day: 5 }, 'nope', 1), null);
+});
+
+test('the year wheel is 1900 through 2100 and every year stores four digits', () => {
+  assert.equal(dates.WHEEL_MIN_YEAR, 1900);
+  assert.equal(dates.WHEEL_MAX_YEAR, 2100);
+  const years = dates.wheelColumnValues('year', { year: 2026, month: 6, day: 15 });
+  assert.equal(years[0], 1900);
+  assert.equal(years[years.length - 1], 2100);
+  assert.equal(years.length, 201);
+  assert.equal(dates.wheelLabel('year', 1900), '1900');
+  assert.equal(dates.wheelLabel('year', 2100), '2100');
+
+  assert.deepEqual(plain(dates.clampDateParts({ year: 5, month: 3, day: 9 })), {
+    year: 1900, month: 3, day: 9
+  });
+  assert.deepEqual(plain(dates.clampDateParts({ year: 1899, month: 12, day: 31 })), {
+    year: 1900, month: 12, day: 31
+  });
+  assert.deepEqual(plain(dates.clampDateParts({ year: 2101, month: 1, day: 1 })), {
+    year: 2100, month: 1, day: 1
+  });
+  assert.deepEqual(plain(dates.clampDateParts({ year: 9999, month: 2, day: 29 })), {
+    year: 2100, month: 2, day: 28
+  });
+  assert.deepEqual(plain(dates.setWheelPart({ year: 2026, month: 8, day: 4 }, 'year', 1)), {
+    year: 1900, month: 8, day: 4
+  });
+  assert.equal(dates.stepWheel({ year: 1900, month: 6, day: 1 }, 'year', -5).year, 1900);
+  assert.equal(dates.stepWheel({ year: 2100, month: 6, day: 1 }, 'year', 5).year, 2100);
+
+  const home = dates.wheelColumnValues('year', { year: 2026, month: 1, day: 1 })[0];
+  const end = dates.wheelColumnValues('year', { year: 2026, month: 1, day: 1 }).at(-1);
+  assert.equal(dates.setWheelPart({ year: 2026, month: 4, day: 2 }, 'year', home).year, 1900);
+  assert.equal(dates.setWheelPart({ year: 2026, month: 4, day: 2 }, 'year', end).year, 2100);
+
+  for (const year of years) {
+    const stored = dates.formatDateValue(year, 6, 15);
+    assert.match(stored, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(dates.parseDateValue(stored).year, year);
+    assert.equal(stored, dates.formatDateValue(dates.parseDateValue(stored).year, 6, 15));
+  }
+
+  assert.equal(dates.isLeapYear(2024), true);
+  assert.equal(dates.isLeapYear(2000), true);
+  assert.equal(dates.isLeapYear(1900), false);
+  assert.equal(dates.isLeapYear(2100), false);
+  assert.equal(dates.daysInMonth(2024, 2), 29);
+  assert.equal(dates.daysInMonth(2000, 2), 29);
+  assert.equal(dates.daysInMonth(1900, 2), 28);
+  assert.equal(dates.daysInMonth(2100, 2), 28);
+  const leapDay = { year: 2024, month: 2, day: 29 };
+  assert.deepEqual(plain(dates.setWheelPart(leapDay, 'year', 2000)), { year: 2000, month: 2, day: 29 });
+  assert.equal(dates.formatDateValue(2000, 2, 29), '2000-02-29');
+  assert.deepEqual(plain(dates.parseDateValue('2000-02-29')), { year: 2000, month: 2, day: 29 });
+  assert.deepEqual(plain(dates.parseDateValue('2024-02-29')), { year: 2024, month: 2, day: 29 });
+  assert.deepEqual(plain(dates.setWheelPart(leapDay, 'year', 1900)), { year: 1900, month: 2, day: 28 });
+  assert.equal(dates.formatDateValue(1900, 2, 28), '1900-02-28');
+  assert.deepEqual(plain(dates.setWheelPart(leapDay, 'year', 2100)), { year: 2100, month: 2, day: 28 });
+  assert.equal(dates.formatDateValue(2100, 2, 28), '2100-02-28');
+  assert.equal(dates.parseDateValue('1900-02-29'), null);
+  assert.equal(dates.parseDateValue('2100-02-29'), null);
+  assert.deepEqual(plain(dates.shiftWheelMonth({ year: 1900, month: 1, day: 15 }, -1)), {
+    year: 1900, month: 1, day: 15
+  });
+  assert.deepEqual(plain(dates.shiftWheelMonth({ year: 2100, month: 12, day: 15 }, 1)), {
+    year: 2100, month: 12, day: 15
+  });
 });
 
 test('member dates use the year month day wheel and keep YYYY-MM-DD ids', () => {
@@ -280,7 +347,10 @@ test('member dates use the year month day wheel and keep YYYY-MM-DD ids', () => 
   assert.match(page, /scroll-snap-type:\s*y mandatory/);
   assert.match(page, /stepWheel\(state, column, delta\)/);
   assert.match(page, /setWheelPart\(state, column,/);
-  assert.match(page, /shiftMonth\(state, delta\)/);
+  assert.match(page, /shiftWheelMonth\(state, delta\)/);
+  assert.match(page, /WHEEL_MIN_YEAR/);
+  assert.match(page, /WHEEL_MAX_YEAR/);
+  assert.match(page, /clampDateParts\(/);
   assert.match(page, /ArrowUp/);
   assert.match(page, /ArrowDown/);
   assert.match(page, /t\('weekdayNames'\)/);

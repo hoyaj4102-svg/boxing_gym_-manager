@@ -7421,11 +7421,20 @@
       const input = document.getElementById(id);
       const root = datePickerRoot(id);
       if (!input || !root) return;
-      const parsed = window.RememberDatePicker.parseDateValue(input.value);
+      const picker = window.RememberDatePicker;
+      const parsed = picker.parseDateValue(input.value);
       const display = root.querySelector('.date-picker-value');
-      display.textContent = parsed
-        ? window.RememberDatePicker.formatDateDisplay(parsed.year, parsed.month, parsed.day)
-        : '';
+      if (!parsed) {
+        display.textContent = '';
+        return;
+      }
+      const clamped = picker.clampDateParts(parsed);
+      const stored = picker.formatDateValue(clamped.year, clamped.month, clamped.day);
+      display.textContent = picker.formatDateDisplay(clamped.year, clamped.month, clamped.day);
+      if (input.value !== stored) {
+        input.value = stored;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
     }
 
     function refreshOpenDatePickers() {
@@ -7516,7 +7525,7 @@
 
     function scrollWheelColumn(col, column, value, behavior) {
       const picker = window.RememberDatePicker;
-      const min = column === 'year' ? picker.MIN_YEAR : 1;
+      const min = column === 'year' ? picker.WHEEL_MIN_YEAR : 1;
       const top = (value - min) * wheelItemHeight(col);
       if (Math.abs(col.scrollTop - top) < 1) return;
       col.dataset.syncing = '1';
@@ -7540,9 +7549,9 @@
       const picker = window.RememberDatePicker;
       const index = Math.round(col.scrollTop / wheelItemHeight(col));
       if (!Number.isFinite(index)) return null;
-      const min = column === 'year' ? picker.MIN_YEAR : 1;
+      const min = column === 'year' ? picker.WHEEL_MIN_YEAR : 1;
       const max = column === 'year'
-        ? picker.MAX_YEAR
+        ? picker.WHEEL_MAX_YEAR
         : column === 'month'
           ? 12
           : picker.daysInMonth(state.year, state.month);
@@ -7591,10 +7600,14 @@
       if (!panel.hidden) return;
       const picker = window.RememberDatePicker;
       const input = document.getElementById(id);
-      const parsed = picker.parseDateValue(input.value) || picker.parseDateValue(getTodayDateOnly());
+      const parsed = picker.clampDateParts(
+        picker.parseDateValue(input.value) || picker.parseDateValue(getTodayDateOnly())
+      );
       const state = { year: parsed.year, month: parsed.month, day: parsed.day };
       datePickerViews.set(id, state);
       datePickerOpening = true;
+      const stored = picker.formatDateValue(state.year, state.month, state.day);
+      if (input.value !== stored) commitDatePicker(id, stored);
       panel.hidden = false;
       document.body.appendChild(panel);
       datePickerRoot(id).querySelector('.date-picker-trigger').setAttribute('aria-expanded', 'true');
@@ -7714,7 +7727,7 @@
           if (event.key === 'PageUp' || event.key === 'PageDown') {
             event.preventDefault();
             const delta = event.key === 'PageUp' ? -1 : 1;
-            const next = window.RememberDatePicker.shiftMonth(state, delta);
+            const next = window.RememberDatePicker.shiftWheelMonth(state, delta);
             setWheelState(id, next, { scroll: 'all', behavior: 'auto' });
             return;
           }
