@@ -3,6 +3,7 @@ import {
   environmentFromOrigin,
   FILTERED,
 } from "../../../js/sentry-privacy.mjs";
+import { serveWithSentry, useSentryClientForTests } from "./sentry.ts";
 
 const fakePassword = "fake-password-not-real";
 const fakeJwt = "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJmYWtlLXVzZXIifQ.fakeSignatureValueNotASecret";
@@ -51,4 +52,34 @@ Deno.test("deno environment tagging matches the exact production origins first",
     throw new Error("other vercel.app host was not tagged preview");
   }
   if (environmentFromOrigin("", "") !== "unknown") throw new Error("missing origin was not unknown");
+});
+
+Deno.test("handler still returns its response when Sentry init throws", async () => {
+  useSentryClientForTests({
+    init() {
+      throw new Error("simulated sentry init failure");
+    },
+    captureException() {
+      throw new Error("simulated sentry capture failure");
+    },
+    flush() {
+      return Promise.reject(new Error("simulated sentry flush failure"));
+    },
+  }, "https://example-public-key@example.test/1");
+  let ran = false;
+  try {
+    const wrapped = serveWithSentry(async () => {
+      ran = true;
+      return new Response("billing-ok", { status: 200 });
+    });
+    const response = await wrapped(new Request("https://example.test/confirm-billing-auth", {
+      method: "POST",
+    }));
+    if (!ran) throw new Error("handler did not run");
+    if (response.status !== 200) throw new Error(`status changed: ${response.status}`);
+    const body = await response.text();
+    if (body !== "billing-ok") throw new Error(`body changed: ${body}`);
+  } finally {
+    useSentryClientForTests(null);
+  }
 });

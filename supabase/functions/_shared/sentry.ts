@@ -26,8 +26,10 @@ type SentryModule = {
 const edgeContext = new AsyncLocalStorage<EdgeContext>();
 let loadPromise: Promise<SentryModule | null> | null = null;
 let initialized = false;
+let dsnOverride: string | undefined;
 
 function dsn() {
+  if (dsnOverride !== undefined) return dsnOverride;
   return Deno.env.get("SENTRY_DSN") || "";
 }
 
@@ -57,27 +59,41 @@ function applyEdgeContext(event: Record<string, unknown>) {
 }
 
 async function ensureClient(): Promise<SentryModule | null> {
-  const sentry = await loadSentry();
-  if (!sentry || initialized) return sentry;
-  const releaseId = release();
-  sentry.init({
-    dsn: dsn(),
-    release: releaseId || undefined,
-    sendDefaultPii: false,
-    tracesSampleRate: TRACES_SAMPLE_RATE,
-    // Supabase reuses isolates and the Deno SDK does not separate Deno.serve
-    // scopes. Leave automatic integrations off and attach context per request.
-    defaultIntegrations: false,
-    beforeSend(event: Record<string, unknown>) {
-      return scrubSentryEvent(applyEdgeContext(event));
-    },
-    beforeSendTransaction(event: Record<string, unknown>) {
-      return scrubSentryTransaction(applyEdgeContext(event));
-    },
-    beforeBreadcrumb,
-  });
-  initialized = true;
-  return sentry;
+  try {
+    const sentry = await loadSentry();
+    if (!sentry || initialized) return sentry;
+    const releaseId = release();
+    sentry.init({
+      dsn: dsn(),
+      release: releaseId || undefined,
+      sendDefaultPii: false,
+      tracesSampleRate: TRACES_SAMPLE_RATE,
+      // Supabase reuses isolates and the Deno SDK does not separate Deno.serve
+      // scopes. Leave automatic integrations off and attach context per request.
+      defaultIntegrations: false,
+      beforeSend(event: Record<string, unknown>) {
+        return scrubSentryEvent(applyEdgeContext(event));
+      },
+      beforeSendTransaction(event: Record<string, unknown>) {
+        return scrubSentryTransaction(applyEdgeContext(event));
+      },
+      beforeBreadcrumb,
+    });
+    initialized = true;
+    return sentry;
+  } catch {
+    return null;
+  }
+}
+
+// Tests install a fake client so init can throw without loading the SDK.
+export function useSentryClientForTests(
+  client: SentryModule | null,
+  dsnValue?: string,
+): void {
+  initialized = false;
+  loadPromise = client ? Promise.resolve(client) : null;
+  dsnOverride = dsnValue;
 }
 
 export async function reportEdgeException(error: unknown): Promise<void> {
@@ -97,7 +113,11 @@ export function serveWithSentry(
 ): (req: Request) => Promise<Response> {
   return async (req) => {
     if (!dsn()) return await handler(req);
-    await ensureClient();
+    try {
+      await ensureClient();
+    } catch {
+      // A broken Sentry client must not turn the request into a 500.
+    }
     const context = {
       environment: environmentFromOrigin(
         req.headers.get("origin"),
