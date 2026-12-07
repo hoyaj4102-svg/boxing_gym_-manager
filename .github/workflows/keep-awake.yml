@@ -1,0 +1,40 @@
+name: Keep-awake (trial)
+
+# Trial only. Do not add a production schedule without a separate Founder approval.
+# Official GitHub docs: scheduled workflows run only on the default branch, so a
+# schedule in this Draft still would not run until the file is on main. It is
+# omitted anyway so nothing is scheduled by merging unless a later change adds it.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Dry run only. This does not call Supabase.
+        required: true
+        default: dry-run
+        type: choice
+        options:
+          - dry-run
+
+jobs:
+  dry-run:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 22.23.4
+          package-manager-cache: false
+
+      - name: Run keep-awake dry run
+        env:
+          KEEP_AWAKE_MODE: dry-run
+        run: node scripts/keep-awake.mjs
