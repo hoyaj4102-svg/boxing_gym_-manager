@@ -634,6 +634,79 @@
     .auth-message.error { color: var(--danger); }
     .auth-message.success { color: var(--success); }
 
+    .auth-demo {
+      margin-top: 14px;
+    }
+
+    .auth-demo[hidden] { display: none !important; }
+
+    .auth-demo .btn {
+      width: 100%;
+      min-height: 48px;
+      border: 1.5px solid rgba(43, 92, 255, .75);
+      background: rgba(43, 92, 255, .12);
+      color: var(--text);
+      font-size: .92rem;
+    }
+
+    .demo-banner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 260;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+      border: 0;
+      border-bottom: 1px solid rgba(250, 204, 21, .5);
+      border-radius: 0;
+      background: #1c1504;
+      color: #fde68a;
+    }
+
+    .app.demo-open {
+      padding-top: calc(78px + env(safe-area-inset-top, 0px));
+    }
+
+    html:has(.app.demo-open) {
+      scroll-padding-top: calc(86px + env(safe-area-inset-top, 0px));
+    }
+
+    .app.demo-open #billingPanel,
+    .app.demo-open #billingPanel .panel-header,
+    .app.demo-open #billingPanel .billing-row:first-child {
+      scroll-margin-top: calc(86px + env(safe-area-inset-top, 0px));
+    }
+
+    .demo-banner[hidden] { display: none !important; }
+
+    .demo-banner p {
+      margin: 0;
+      font-weight: 800;
+      font-size: .92rem;
+    }
+
+    .demo-banner .btn {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    #subscribeButton.is-demo-locked {
+      opacity: 0.72;
+      cursor: not-allowed;
+      background: #3a3320;
+      color: #fde68a;
+    }
+
+    @media (max-width: 760px) {
+      .demo-banner .btn { width: 100%; }
+    }
+
     .signup-only[hidden],
     .login-only[hidden],
     .reset-only[hidden],
@@ -2279,11 +2352,18 @@
         </div>
         <button type="submit" class="btn btn-primary" id="authSubmitButton" data-i18n="authSubmitLogin">로그인</button>
       </form>
+      <div class="auth-demo" id="demoEntry" hidden>
+        <button type="button" class="btn" id="demoEnterButton" data-i18n="demoTryButton" disabled>로그인 없이 체험하기</button>
+      </div>
       <p class="auth-message" id="authMessage"></p>
     </div>
   </div>
 
   <div class="app" id="appShell" hidden>
+    <div class="demo-banner" id="demoBanner" hidden role="region">
+      <p data-i18n="demoBanner">체험 중 · 저장 안 됨</p>
+      <button type="button" class="btn btn-primary btn-sm" id="demoSignupButton" data-i18n="demoSignupButton">가입하고 내 체육관 시작하기</button>
+    </div>
     <header>
       <div class="brand-lockup">
         <h1 class="brand-wordmark" aria-label="re;member">
@@ -2470,7 +2550,7 @@
               </div>
               <div class="field">
                 <label for="phone" data-i18n="phoneLabel">연락처</label>
-                <input type="tel" id="phone" placeholder="010-1234-5678" data-i18n-placeholder="phonePlaceholder" autocomplete="tel" required>
+                <input type="tel" id="phone" placeholder="010-0000-0000" data-i18n-placeholder="phonePlaceholder" autocomplete="tel" required>
               </div>
               <div class="field form-full">
                 <label for="address" data-i18n="addressLabel">주소</label>
@@ -2857,6 +2937,7 @@
   <script src="./js/language.js"></script>
   <script src="./js/month-picker.js"></script>
   <script src="./js/acquisition.js"></script>
+  <script src="./js/demo-data.js"></script>
   <script>
     const STORAGE_KEY = 'boxing_gym_members'; // legacy local-only migration source
     const LANGUAGE_KEY = 'boxing_gym_language';
@@ -2929,6 +3010,12 @@
         dataSubtitle: 'Supabase에 저장되며 백업 파일로 저장하거나 복원할 수 있습니다.',
         authTitle: '체육관 로그인',
         authLead: '체육관 계정으로 로그인하면 회원 데이터가 안전하게 분리 저장됩니다.',
+        demoTryButton: '로그인 없이 체험하기',
+        demoBanner: '체험 중 · 저장 안 됨',
+        demoSignupButton: '가입하고 내 체육관 시작하기',
+        demoBillingDisabled: '체험에서는 결제가 없어요',
+        demoPlanLabel: '체험',
+        demoDataLocked: '체험 중에는 저장되지 않아요',
         authTabLogin: '로그인',
         authTabSignup: '회원가입',
         authTabReset: '비밀번호',
@@ -3079,7 +3166,7 @@
         registerHint: "빠른 등록",
         memberListHint: "검색 및 상세",
         authPhonePlaceholder: "010-0000-0000",
-        phonePlaceholder: "010-1234-5678",
+        phonePlaceholder: "010-0000-0000",
         installGuideTitle: "📱 Re;Member를 휴대폰에 설치하세요",
         installGuideDescription: "홈 화면에 추가하면 매일 앱처럼 바로 사용할 수 있습니다.",
         installGuideIphoneButton: "iPhone 설치 방법",
@@ -3274,6 +3361,12 @@
         dataSubtitle: 'Saved in Supabase. Back up or restore with a backup file.',
         authTitle: 'Gym login',
         authLead: 'Sign in with your gym account. Member data is isolated per gym.',
+        demoTryButton: 'Try without logging in',
+        demoBanner: 'Demo · nothing is saved',
+        demoSignupButton: 'Sign up and start your gym',
+        demoBillingDisabled: 'Payments are off in the demo',
+        demoPlanLabel: 'Demo',
+        demoDataLocked: 'Nothing is saved during the demo',
         authTabLogin: 'Login',
         authTabSignup: 'Sign up',
         authTabReset: 'Password',
@@ -3619,6 +3712,12 @@
         dataSubtitle: 'Guardado en Supabase. Crea o restaura una copia de seguridad.',
         authTitle: 'Inicio de sesión del gimnasio',
         authLead: 'Inicia sesión con la cuenta del gimnasio. Los datos se separan por gimnasio.',
+        demoTryButton: 'Probar sin iniciar sesión',
+        demoBanner: 'Demo · no se guarda nada',
+        demoSignupButton: 'Regístrate y abre tu gimnasio',
+        demoBillingDisabled: 'En la demo no hay pagos',
+        demoPlanLabel: 'Demo',
+        demoDataLocked: 'En la demo no se guarda nada',
         authTabLogin: 'Entrar',
         authTabSignup: 'Registro',
         authTabReset: 'Contraseña',
@@ -3941,6 +4040,12 @@
         dataSubtitle: 'Данные в Supabase. Можно создать или восстановить резервную копию.',
         authTitle: 'Вход в зал',
         authLead: 'Войдите в аккаунт зала. Данные разделены по залам.',
+        demoTryButton: 'Попробовать без входа',
+        demoBanner: 'Демо · ничего не сохраняется',
+        demoSignupButton: 'Зарегистрироваться и открыть зал',
+        demoBillingDisabled: 'В демо нет оплаты',
+        demoPlanLabel: 'Демо',
+        demoDataLocked: 'В демо ничего не сохраняется',
         authTabLogin: 'Вход',
         authTabSignup: 'Регистрация',
         authTabReset: 'Пароль',
@@ -4263,6 +4368,12 @@
         dataSubtitle: 'Supabase-д хадгална. Нөөц файл үүсгэж эсвэл сэргээнэ.',
         authTitle: 'Гимназийн нэвтрэлт',
         authLead: 'Гимназийн бүртгэлээр нэвтэрнэ. Өгөгдөл гимназиар тусгаарлагдана.',
+        demoTryButton: 'Нэвтрэхгүй турших',
+        demoBanner: 'Туршилт · хадгалахгүй',
+        demoSignupButton: 'Бүртгүүлж заалаа эхлүүлэх',
+        demoBillingDisabled: 'Туршилтад төлбөр байхгүй',
+        demoPlanLabel: 'Туршилт',
+        demoDataLocked: 'Туршилтын үед хадгалахгүй',
         authTabLogin: 'Нэвтрэх',
         authTabSignup: 'Бүртгүүлэх',
         authTabReset: 'Нууц үг',
@@ -4585,6 +4696,12 @@
         dataSubtitle: '数据保存在 Supabase，可保存或恢复备份文件。',
         authTitle: '健身房登录',
         authLead: '使用健身房账号登录后，会员数据会按健身房隔离保存。',
+        demoTryButton: '免登录试用',
+        demoBanner: '试用中 · 不会保存',
+        demoSignupButton: '注册并开始我的健身房',
+        demoBillingDisabled: '试用中没有付款',
+        demoPlanLabel: '试用',
+        demoDataLocked: '试用中不会保存',
         authTabLogin: '登录',
         authTabSignup: '注册',
         authTabReset: '密码',
@@ -4907,6 +5024,12 @@
         dataSubtitle: 'Supabase में सेव; बैकअप फाइल सेव या रिस्टोर करें।',
         authTitle: 'जिम लॉगिन',
         authLead: 'जिम अकाउंट से लॉगिन करें। सदस्य डेटा जिम के अनुसार अलग रहता है।',
+        demoTryButton: 'बिना लॉगिन आज़माएँ',
+        demoBanner: 'डेमो · कुछ सहेजा नहीं जाता',
+        demoSignupButton: 'साइन अप करें और अपना जिम शुरू करें',
+        demoBillingDisabled: 'डेमो में भुगतान नहीं है',
+        demoPlanLabel: 'डेमो',
+        demoDataLocked: 'डेमो में कुछ सहेजा नहीं जाता',
         authTabLogin: 'लॉगिन',
         authTabSignup: 'साइन अप',
         authTabReset: 'पासवर्ड',
@@ -5229,6 +5352,12 @@
         dataSubtitle: 'Enregistré sur Supabase. Sauvegardez ou restaurez avec un fichier de sauvegarde.',
         authTitle: 'Connexion salle',
         authLead: 'Connectez-vous avec le compte de la salle. Les données sont isolées par salle.',
+        demoTryButton: 'Essayer sans connexion',
+        demoBanner: 'Démo · rien n\'est enregistré',
+        demoSignupButton: 'Créer un compte et ouvrir votre salle',
+        demoBillingDisabled: 'Pas de paiement dans la démo',
+        demoPlanLabel: 'Démo',
+        demoDataLocked: 'Rien n\'est enregistré pendant la démo',
         authTabLogin: 'Connexion',
         authTabSignup: 'Inscription',
         authTabReset: 'Mot de passe',
@@ -5505,6 +5634,7 @@
     let paymentHistoryRows = [];
     let paymentHistoryState = 'idle';
     let isSubscribing = false;
+    let toastTimer = null;
     let installGuidePlatform = 'iphone';
     let installGuideStep = 0;
     let installGuideOpenedManually = false;
@@ -5587,6 +5717,7 @@
 
     async function syncAccountLocale(language) {
       if (!window.SweatManagerDB || typeof SweatManagerDB.updateLocale !== 'function') return;
+      if (isDemoMode()) return;
       if (!SweatManagerDB.getUser()) return;
       try {
         await SweatManagerDB.updateLocale(language);
@@ -5631,6 +5762,7 @@
       refreshOpenDatePickers();
       const installSteps = document.getElementById('installGuideSteps');
       if (installSteps && !installSteps.hidden) renderInstallGuideStep();
+      if (isDemoMode()) renderDemoBillingLocked();
     }
 
     function setLanguage(language, options = {}) {
@@ -5683,6 +5815,130 @@
 
     function saveMembers() {
       // Members are persisted in Supabase. No localStorage writes for gym data.
+    }
+
+    function isDemoMode() {
+      return Boolean(window.RememberDemo && RememberDemo.isActive());
+    }
+
+    function syncDemoEntry() {
+      const entry = document.getElementById('demoEntry');
+      const button = document.getElementById('demoEnterButton');
+      const gate = window.RememberDemo && typeof RememberDemo.startupGate === 'function'
+        ? RememberDemo.startupGate()
+        : null;
+      const offered = Boolean(gate && gate.canEnter());
+      const hidden = !offered || authMode === 'recovery' || authMode === 'reset';
+      if (entry) entry.hidden = hidden;
+      if (button) button.disabled = !offered;
+    }
+
+    function clearToast() {
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.className = 'toast';
+      toast.textContent = '';
+    }
+
+    function forceDemoOff() {
+      if (!isDemoMode()) return;
+      if (window.RememberDemo) {
+        RememberDemo.deactivate({
+          db: window.SweatManagerDB,
+          sentry: window.Sentry || null
+        });
+      }
+      const banner = document.getElementById('demoBanner');
+      if (banner) banner.hidden = true;
+      const shell = document.getElementById('appShell');
+      if (shell) shell.classList.remove('demo-open');
+      clearToast();
+      members = [];
+      searchQuery = '';
+      memberFilter = 'all';
+      activeDashboardKey = '';
+      billingSummary = null;
+      paymentHistoryRows = [];
+      paymentHistoryState = 'idle';
+    }
+
+    async function enterDemoMode() {
+      const gate = window.RememberDemo && typeof RememberDemo.startupGate === 'function'
+        ? RememberDemo.startupGate()
+        : null;
+      if (!window.RememberDemo || !gate || !gate.canEnter() || isDemoMode() || isRecoveryRoute()) return;
+      RememberDemo.activate({
+        db: window.SweatManagerDB,
+        sentry: window.Sentry || null,
+        now: new Date()
+      });
+      const banner = document.getElementById('demoBanner');
+      if (banner) banner.hidden = false;
+      const shell = document.getElementById('appShell');
+      if (shell) shell.classList.add('demo-open');
+      showAppShell();
+      members = migrateMembers(await SweatManagerDB.fetchMembers());
+      refreshAll();
+      renderDemoBillingLocked();
+    }
+
+    function exitDemoToAuth(mode) {
+      forceDemoOff();
+      const filter = document.getElementById('memberFilter');
+      if (filter) filter.value = 'all';
+      const search = document.getElementById('searchInput');
+      if (search) search.value = '';
+      refreshAll();
+      setAuthMode(mode);
+      showAuthGate('');
+      if (mode === 'signup') {
+        const field = document.getElementById('authGymName');
+        if (field) field.focus();
+      }
+    }
+
+    function renderDemoBillingLocked() {
+      const planEl = document.getElementById('billingPlanValue');
+      const statusEl = document.getElementById('billingStatusValue');
+      const usageEl = document.getElementById('billingUsageValue');
+      const periodEl = document.getElementById('billingPeriodValue');
+      const noteEl = document.getElementById('billingNote');
+      const subscribeButton = document.getElementById('subscribeButton');
+      const openCancelButton = document.getElementById('openCancelPanelButton');
+      const cancelPanel = document.getElementById('billingCancelPanel');
+      const contentEl = document.getElementById('paymentHistoryContent');
+      const subtitle = document.querySelector('#billingPanel .panel-subtitle');
+      billingSummary = null;
+      paymentHistoryRows = [];
+      paymentHistoryState = 'demo';
+      if (planEl) planEl.textContent = t('demoPlanLabel');
+      if (statusEl) statusEl.textContent = t('demoBillingDisabled');
+      if (usageEl) usageEl.textContent = String(members.length);
+      if (periodEl) periodEl.textContent = '-';
+      if (noteEl) {
+        noteEl.hidden = false;
+        noteEl.textContent = t('demoBillingDisabled');
+      }
+      if (subtitle) subtitle.textContent = t('demoBillingDisabled');
+      if (subscribeButton) {
+        subscribeButton.hidden = false;
+        subscribeButton.disabled = true;
+        subscribeButton.classList.add('is-demo-locked');
+        subscribeButton.textContent = t('demoBillingDisabled');
+      }
+      if (openCancelButton) openCancelButton.hidden = true;
+      if (cancelPanel) cancelPanel.hidden = true;
+      if (contentEl) {
+        contentEl.className = 'payment-history-state';
+        contentEl.textContent = t('demoBillingDisabled');
+      }
+      document.querySelectorAll('[data-i18n="dataSubtitle"]').forEach((element) => {
+        element.textContent = t('demoDataLocked');
+      });
     }
 
     function requireAuth() {
@@ -5867,6 +6123,7 @@
       else submit.textContent = t('authSubmitLogin');
 
       syncAuthPasswordValidation();
+      syncDemoEntry();
     }
 
     function getInitialAuthMode() {
@@ -5890,6 +6147,7 @@
     }
 
     function showAuthGate(message = '', type = '') {
+      forceDemoOff();
       document.getElementById('authGate').hidden = false;
       document.getElementById('appShell').hidden = true;
       setAuthMessage(message, type);
@@ -6162,6 +6420,10 @@
         maybeShowInstallGuideAfterLogin();
       } catch (error) {
         console.error(error);
+        if (window.RememberDemo && typeof RememberDemo.startupGate === 'function') {
+          RememberDemo.startupGate().finish({ profileError: error });
+          syncDemoEntry();
+        }
         showAuthGate(error.message || String(error), 'error');
         members = [];
         refreshAll();
@@ -6169,6 +6431,11 @@
     }
 
     async function handleSignedOut(message = '') {
+      if (isDemoMode()) return;
+      if (window.RememberDemo && typeof RememberDemo.startupGate === 'function') {
+        RememberDemo.startupGate().finish({});
+        syncDemoEntry();
+      }
       members = [];
       refreshAll();
       showAuthGate(message);
@@ -6178,7 +6445,14 @@
       SweatManagerDB.initClient();
 
       if (!SweatManagerDB.isConfigured()) {
-        showAuthGate(t('authConfigMissing'), 'error');
+        const decision = window.RememberDemo
+          ? RememberDemo.startupGate().finish({
+            wantsDemo: RememberDemo.wantsDemo(window.location.search) && authMode !== 'recovery'
+          })
+          : { enterFromQuery: false };
+        syncDemoEntry();
+        if (decision.enterFromQuery) await enterDemoMode();
+        else showAuthGate(t('authConfigMissing'), 'error');
         isBootstrapping = false;
         return;
       }
@@ -6196,21 +6470,44 @@
           cleanAuthUrl('/reset-password');
         }
         if (authMode === 'recovery') {
+          if (window.RememberDemo) {
+            RememberDemo.startupGate().finish({ recovery: true, sessionUser: session?.user || null });
+            syncDemoEntry();
+          }
           if (session?.user && recoverySessionReady) {
             showAuthGate(t('authRecoveryReady'), 'success');
           } else {
             showAuthGate(t('authRecoveryInvalid'), 'error');
           }
         } else if (session?.user) {
+          if (window.RememberDemo) {
+            RememberDemo.startupGate().finish({ sessionUser: session.user });
+            syncDemoEntry();
+          }
+          forceDemoOff();
           await handleSignedIn(session.user);
+        } else if (isDemoMode()) {
+          syncDemoEntry();
         } else {
-          showAuthGate();
+          const decision = window.RememberDemo
+            ? RememberDemo.startupGate().finish({
+              wantsDemo: RememberDemo.wantsDemo(window.location.search) && authMode !== 'recovery'
+            })
+            : { enterFromQuery: false };
+          syncDemoEntry();
+          if (decision.enterFromQuery) await enterDemoMode();
+          else showAuthGate();
         }
       } catch (error) {
+        if (window.RememberDemo) {
+          RememberDemo.startupGate().finish({ profileError: error });
+          syncDemoEntry();
+        }
         showAuthGate(friendlyAuthError(error), 'error');
       }
 
       SweatManagerDB.onAuthStateChange(async (event, session) => {
+        if (isDemoMode()) return;
         if (event === 'PASSWORD_RECOVERY' && session?.user) {
           recoverySessionReady = true;
           settleLanguage(session.user, true);
@@ -6251,6 +6548,7 @@
 
     async function submitAuthForm(e) {
       e.preventDefault();
+      if (isDemoMode()) return;
       if (!SweatManagerDB.isConfigured()) {
         setAuthMessage(t('authConfigMissing'), 'error');
         return;
@@ -6364,6 +6662,10 @@
     }
 
     async function handleSignOut() {
+      if (isDemoMode()) {
+        exitDemoToAuth('login');
+        return;
+      }
       try {
         pendingSignedOutMessage = t('authSignedOut');
         hadAuthenticatedSession = true;
@@ -6393,6 +6695,12 @@
       const cancelPanelPeriod = document.getElementById('cancelPanelPeriodValue');
       const confirmCancelButton = document.getElementById('confirmCancelSubscriptionButton');
       if (!planEl) return;
+
+      if (isDemoMode()) {
+        renderDemoBillingLocked();
+        return;
+      }
+      if (subscribeButton) subscribeButton.classList.remove('is-demo-locked');
 
       if (!window.SweatManagerBilling || !SweatManagerDB.isReady()) {
         planEl.textContent = '-';
@@ -6515,6 +6823,12 @@
       const contentEl = document.getElementById('paymentHistoryContent');
       if (!contentEl) return;
 
+      if (isDemoMode() || paymentHistoryState === 'demo') {
+        contentEl.className = 'payment-history-state';
+        contentEl.textContent = t('demoBillingDisabled');
+        return;
+      }
+
       if (paymentHistoryState === 'loading' || paymentHistoryState === 'idle') {
         contentEl.className = 'payment-history-state';
         contentEl.textContent = t('paymentHistoryLoading');
@@ -6559,6 +6873,11 @@
       const contentEl = document.getElementById('paymentHistoryContent');
       if (!contentEl) return;
 
+      if (isDemoMode()) {
+        renderDemoBillingLocked();
+        return;
+      }
+
       if (!window.SweatManagerBilling || !SweatManagerDB.isReady()) {
         paymentHistoryRows = [];
         paymentHistoryState = 'empty';
@@ -6581,6 +6900,11 @@
     }
 
     function openCancelPanel() {
+      if (isDemoMode()) {
+        renderDemoBillingLocked();
+        showToast(t('demoBillingDisabled'), 'warning');
+        return;
+      }
       if (!requireAuth()) return;
       const cancelPanel = document.getElementById('billingCancelPanel');
       if (!cancelPanel) return;
@@ -6594,6 +6918,11 @@
     }
 
     async function handleCancelSubscription() {
+      if (isDemoMode()) {
+        renderDemoBillingLocked();
+        showToast(t('demoBillingDisabled'), 'warning');
+        return;
+      }
       if (!requireAuth()) return;
       if (!SweatManagerBilling.actionState(billingSummary).canCancel) {
         showToast(t('cancelSubscriptionNothing'), 'warning');
@@ -6620,6 +6949,11 @@
     }
 
     async function handleSubscribe() {
+      if (isDemoMode()) {
+        renderDemoBillingLocked();
+        showToast(t('demoBillingDisabled'), 'warning');
+        return;
+      }
       if (!requireAuth()) return;
       if (billingSummary?.complimentaryPro) return;
       if (isSubscribing) return;
@@ -6665,6 +6999,7 @@
     }
 
     async function handleBillingReturn() {
+      if (isDemoMode()) return;
       if (!window.SweatManagerBilling) return;
       const params = new URLSearchParams(window.location.search);
       const billing = params.get('billing');
@@ -6713,6 +7048,10 @@
     }
 
     async function migrateLocalData() {
+      if (isDemoMode()) {
+        showToast(t('demoDataLocked'), 'warning');
+        return;
+      }
       if (!requireAuth()) return;
       const localMembers = loadLegacyLocalMembers();
       if (!localMembers.length) {
@@ -6848,11 +7187,26 @@
       return div.innerHTML;
     }
 
+    function escapeJsId(value) {
+      return String(value == null ? '' : value)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, '\\\'')
+        .replace(/\r/g, '\\r')
+        .replace(/\n/g, '\\n')
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/&/g, '\\u0026');
+    }
+
     function showToast(message, type = 'success') {
       const toast = document.getElementById('toast');
+      if (toastTimer) clearTimeout(toastTimer);
       toast.textContent = message;
       toast.className = 'toast show ' + type;
-      setTimeout(() => toast.classList.remove('show'), 2600);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+        toastTimer = null;
+      }, 2600);
     }
 
     function refreshAll() {
@@ -7069,11 +7423,11 @@
               <span class="contact-icon">💬</span>
               <span>${t('smsButton')}</span>
             </a>
-            <button type="button" class="contact-action edit" onclick="openEditModal('${member.id}')" aria-label="${escapeHtml(t('contactEditAria', { name: member.name }))}">
+            <button type="button" class="contact-action edit" onclick="openEditModal('${escapeJsId(member.id)}')" aria-label="${escapeHtml(t('contactEditAria', { name: member.name }))}">
               <span class="contact-icon">📋</span>
               <span>${t('contactEditButton')}</span>
             </button>
-            <button type="button" class="contact-action withdraw" onclick="deleteMember('${member.id}')" aria-label="${escapeHtml(t('contactWithdrawAria', { name: member.name }))}">
+            <button type="button" class="contact-action withdraw" onclick="deleteMember('${escapeJsId(member.id)}')" aria-label="${escapeHtml(t('contactWithdrawAria', { name: member.name }))}">
               <span class="contact-icon">🚪</span>
               <span>${t('contactWithdrawButton')}</span>
             </button>
@@ -7116,8 +7470,8 @@
           </div>
           <div class="member-actions">
             <span class="status-badge ${status.key}">${status.label}</span>
-            <button class="btn btn-success btn-sm" onclick="checkIn('${member.id}')">${t('checkInButton')}</button>
-            <button class="btn btn-ghost btn-sm" onclick="openEditModal('${member.id}')">${t('renewEditButton')}</button>
+            <button class="btn btn-success btn-sm" onclick="checkIn('${escapeJsId(member.id)}')">${t('checkInButton')}</button>
+            <button class="btn btn-ghost btn-sm" onclick="openEditModal('${escapeJsId(member.id)}')">${t('renewEditButton')}</button>
           </div>
         </article>`;
     }
@@ -7377,7 +7731,7 @@
       const classes = ['member-card', status.key, absent ? 'absent' : ''].filter(Boolean).join(' ');
 
       return `
-        <article class="${classes}" data-id="${member.id}">
+        <article class="${classes}" data-id="${escapeHtml(member.id)}">
           <div class="member-info">
             <h3>
               ${escapeHtml(member.name)}
@@ -7396,10 +7750,10 @@
             ${member.memo ? `<div class="member-memo">${escapeHtml(member.memo)}</div>` : ''}
           </div>
           <div class="member-actions">
-            <button class="btn btn-success btn-sm" onclick="checkIn('${member.id}')">${todayChecked ? t('repeatCheckInButton') : t('checkInButton')}</button>
-            <button class="btn btn-ghost btn-sm" onclick="showAttendance('${member.id}')">${t('attendanceHistoryButton')}</button>
-            <button class="btn btn-ghost btn-sm" onclick="openEditModal('${member.id}')">${t('editButton')}</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteMember('${member.id}')">${t('deleteButton')}</button>
+            <button class="btn btn-success btn-sm" onclick="checkIn('${escapeJsId(member.id)}')">${todayChecked ? t('repeatCheckInButton') : t('checkInButton')}</button>
+            <button class="btn btn-ghost btn-sm" onclick="showAttendance('${escapeJsId(member.id)}')">${t('attendanceHistoryButton')}</button>
+            <button class="btn btn-ghost btn-sm" onclick="openEditModal('${escapeJsId(member.id)}')">${t('editButton')}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteMember('${escapeJsId(member.id)}')">${t('deleteButton')}</button>
           </div>
         </article>`;
     }
@@ -8126,6 +8480,10 @@
       const reader = new FileReader();
       reader.onload = async e => {
         try {
+          if (isDemoMode()) {
+            showToast(t('demoDataLocked'), 'warning');
+            return;
+          }
           if (!requireAuth()) return;
           const data = JSON.parse(e.target.result);
           const imported = Array.isArray(data) ? data : data.members;
@@ -8157,6 +8515,16 @@
     document.getElementById('editForm').addEventListener('submit', saveEditMember);
     document.getElementById('editDeleteButton').addEventListener('click', deleteEditingMember);
     document.getElementById('authForm').addEventListener('submit', submitAuthForm);
+    document.getElementById('demoEnterButton').addEventListener('click', () => {
+      const gate = window.RememberDemo && typeof RememberDemo.startupGate === 'function'
+        ? RememberDemo.startupGate()
+        : null;
+      if (!gate || !gate.canEnter()) return;
+      enterDemoMode();
+    });
+    document.getElementById('demoSignupButton').addEventListener('click', () => {
+      exitDemoToAuth('signup');
+    });
     document.getElementById('signOutButton').addEventListener('click', handleSignOut);
     document.getElementById('migrateLocalButton').addEventListener('click', migrateLocalData);
     document.getElementById('subscribeButton').addEventListener('click', handleSubscribe);
