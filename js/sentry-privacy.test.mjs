@@ -249,12 +249,43 @@ test("browser install stays off without a DSN and does not enable replay", () =>
   assert.equal(calls[0].replaysOnErrorSampleRate, undefined);
   assert.equal(calls[1].id, "11111111-1111-4111-8111-111111111111");
   assert.equal(calls[1].email, undefined);
+  assert.equal(calls.some((entry) => Array.isArray(entry) && entry[0] === 'demo'), false);
   assert.equal(SENTRY_BROWSER_SDK_URL.includes("bundle.tracing.min.js"), true);
   assert.equal(SENTRY_BROWSER_SDK_URL.includes("replay"), false);
   const scrubbed = calls[0].beforeSend(sensitiveEvent());
   assertSecretsGone(scrubbed);
   const transaction = calls[0].beforeSendTransaction(sensitiveEvent());
   assertSecretsGone(transaction);
+});
+
+test("demo mode tags events without changing sentry init options", () => {
+  globalThis.REMEMBER_DEMO_ACTIVE = true;
+  const calls = [];
+  try {
+    const enabled = installSentry({
+      init(options) {
+        calls.push(options);
+      },
+      setUser() {},
+      setTag(key, value) {
+        calls.push([key, value]);
+      },
+    }, {
+      dsn: "https://example-public-key@example.test/1",
+      environment: "preview",
+      release: "abc123",
+    }, {
+      storage: null,
+      randomUUID: () => "22222222-2222-4222-8222-222222222222",
+    });
+    assert.equal(enabled.enabled, true);
+    assert.equal(calls[0].sendDefaultPii, false);
+    assert.equal(calls[0].tracesSampleRate, 0.1);
+    assert.equal(calls[0].replaysSessionSampleRate, undefined);
+    assert.deepEqual(calls[1], ["demo", "true"]);
+  } finally {
+    delete globalThis.REMEMBER_DEMO_ACTIVE;
+  }
 });
 
 test("public env file is empty unless the build injects values", () => {
