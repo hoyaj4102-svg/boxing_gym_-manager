@@ -650,20 +650,37 @@
     }
 
     .demo-banner {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      right: 0;
       z-index: 260;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin: 0 0 12px;
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
-      border: 1px solid rgba(250, 204, 21, .5);
-      border-radius: 14px;
+      margin: 0;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+      border: 0;
+      border-bottom: 1px solid rgba(250, 204, 21, .5);
+      border-radius: 0;
       background: #1c1504;
       color: #fde68a;
+    }
+
+    .app.demo-open {
+      padding-top: calc(78px + env(safe-area-inset-top, 0px));
+    }
+
+    html:has(.app.demo-open) {
+      scroll-padding-top: calc(86px + env(safe-area-inset-top, 0px));
+    }
+
+    .app.demo-open #billingPanel,
+    .app.demo-open #billingPanel .panel-header,
+    .app.demo-open #billingPanel .billing-row:first-child {
+      scroll-margin-top: calc(86px + env(safe-area-inset-top, 0px));
     }
 
     .demo-banner[hidden] { display: none !important; }
@@ -2335,8 +2352,8 @@
         </div>
         <button type="submit" class="btn btn-primary" id="authSubmitButton" data-i18n="authSubmitLogin">로그인</button>
       </form>
-      <div class="auth-demo" id="demoEntry">
-        <button type="button" class="btn" id="demoEnterButton" data-i18n="demoTryButton">로그인 없이 체험하기</button>
+      <div class="auth-demo" id="demoEntry" hidden>
+        <button type="button" class="btn" id="demoEnterButton" data-i18n="demoTryButton" disabled>로그인 없이 체험하기</button>
       </div>
       <p class="auth-message" id="authMessage"></p>
     </div>
@@ -2533,7 +2550,7 @@
               </div>
               <div class="field">
                 <label for="phone" data-i18n="phoneLabel">연락처</label>
-                <input type="tel" id="phone" placeholder="010-1234-5678" data-i18n-placeholder="phonePlaceholder" autocomplete="tel" required>
+                <input type="tel" id="phone" placeholder="010-0000-0000" data-i18n-placeholder="phonePlaceholder" autocomplete="tel" required>
               </div>
               <div class="field form-full">
                 <label for="address" data-i18n="addressLabel">주소</label>
@@ -3149,7 +3166,7 @@
         registerHint: "빠른 등록",
         memberListHint: "검색 및 상세",
         authPhonePlaceholder: "010-0000-0000",
-        phonePlaceholder: "010-1234-5678",
+        phonePlaceholder: "010-0000-0000",
         installGuideTitle: "📱 Re;Member를 휴대폰에 설치하세요",
         installGuideDescription: "홈 화면에 추가하면 매일 앱처럼 바로 사용할 수 있습니다.",
         installGuideIphoneButton: "iPhone 설치 방법",
@@ -5617,6 +5634,7 @@
     let paymentHistoryRows = [];
     let paymentHistoryState = 'idle';
     let isSubscribing = false;
+    let toastTimer = null;
     let installGuidePlatform = 'iphone';
     let installGuideStep = 0;
     let installGuideOpenedManually = false;
@@ -5803,22 +5821,31 @@
       return Boolean(window.RememberDemo && RememberDemo.isActive());
     }
 
-    async function enterDemoMode() {
-      if (!window.RememberDemo || isDemoMode() || isRecoveryRoute()) return;
-      RememberDemo.activate({
-        db: window.SweatManagerDB,
-        sentry: window.Sentry || null,
-        now: new Date()
-      });
-      const banner = document.getElementById('demoBanner');
-      if (banner) banner.hidden = false;
-      showAppShell();
-      members = migrateMembers(await SweatManagerDB.fetchMembers());
-      refreshAll();
-      renderDemoBillingLocked();
+    function syncDemoEntry() {
+      const entry = document.getElementById('demoEntry');
+      const button = document.getElementById('demoEnterButton');
+      const gate = window.RememberDemo && typeof RememberDemo.startupGate === 'function'
+        ? RememberDemo.startupGate()
+        : null;
+      const offered = Boolean(gate && gate.canEnter());
+      const hidden = !offered || authMode === 'recovery' || authMode === 'reset';
+      if (entry) entry.hidden = hidden;
+      if (button) button.disabled = !offered;
     }
 
-    function exitDemoToAuth(mode) {
+    function clearToast() {
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.className = 'toast';
+      toast.textContent = '';
+    }
+
+    function forceDemoOff() {
+      if (!isDemoMode()) return;
       if (window.RememberDemo) {
         RememberDemo.deactivate({
           db: window.SweatManagerDB,
@@ -5827,8 +5854,9 @@
       }
       const banner = document.getElementById('demoBanner');
       if (banner) banner.hidden = true;
-      document.getElementById('authGate').hidden = false;
-      document.getElementById('appShell').hidden = true;
+      const shell = document.getElementById('appShell');
+      if (shell) shell.classList.remove('demo-open');
+      clearToast();
       members = [];
       searchQuery = '';
       memberFilter = 'all';
@@ -5836,6 +5864,30 @@
       billingSummary = null;
       paymentHistoryRows = [];
       paymentHistoryState = 'idle';
+    }
+
+    async function enterDemoMode() {
+      const gate = window.RememberDemo && typeof RememberDemo.startupGate === 'function'
+        ? RememberDemo.startupGate()
+        : null;
+      if (!window.RememberDemo || !gate || !gate.canEnter() || isDemoMode() || isRecoveryRoute()) return;
+      RememberDemo.activate({
+        db: window.SweatManagerDB,
+        sentry: window.Sentry || null,
+        now: new Date()
+      });
+      const banner = document.getElementById('demoBanner');
+      if (banner) banner.hidden = false;
+      const shell = document.getElementById('appShell');
+      if (shell) shell.classList.add('demo-open');
+      showAppShell();
+      members = migrateMembers(await SweatManagerDB.fetchMembers());
+      refreshAll();
+      renderDemoBillingLocked();
+    }
+
+    function exitDemoToAuth(mode) {
+      forceDemoOff();
       const filter = document.getElementById('memberFilter');
       if (filter) filter.value = 'all';
       const search = document.getElementById('searchInput');
@@ -6071,8 +6123,7 @@
       else submit.textContent = t('authSubmitLogin');
 
       syncAuthPasswordValidation();
-      const demoEntry = document.getElementById('demoEntry');
-      if (demoEntry) demoEntry.hidden = mode === 'recovery' || mode === 'reset';
+      syncDemoEntry();
     }
 
     function getInitialAuthMode() {
@@ -6096,6 +6147,7 @@
     }
 
     function showAuthGate(message = '', type = '') {
+      forceDemoOff();
       document.getElementById('authGate').hidden = false;
       document.getElementById('appShell').hidden = true;
       setAuthMessage(message, type);
@@ -6356,7 +6408,6 @@
     }
 
     async function handleSignedIn(sessionUser) {
-      if (isDemoMode()) return;
       try {
         setAuthMessage(t('authLoading'));
         await SweatManagerDB.loadSessionContext(sessionUser);
@@ -6369,6 +6420,10 @@
         maybeShowInstallGuideAfterLogin();
       } catch (error) {
         console.error(error);
+        if (window.RememberDemo && typeof RememberDemo.startupGate === 'function') {
+          RememberDemo.startupGate().finish({ profileError: error });
+          syncDemoEntry();
+        }
         showAuthGate(error.message || String(error), 'error');
         members = [];
         refreshAll();
@@ -6377,6 +6432,10 @@
 
     async function handleSignedOut(message = '') {
       if (isDemoMode()) return;
+      if (window.RememberDemo && typeof RememberDemo.startupGate === 'function') {
+        RememberDemo.startupGate().finish({});
+        syncDemoEntry();
+      }
       members = [];
       refreshAll();
       showAuthGate(message);
@@ -6386,11 +6445,14 @@
       SweatManagerDB.initClient();
 
       if (!SweatManagerDB.isConfigured()) {
-        if (window.RememberDemo && RememberDemo.wantsDemo(window.location.search) && authMode !== 'recovery') {
-          await enterDemoMode();
-        } else {
-          showAuthGate(t('authConfigMissing'), 'error');
-        }
+        const decision = window.RememberDemo
+          ? RememberDemo.startupGate().finish({
+            wantsDemo: RememberDemo.wantsDemo(window.location.search) && authMode !== 'recovery'
+          })
+          : { enterFromQuery: false };
+        syncDemoEntry();
+        if (decision.enterFromQuery) await enterDemoMode();
+        else showAuthGate(t('authConfigMissing'), 'error');
         isBootstrapping = false;
         return;
       }
@@ -6408,21 +6470,39 @@
           cleanAuthUrl('/reset-password');
         }
         if (authMode === 'recovery') {
+          if (window.RememberDemo) {
+            RememberDemo.startupGate().finish({ recovery: true, sessionUser: session?.user || null });
+            syncDemoEntry();
+          }
           if (session?.user && recoverySessionReady) {
             showAuthGate(t('authRecoveryReady'), 'success');
           } else {
             showAuthGate(t('authRecoveryInvalid'), 'error');
           }
         } else if (session?.user) {
+          if (window.RememberDemo) {
+            RememberDemo.startupGate().finish({ sessionUser: session.user });
+            syncDemoEntry();
+          }
+          forceDemoOff();
           await handleSignedIn(session.user);
         } else if (isDemoMode()) {
-          // The visitor opened the demo while the session check was still running.
-        } else if (window.RememberDemo && RememberDemo.wantsDemo(window.location.search) && authMode !== 'recovery') {
-          await enterDemoMode();
+          syncDemoEntry();
         } else {
-          showAuthGate();
+          const decision = window.RememberDemo
+            ? RememberDemo.startupGate().finish({
+              wantsDemo: RememberDemo.wantsDemo(window.location.search) && authMode !== 'recovery'
+            })
+            : { enterFromQuery: false };
+          syncDemoEntry();
+          if (decision.enterFromQuery) await enterDemoMode();
+          else showAuthGate();
         }
       } catch (error) {
+        if (window.RememberDemo) {
+          RememberDemo.startupGate().finish({ profileError: error });
+          syncDemoEntry();
+        }
         showAuthGate(friendlyAuthError(error), 'error');
       }
 
@@ -7107,11 +7187,26 @@
       return div.innerHTML;
     }
 
+    function escapeJsId(value) {
+      return String(value == null ? '' : value)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, '\\\'')
+        .replace(/\r/g, '\\r')
+        .replace(/\n/g, '\\n')
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/&/g, '\\u0026');
+    }
+
     function showToast(message, type = 'success') {
       const toast = document.getElementById('toast');
+      if (toastTimer) clearTimeout(toastTimer);
       toast.textContent = message;
       toast.className = 'toast show ' + type;
-      setTimeout(() => toast.classList.remove('show'), 2600);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+        toastTimer = null;
+      }, 2600);
     }
 
     function refreshAll() {
@@ -7328,11 +7423,11 @@
               <span class="contact-icon">💬</span>
               <span>${t('smsButton')}</span>
             </a>
-            <button type="button" class="contact-action edit" onclick="openEditModal('${member.id}')" aria-label="${escapeHtml(t('contactEditAria', { name: member.name }))}">
+            <button type="button" class="contact-action edit" onclick="openEditModal('${escapeJsId(member.id)}')" aria-label="${escapeHtml(t('contactEditAria', { name: member.name }))}">
               <span class="contact-icon">📋</span>
               <span>${t('contactEditButton')}</span>
             </button>
-            <button type="button" class="contact-action withdraw" onclick="deleteMember('${member.id}')" aria-label="${escapeHtml(t('contactWithdrawAria', { name: member.name }))}">
+            <button type="button" class="contact-action withdraw" onclick="deleteMember('${escapeJsId(member.id)}')" aria-label="${escapeHtml(t('contactWithdrawAria', { name: member.name }))}">
               <span class="contact-icon">🚪</span>
               <span>${t('contactWithdrawButton')}</span>
             </button>
@@ -7375,8 +7470,8 @@
           </div>
           <div class="member-actions">
             <span class="status-badge ${status.key}">${status.label}</span>
-            <button class="btn btn-success btn-sm" onclick="checkIn('${member.id}')">${t('checkInButton')}</button>
-            <button class="btn btn-ghost btn-sm" onclick="openEditModal('${member.id}')">${t('renewEditButton')}</button>
+            <button class="btn btn-success btn-sm" onclick="checkIn('${escapeJsId(member.id)}')">${t('checkInButton')}</button>
+            <button class="btn btn-ghost btn-sm" onclick="openEditModal('${escapeJsId(member.id)}')">${t('renewEditButton')}</button>
           </div>
         </article>`;
     }
@@ -7636,7 +7731,7 @@
       const classes = ['member-card', status.key, absent ? 'absent' : ''].filter(Boolean).join(' ');
 
       return `
-        <article class="${classes}" data-id="${member.id}">
+        <article class="${classes}" data-id="${escapeHtml(member.id)}">
           <div class="member-info">
             <h3>
               ${escapeHtml(member.name)}
@@ -7655,10 +7750,10 @@
             ${member.memo ? `<div class="member-memo">${escapeHtml(member.memo)}</div>` : ''}
           </div>
           <div class="member-actions">
-            <button class="btn btn-success btn-sm" onclick="checkIn('${member.id}')">${todayChecked ? t('repeatCheckInButton') : t('checkInButton')}</button>
-            <button class="btn btn-ghost btn-sm" onclick="showAttendance('${member.id}')">${t('attendanceHistoryButton')}</button>
-            <button class="btn btn-ghost btn-sm" onclick="openEditModal('${member.id}')">${t('editButton')}</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteMember('${member.id}')">${t('deleteButton')}</button>
+            <button class="btn btn-success btn-sm" onclick="checkIn('${escapeJsId(member.id)}')">${todayChecked ? t('repeatCheckInButton') : t('checkInButton')}</button>
+            <button class="btn btn-ghost btn-sm" onclick="showAttendance('${escapeJsId(member.id)}')">${t('attendanceHistoryButton')}</button>
+            <button class="btn btn-ghost btn-sm" onclick="openEditModal('${escapeJsId(member.id)}')">${t('editButton')}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteMember('${escapeJsId(member.id)}')">${t('deleteButton')}</button>
           </div>
         </article>`;
     }
@@ -8421,6 +8516,10 @@
     document.getElementById('editDeleteButton').addEventListener('click', deleteEditingMember);
     document.getElementById('authForm').addEventListener('submit', submitAuthForm);
     document.getElementById('demoEnterButton').addEventListener('click', () => {
+      const gate = window.RememberDemo && typeof RememberDemo.startupGate === 'function'
+        ? RememberDemo.startupGate()
+        : null;
+      if (!gate || !gate.canEnter()) return;
       enterDemoMode();
     });
     document.getElementById('demoSignupButton').addEventListener('click', () => {

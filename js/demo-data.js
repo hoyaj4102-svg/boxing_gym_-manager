@@ -111,6 +111,8 @@
     }
     if (isBlockedHost(url.hostname)) return true;
     const path = url.pathname.toLowerCase();
+    if (path === '/api' || path.startsWith('/api/')) return true;
+    if (path === '/functions/v1' || path.startsWith('/functions/v1/')) return true;
     for (let i = 0; i < BLOCKED_PATHS.length; i += 1) {
       if (path.includes(BLOCKED_PATHS[i])) return true;
     }
@@ -237,6 +239,22 @@
         }
       });
       scriptProto.__rememberDemoSrc = true;
+    });
+
+    guardCall(() => {
+      const elementProto = root.Element && root.Element.prototype;
+      if (!elementProto || elementProto.__rememberDemoSetAttribute || typeof elementProto.setAttribute !== 'function') return;
+      const originalSetAttribute = elementProto.setAttribute;
+      elementProto.setAttribute = function (name, value) {
+        const tag = String(this && this.tagName || '').toLowerCase();
+        const attribute = String(name || '').toLowerCase();
+        const guardedTag = tag === 'script' || tag === 'img' || tag === 'iframe';
+        if (isActive() && attribute === 'src' && guardedTag && isBlockedNetworkUrl(value)) {
+          throw rememberBlocked(value);
+        }
+        return originalSetAttribute.call(this, name, value);
+      };
+      elementProto.__rememberDemoSetAttribute = true;
     });
 
     root.__rememberDemoGuard = true;
@@ -502,12 +520,46 @@
     return value === '1' || value === 'true' || value === 'yes';
   }
 
+  // The try-demo button stays unavailable until the startup session check
+  // finishes. A session or a profile error never offers demo mode.
+  function createStartupGate() {
+    let settled = false;
+    let offerDemo = false;
+    return {
+      canEnter() {
+        return settled === true && offerDemo === true;
+      },
+      buttonHidden() {
+        return this.canEnter() !== true;
+      },
+      finish(result) {
+        const outcome = result || {};
+        settled = true;
+        const blocked = Boolean(outcome.sessionUser) || Boolean(outcome.profileError) || outcome.recovery === true;
+        offerDemo = blocked !== true;
+        return {
+          offerDemo,
+          forceDemoOff: blocked,
+          enterFromQuery: offerDemo && outcome.wantsDemo === true
+        };
+      }
+    };
+  }
+
+  let sharedGate = null;
+  function startupGate() {
+    if (!sharedGate) sharedGate = createStartupGate();
+    return sharedGate;
+  }
+
   const api = {
     isActive,
     wantsDemo,
     isBlockedNetworkUrl,
     installGuard,
     createStore,
+    createStartupGate,
+    startupGate,
     activate,
     deactivate,
     blockedLabels: () => runtime.blocked.slice(),

@@ -34,6 +34,15 @@ function fakeNetwork() {
       calls.push(`xhr:${this.url}`);
     }
   }
+  class Element {
+    constructor(tag) {
+      this.tagName = tag;
+      this.attrs = {};
+    }
+    setAttribute(name, value) {
+      this.attrs[name] = value;
+    }
+  }
   const navigator = {
     sendBeacon(url) {
       calls.push(`beacon:${url}`);
@@ -48,6 +57,7 @@ function fakeNetwork() {
     XMLHttpRequest: XHR,
     WebSocket: Socket,
     EventSource: Stream,
+    Element,
     navigator
   };
   return { target, calls };
@@ -235,13 +245,45 @@ test('demo edits do not touch storage or the network', async () => {
   assert.throws(() => new target.WebSocket('wss://project.supabase.co/realtime/v1/websocket'));
   assert.throws(() => new target.EventSource('https://project.supabase.co/realtime/v1/stream'));
   assert.equal(calls.length, 0);
+  const scriptEl = new target.Element('SCRIPT');
+  const imageEl = new target.Element('IMG');
+  const frameEl = new target.Element('IFRAME');
+  assert.throws(
+    () => scriptEl.setAttribute('src', 'https://js.tosspayments.com/v2/standard'),
+    (error) => error.code === 'DEMO_NETWORK_BLOCKED'
+  );
+  assert.throws(
+    () => imageEl.setAttribute('src', 'https://project.supabase.co/storage/v1/object/public/a'),
+    (error) => error.code === 'DEMO_NETWORK_BLOCKED'
+  );
+  assert.throws(
+    () => frameEl.setAttribute('src', '/api/payments'),
+    (error) => error.code === 'DEMO_NETWORK_BLOCKED'
+  );
+  assert.throws(
+    () => frameEl.setAttribute('src', 'https://boxing-gym-manager.vercel.app/functions/v1/create-checkout'),
+    (error) => error.code === 'DEMO_NETWORK_BLOCKED'
+  );
+  scriptEl.setAttribute('src', '/js/billing.js');
+  assert.equal(scriptEl.attrs.src, '/js/billing.js');
+  imageEl.setAttribute('alt', 'demo');
+  assert.equal(imageEl.attrs.alt, 'demo');
+  await assert.rejects(() => target.fetch('https://boxing-gym-manager.vercel.app/api/billing'));
+  await assert.rejects(() => target.fetch('/functions/v1/confirm-toss-payment'));
+  assert.equal(calls.length, 0);
   const labels = [...demo.blockedLabels()];
   assert.deepEqual(labels.sort(), [
     'api.tosspayments.com',
     'boxing-gym-manager.vercel.app',
+    'boxing-gym-manager.vercel.app',
+    'boxing-gym-manager.vercel.app',
+    'demo.local',
+    'demo.local',
+    'js.tosspayments.com',
     'js.tosspayments.com',
     'log.tosspayments.com',
     'pay.toss.im',
+    'project.supabase.co',
     'project.supabase.co',
     'project.supabase.co',
     'project.supabase.co',
@@ -265,6 +307,81 @@ test('demo edits do not touch storage or the network', async () => {
   assert.equal(calls.includes('fetch:https://project.supabase.co/rest/v1/members'), true);
 });
 
+test('a delayed session plus a demo click leaves login and signup working', async () => {
+  if (demo.isActive()) demo.deactivate({});
+  const gate = demo.createStartupGate();
+  const calls = [];
+  const auth = {
+    stopAutoRefresh() {
+      this.stopped = true;
+    },
+    startAutoRefresh() {
+      this.started = true;
+    }
+  };
+  const db = {
+    client: () => ({ auth }),
+    isReady: () => false,
+    isConfigured: () => true,
+    async signIn(email, password) {
+      calls.push(['signIn', email, password]);
+      return { ok: true };
+    },
+    async signUp(payload) {
+      calls.push(['signUp', payload.email]);
+      return { ok: true };
+    }
+  };
+  let resolveSession;
+  const sessionCheck = new Promise((resolve) => {
+    resolveSession = resolve;
+  });
+
+  assert.equal(gate.canEnter(), false);
+  assert.equal(gate.buttonHidden(), true);
+  const clickedDuringWait = gate.canEnter();
+  assert.equal(clickedDuringWait, false);
+  if (clickedDuringWait) demo.activate({ db, today: '2026-06-15' });
+
+  resolveSession({
+    sessionUser: { id: 'session-user' },
+    profileError: null,
+    wantsDemo: true,
+    recovery: false
+  });
+  const pending = await sessionCheck;
+  const decision = gate.finish(pending);
+  assert.equal(decision.offerDemo, false);
+  assert.equal(decision.enterFromQuery, false);
+  assert.equal(decision.forceDemoOff, true);
+
+  demo.activate({ db, today: '2026-06-15' });
+  assert.equal(demo.isActive(), true);
+  await assert.rejects(() => db.signIn('owner@example.invalid', 'secret'), (error) => {
+    assert.equal(error.code, 'DEMO_NETWORK_BLOCKED');
+    return true;
+  });
+  await assert.rejects(() => db.signUp({ email: 'owner@example.invalid' }), (error) => {
+    assert.equal(error.code, 'DEMO_NETWORK_BLOCKED');
+    return true;
+  });
+
+  if (decision.forceDemoOff || decision.profileError) demo.deactivate({ db });
+  const profileGate = demo.createStartupGate();
+  const profileDecision = profileGate.finish({ profileError: new Error('profile missing'), wantsDemo: true });
+  assert.equal(profileDecision.offerDemo, false);
+  assert.equal(profileDecision.forceDemoOff, true);
+  assert.equal(demo.isActive(), false);
+  assert.equal(auth.started, true);
+
+  await db.signIn('owner@example.invalid', 'secret');
+  await db.signUp({ email: 'owner@example.invalid' });
+  assert.deepEqual(calls, [
+    ['signIn', 'owner@example.invalid', 'secret'],
+    ['signUp', 'owner@example.invalid']
+  ]);
+});
+
 test('demo query is explicit and the page wires the guard ahead of billing calls', () => {
   assert.equal(demo.wantsDemo('?demo=1'), true);
   assert.equal(demo.wantsDemo('?demo=true'), true);
@@ -282,6 +399,14 @@ test('demo query is explicit and the page wires the guard ahead of billing calls
   assert.equal(source.includes('@gmail.'), false);
   assert.equal(source.includes('example.invalid'), true);
 
+  assert.match(page, /id="demoEntry" hidden/);
+  assert.match(page, /id="demoEnterButton"[^>]*disabled/);
+  assert.match(page, /placeholder="010-0000-0000"/);
+  assert.match(page, /escapeJsId\(member\.id\)/);
+  assert.equal(page.includes("onclick=\"checkIn('${member.id}')\""), false);
+  assert.match(page, /function showAuthGate[\s\S]{0,180}forceDemoOff\(\)/);
+  assert.match(page, /function forceDemoOff[\s\S]{0,500}clearToast\(\)/);
+  assert.match(page, /\.app\.demo-open\s*\{[^}]*padding-top:/);
   assert.match(page, /id="demoEnterButton"/);
   assert.match(page, /data-i18n="demoTryButton"/);
   assert.match(page, /로그인 없이 체험하기/);

@@ -135,7 +135,7 @@ test('every locale has the new password rule messages', () => {
 });
 
 test('phone placeholders follow the language', () => {
-  assert.equal(dictionaries.ko.phonePlaceholder, '010-1234-5678');
+  assert.equal(dictionaries.ko.phonePlaceholder, '010-0000-0000');
   assert.equal(dictionaries.en.phonePlaceholder, '555-010-1234');
   assert.notEqual(dictionaries.es.phonePlaceholder, dictionaries.ko.phonePlaceholder);
   assert.notEqual(dictionaries.zh.authPhonePlaceholder, dictionaries.ko.authPhonePlaceholder);
