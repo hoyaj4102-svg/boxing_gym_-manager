@@ -3,11 +3,19 @@ import { sanitizeProviderPayload as sanitizePayload } from '../_shared/sanitize_
 import { getAdminClient } from '../_shared/supabase.ts';
 import { reportEdgeException, serveWithSentry } from '../_shared/sentry.ts';
 import {
+  clientIpFromHeaders,
+  createWebhookAbuseGuard,
+  responseForAbuseDecision,
+  type WebhookDedupeOutcome
+} from './abuse_guard.ts';
+import {
   expectedTossMerchantId,
   isDuplicateWebhookTerminal,
   TOSS_MID_CONFIG_ERROR,
   validateTossPaymentForAttempt
 } from './merchant_validation.ts';
+
+const webhookAbuseGuard = createWebhookAbuseGuard();
 
 const SUPPORTED_EVENT_TYPE = 'PAYMENT_STATUS_CHANGED';
 const TOSS_LOOKUP_TIMEOUT_MS = 10000;
@@ -54,12 +62,6 @@ function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : String(error);
 }
 
-function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? value as Record<string, unknown>
-    : {};
-}
-
 function firstString(...values: unknown[]) {
   for (const value of values) {
     if (typeof value === 'string' && value.trim()) {
@@ -67,23 +69,6 @@ function firstString(...values: unknown[]) {
     }
   }
   return '';
-}
-
-function extractEventFields(payload: Record<string, unknown>) {
-  const data = asRecord(payload.data);
-  const payment = asRecord(data.payment);
-
-  return {
-    eventType: firstString(payload.eventType, payload.event_type, payload.type),
-    orderId: firstString(data.orderId, payment.orderId, payload.orderId),
-    paymentKey: firstString(data.paymentKey, payment.paymentKey, payload.paymentKey)
-  };
-}
-
-async function readJson(req: Request) {
-  const text = await req.text();
-  if (!text) return {};
-  return JSON.parse(text);
 }
 
 async function readJsonResponse(response: Response) {
@@ -252,27 +237,46 @@ Deno.serve(serveWithSentry(async (req) => {
     return textResponse('Method not allowed', 405);
   }
 
-  const expectedMid = expectedTossMerchantId(Deno.env);
-  if (!expectedMid) {
-    return jsonResponse({
-      ok: false,
-      error: TOSS_MID_CONFIG_ERROR,
-      message:
-        'Configure the TOSS_MID or TOSS_MERCHANT_ID Supabase secret before enabling Toss webhook processing.'
-    }, 500);
+  // Reject junk, unknown events, replays, and bursts before the admin
+  // client, the webhook log, and the Toss lookup. Payment verification
+  // below is unchanged.
+  const bodyText = await req.text();
+  const decision = webhookAbuseGuard.evaluate({
+    bodyText,
+    transmissionId: firstString(
+      req.headers.get('tosspayments-webhook-transmission-id')
+    ),
+    ip: clientIpFromHeaders(req.headers),
+    now: Date.now()
+  });
+  if (decision.kind !== 'allow') {
+    return responseForAbuseDecision(decision);
   }
 
-  const admin = getAdminClient();
-
+  let dedupeOutcome: WebhookDedupeOutcome = 'retryable';
   try {
-    const parsedPayload = asRecord(await readJson(req));
-    const { eventType, orderId, paymentKey } = extractEventFields(parsedPayload);
-    const rawTransmissionId = firstString(
-      req.headers.get('tosspayments-webhook-transmission-id')
-    );
-    const transmissionId = rawTransmissionId || `missing_${crypto.randomUUID()}`;
+    const response = await (async () => {
+      const expectedMid = expectedTossMerchantId(Deno.env);
+      if (!expectedMid) {
+        return jsonResponse({
+          ok: false,
+          error: TOSS_MID_CONFIG_ERROR,
+          message:
+            'Configure the TOSS_MID or TOSS_MERCHANT_ID Supabase secret before enabling Toss webhook processing.'
+        }, 500);
+      }
 
-    const { event, duplicate } = await insertOrLoadWebhookEvent(admin, {
+      const admin = getAdminClient();
+
+      try {
+        const parsedPayload = decision.payload;
+        const eventType = decision.eventType;
+        const orderId = decision.orderId;
+        const paymentKey = decision.paymentKey;
+        const rawTransmissionId = decision.transmissionId;
+        const transmissionId = rawTransmissionId;
+
+        const { event, duplicate } = await insertOrLoadWebhookEvent(admin, {
       transmissionId,
       eventType,
       orderId: orderId || null,
@@ -491,9 +495,15 @@ Deno.serve(serveWithSentry(async (req) => {
       paymentAttemptId: attempt.id,
       recovery: recoveryResult
     });
-  } catch (error) {
-    await reportEdgeException(error);
-    const message = errorMessage(error);
-    return jsonResponse({ ok: false, error: message || 'Unknown error' }, 500);
+      } catch (error) {
+        await reportEdgeException(error);
+        const message = errorMessage(error);
+        return jsonResponse({ ok: false, error: message || 'Unknown error' }, 500);
+      }
+    })();
+    dedupeOutcome = response.status >= 500 ? 'retryable' : 'terminal';
+    return response;
+  } finally {
+    webhookAbuseGuard.finish(decision.dedupeKeys, dedupeOutcome, Date.now());
   }
 }));
