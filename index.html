@@ -464,7 +464,9 @@
     .auth-gate {
       min-height: 100vh;
       display: grid;
-      place-items: center;
+      justify-items: center;
+      align-items: center;
+      align-items: safe center;
       padding: 24px max(16px, env(safe-area-inset-left)) calc(24px + var(--safe-bottom)) max(16px, env(safe-area-inset-right));
     }
 
@@ -622,6 +624,80 @@
     .auth-form .btn:disabled {
       cursor: not-allowed;
       opacity: .55;
+    }
+
+    .auth-consents {
+      display: grid;
+      gap: 10px;
+      margin: 4px 0 12px;
+    }
+
+    .consent-heading {
+      margin: 0;
+      color: var(--text);
+      font-size: .78rem;
+      font-weight: 800;
+    }
+
+    .consent-item {
+      display: grid;
+      gap: 4px;
+    }
+
+    .consent-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-height: 44px;
+      color: var(--text);
+      font-size: .84rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .consent-check input {
+      width: 20px;
+      height: 20px;
+      min-height: 20px;
+      margin-top: 2px;
+      flex: 0 0 auto;
+      accent-color: var(--brand-blue);
+    }
+
+    .consent-summary {
+      margin: 0 0 0 30px;
+      color: var(--text-muted);
+      font-size: .76rem;
+      line-height: 1.45;
+    }
+
+    .consent-summary a,
+    .auth-legal a,
+    .legal-links a {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .auth-legal,
+    .legal-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 14px;
+    }
+
+    .auth-legal a,
+    .legal-links a {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      font-size: .82rem;
+    }
+
+    .app-footer {
+      margin-top: 22px;
+      padding-top: 8px;
+      color: var(--text-muted);
     }
 
     .auth-message {
@@ -2350,8 +2426,36 @@
         <div class="field recovery-only" hidden>
           <p class="lead" style="margin:0;" data-i18n="authRecoveryHelp">새 비밀번호를 입력해 주세요.</p>
         </div>
+        <div class="field signup-only auth-consents" id="authConsents" hidden>
+          <p class="consent-heading" id="authConsentHeading" data-i18n="consentHeading">필수 동의</p>
+          <div class="consent-item">
+            <label class="consent-check" for="consentTerms">
+              <input type="checkbox" id="consentTerms" name="consentTerms">
+              <span><span data-i18n="consentRequiredMark">(필수)</span> <span data-i18n="consentTermsLabel">이용약관 동의</span></span>
+            </label>
+            <p class="consent-summary"><a href="/terms" target="_blank" rel="noopener noreferrer" data-i18n="consentTermsLink">이용약관 보기</a></p>
+          </div>
+          <div class="consent-item">
+            <label class="consent-check" for="consentPrivacy">
+              <input type="checkbox" id="consentPrivacy" name="consentPrivacy">
+              <span><span data-i18n="consentRequiredMark">(필수)</span> <span data-i18n="consentPrivacyLabel">개인정보 수집·이용 동의</span></span>
+            </label>
+            <p class="consent-summary"><span data-i18n="consentPrivacySummary">이메일, 체육관 이름, 대표자 이름, 연락처와 회원의 이름, 연락처, 주소, 출석·등록 기록, 구독 결제 기록을 서비스 제공을 위해 수집·이용합니다.</span> <a href="/privacy" target="_blank" rel="noopener noreferrer" data-i18n="consentPrivacyLink">개인정보처리방침 보기</a></p>
+          </div>
+          <div class="consent-item">
+            <label class="consent-check" for="consentTransfer">
+              <input type="checkbox" id="consentTransfer" name="consentTransfer">
+              <span><span data-i18n="consentRequiredMark">(필수)</span> <span data-i18n="consentTransferLabel">개인정보 국외 이전 동의</span></span>
+            </label>
+            <p class="consent-summary"><span data-i18n="consentTransferSummary">계정과 회원 정보는 Supabase, Vercel, Sentry 등 국외 서버에서 처리될 수 있습니다. 암호화된 데이터베이스 백업은 국외의 비공개 GitHub 저장소에 최대 30일 보관된 뒤 자동 삭제됩니다.</span> <a href="/privacy#cross-border" target="_blank" rel="noopener noreferrer" data-i18n="consentTransferLink">국외 이전 안내 보기</a></p>
+          </div>
+        </div>
         <button type="submit" class="btn btn-primary" id="authSubmitButton" data-i18n="authSubmitLogin">로그인</button>
       </form>
+      <nav class="auth-legal" data-i18n-aria-label="legalNavLabel" aria-label="약관과 개인정보">
+        <a href="/privacy" target="_blank" rel="noopener noreferrer" data-i18n="privacyPolicyLink">개인정보처리방침</a>
+        <a href="/terms" target="_blank" rel="noopener noreferrer" data-i18n="termsLink">이용약관</a>
+      </nav>
       <div class="auth-demo" id="demoEntry" hidden>
         <button type="button" class="btn" id="demoEnterButton" data-i18n="demoTryButton" disabled>로그인 없이 체험하기</button>
       </div>
@@ -2761,10 +2865,20 @@
               <button type="button" class="btn btn-primary" id="migrateLocalButton" data-i18n="migrateLocalButton">로컬 데이터 업로드</button>
               <input type="file" id="importFile" accept=".json,application/json" hidden>
             </div>
+            <nav class="legal-links" data-i18n-aria-label="legalNavLabel" aria-label="약관과 개인정보">
+              <a href="/privacy" data-i18n="privacyPolicyLink">개인정보처리방침</a>
+              <a href="/terms" data-i18n="termsLink">이용약관</a>
+            </nav>
           </div>
         </section>
       </aside>
     </main>
+    <footer class="app-footer">
+      <nav class="legal-links" data-i18n-aria-label="legalNavLabel" aria-label="약관과 개인정보">
+        <a href="/privacy" data-i18n="privacyPolicyLink">개인정보처리방침</a>
+        <a href="/terms" data-i18n="termsLink">이용약관</a>
+      </nav>
+    </footer>
   </div>
 
   <div class="modal-overlay" id="attendanceModal">
@@ -2938,6 +3052,8 @@
   <script src="./js/month-picker.js"></script>
   <script src="./js/acquisition.js"></script>
   <script src="./js/demo-data.js"></script>
+  <script src="./js/legal-config.js"></script>
+  <script src="./js/signup-consent.js"></script>
   <script>
     const STORAGE_KEY = 'boxing_gym_members'; // legacy local-only migration source
     const LANGUAGE_KEY = 'boxing_gym_language';
@@ -3034,6 +3150,20 @@
         authSubmitSignup: '회원가입',
         authSubmitReset: '재설정 메일 보내기',
         authSubmitUpdatePassword: '비밀번호 변경',
+        privacyPolicyLink: '개인정보처리방침',
+        termsLink: '이용약관',
+        legalNavLabel: '약관과 개인정보',
+        consentHeading: '필수 동의',
+        consentRequiredMark: '(필수)',
+        consentTermsLabel: '이용약관 동의',
+        consentTermsLink: '이용약관 보기',
+        consentPrivacyLabel: '개인정보 수집·이용 동의',
+        consentPrivacyLink: '개인정보처리방침 보기',
+        consentPrivacySummary: '이메일, 체육관 이름, 대표자 이름, 연락처와 회원의 이름, 연락처, 주소, 출석·등록 기록, 구독 결제 기록을 서비스 제공을 위해 수집·이용합니다.',
+        consentTransferLabel: '개인정보 국외 이전 동의',
+        consentTransferLink: '국외 이전 안내 보기',
+        consentTransferSummary: '계정과 회원 정보는 Supabase, Vercel, Sentry 등 국외 서버에서 처리될 수 있습니다. 암호화된 데이터베이스 백업은 국외의 비공개 GitHub 저장소에 최대 30일 보관된 뒤 자동 삭제됩니다.',
+        consentRequiredError: '회원가입을 하려면 필수 동의 항목을 모두 선택해 주세요.',
         signOutButton: '로그아웃',
         migrateLocalButton: '로컬 데이터 업로드',
         authConfigMissing: 'Supabase 설정이 필요합니다. js/config.js에 URL과 anon key를 입력하세요.',
@@ -3385,6 +3515,20 @@
         authSubmitSignup: 'Create account',
         authSubmitReset: 'Send reset email',
         authSubmitUpdatePassword: 'Update password',
+        privacyPolicyLink: 'Privacy policy',
+        termsLink: 'Terms of service',
+        legalNavLabel: 'Terms and privacy',
+        consentHeading: 'Required agreements',
+        consentRequiredMark: '(Required)',
+        consentTermsLabel: 'I agree to the Terms of Service',
+        consentTermsLink: 'View terms',
+        consentPrivacyLabel: 'I agree to collection and use of personal information',
+        consentPrivacyLink: 'View privacy policy',
+        consentPrivacySummary: 'We collect your email, gym name, owner name, and phone, plus member names, phone numbers, addresses, attendance and registration records, and subscription payment records to provide the service.',
+        consentTransferLabel: 'I agree to cross-border transfer of personal information',
+        consentTransferLink: 'View transfer details',
+        consentTransferSummary: 'Account and member information may be processed on servers outside Korea, including Supabase, Vercel, and Sentry. Encrypted database backups stay up to 30 days in a private GitHub store abroad, then are deleted automatically.',
+        consentRequiredError: 'Select every required agreement to create an account.',
         signOutButton: 'Log out',
         migrateLocalButton: 'Upload local data',
         authConfigMissing: 'Supabase config required. Add URL and anon key in js/config.js.',
@@ -3730,6 +3874,20 @@
         authSubmitLogin: 'Iniciar sesión',
         authSubmitSignup: 'Crear cuenta',
         authSubmitReset: 'Enviar correo',
+        privacyPolicyLink: 'Política de privacidad',
+        termsLink: 'Términos del servicio',
+        legalNavLabel: 'Términos y privacidad',
+        consentHeading: 'Consentimientos obligatorios',
+        consentRequiredMark: '(Obligatorio)',
+        consentTermsLabel: 'Acepto los términos del servicio',
+        consentTermsLink: 'Ver términos',
+        consentPrivacyLabel: 'Acepto la recogida y el uso de datos personales',
+        consentPrivacyLink: 'Ver política de privacidad',
+        consentPrivacySummary: 'Recogemos el correo, el nombre del gimnasio, el nombre del titular y el teléfono, y los nombres, teléfonos, direcciones, asistencia, altas y pagos de suscripción de los socios para prestar el servicio.',
+        consentTransferLabel: 'Acepto la transferencia internacional de datos personales',
+        consentTransferLink: 'Ver la transferencia',
+        consentTransferSummary: 'La cuenta y los datos de los socios pueden tratarse en servidores fuera de Corea, incluidos Supabase, Vercel y Sentry. Las copias cifradas de la base se guardan hasta 30 días en un almacén privado de GitHub en el extranjero y luego se borran solas.',
+        consentRequiredError: 'Marca todos los consentimientos obligatorios para crear la cuenta.',
         signOutButton: 'Cerrar sesión',
         migrateLocalButton: 'Subir datos locales',
         authConfigMissing: 'Falta la configuración de Supabase en js/config.js.',
@@ -4058,6 +4216,20 @@
         authSubmitLogin: 'Войти',
         authSubmitSignup: 'Создать аккаунт',
         authSubmitReset: 'Отправить письмо',
+        privacyPolicyLink: 'Политика конфиденциальности',
+        termsLink: 'Условия использования',
+        legalNavLabel: 'Условия и конфиденциальность',
+        consentHeading: 'Обязательные согласия',
+        consentRequiredMark: '(Обязательно)',
+        consentTermsLabel: 'Я принимаю условия использования',
+        consentTermsLink: 'Открыть условия',
+        consentPrivacyLabel: 'Я согласен на сбор и использование персональных данных',
+        consentPrivacyLink: 'Открыть политику',
+        consentPrivacySummary: 'Мы собираем эл. почту, название зала, имя владельца и телефон, а также имена, телефоны, адреса, посещения, регистрацию и записи об оплате подписки, чтобы оказывать сервис.',
+        consentTransferLabel: 'Я согласен на трансграничную передачу персональных данных',
+        consentTransferLink: 'Подробнее о передаче',
+        consentTransferSummary: 'Данные аккаунта и клиентов могут обрабатываться на серверах за пределами Кореи, включая Supabase, Vercel и Sentry. Зашифрованные копии базы хранятся до 30 дней в закрытом хранилище GitHub за рубежом, затем удаляются автоматически.',
+        consentRequiredError: 'Отметьте все обязательные согласия, чтобы создать аккаунт.',
         signOutButton: 'Выйти',
         migrateLocalButton: 'Загрузить локальные данные',
         authConfigMissing: 'Нужна настройка Supabase в js/config.js.',
@@ -4386,6 +4558,20 @@
         authSubmitLogin: 'Нэвтрэх',
         authSubmitSignup: 'Бүртгүүлэх',
         authSubmitReset: 'И-мэйл илгээх',
+        privacyPolicyLink: 'Нууцлалын бодлого',
+        termsLink: 'Үйлчилгээний нөхцөл',
+        legalNavLabel: 'Нөхцөл ба нууцлал',
+        consentHeading: 'Заавал зөвшөөрөх',
+        consentRequiredMark: '(Заавал)',
+        consentTermsLabel: 'Үйлчилгээний нөхцөлийг зөвшөөрч байна',
+        consentTermsLink: 'Нөхцөл үзэх',
+        consentPrivacyLabel: 'Хувийн мэдээлэл цуглуулж ашиглахыг зөвшөөрч байна',
+        consentPrivacyLink: 'Бодлого үзэх',
+        consentPrivacySummary: 'Үйлчилгээг үзүүлэхийн тулд имэйл, заалны нэр, эзэмшигчийн нэр, утас болон гишүүдийн нэр, утас, хаяг, ирц, бүртгэл, захиалгын төлбөрийн бүртгэлийг цуглуулна.',
+        consentTransferLabel: 'Хувийн мэдээллийг хил дамжуулан шилжүүлэхийг зөвшөөрч байна',
+        consentTransferLink: 'Шилжүүлэлтийн тайлбар',
+        consentTransferSummary: 'Бүртгэл ба гишүүдийн мэдээллийг Солонгосоос гаднах Supabase, Vercel, Sentry серверт боловсруулж болно. Шифрлэсэн өгөгдлийн сангийн нөөцийг гадаад дахь GitHub-ын хаалттай санд 30 хүртэл хоног хадгалаад автоматаар устгана.',
+        consentRequiredError: 'Бүртгэл үүсгэхийн тулд заавал зөвшөөрөх бүх нүдийг сонгоно уу.',
         signOutButton: 'Гарах',
         migrateLocalButton: 'Локал өгөгдөл байршуулах',
         authConfigMissing: 'js/config.js дээр Supabase тохиргоо хэрэгтэй.',
@@ -4714,6 +4900,20 @@
         authSubmitLogin: '登录',
         authSubmitSignup: '创建账号',
         authSubmitReset: '发送重置邮件',
+        privacyPolicyLink: '隐私政策',
+        termsLink: '服务条款',
+        legalNavLabel: '条款与隐私',
+        consentHeading: '必选同意',
+        consentRequiredMark: '(必选)',
+        consentTermsLabel: '我同意服务条款',
+        consentTermsLink: '查看条款',
+        consentPrivacyLabel: '我同意收集和使用个人信息',
+        consentPrivacyLink: '查看隐私政策',
+        consentPrivacySummary: '为提供服务，我们会收集邮箱、场馆名称、负责人姓名和电话，以及会员的姓名、电话、地址、出勤、注册记录和订阅付款记录。',
+        consentTransferLabel: '我同意个人信息跨境传输',
+        consentTransferLink: '查看跨境说明',
+        consentTransferSummary: '账户和会员信息可能会在韩国境外的服务器上处理，包括 Supabase、Vercel 和 Sentry。加密的数据库备份会在境外的私有 GitHub 存储中最多保留 30 天，然后自动删除。',
+        consentRequiredError: '创建账户前请勾选全部必选项。',
         signOutButton: '退出登录',
         migrateLocalButton: '上传本地数据',
         authConfigMissing: '需要配置 Supabase，请在 js/config.js 填写 URL 和 anon key。',
@@ -5042,6 +5242,20 @@
         authSubmitLogin: 'लॉगिन',
         authSubmitSignup: 'अकाउंट बनाएं',
         authSubmitReset: 'रीसेट ईमेल भेजें',
+        privacyPolicyLink: 'गोपनीयता नीति',
+        termsLink: 'सेवा की शर्तें',
+        legalNavLabel: 'शर्तें और गोपनीयता',
+        consentHeading: 'आवश्यक सहमति',
+        consentRequiredMark: '(आवश्यक)',
+        consentTermsLabel: 'मैं सेवा की शर्तों से सहमत हूँ',
+        consentTermsLink: 'शर्तें देखें',
+        consentPrivacyLabel: 'मैं व्यक्तिगत जानकारी के संग्रह और उपयोग के लिए सहमत हूँ',
+        consentPrivacyLink: 'गोपनीयता नीति देखें',
+        consentPrivacySummary: 'सेवा देने के लिए हम ईमेल, जिम का नाम, मालिक का नाम और फ़ोन, तथा सदस्यों के नाम, फ़ोन, पता, उपस्थिति, पंजीकरण और सदस्यता भुगतान रिकॉर्ड एकत्र करते हैं।',
+        consentTransferLabel: 'मैं व्यक्तिगत जानकारी के सीमा-पार हस्तांतरण के लिए सहमत हूँ',
+        consentTransferLink: 'हस्तांतरण विवरण देखें',
+        consentTransferSummary: 'खाता और सदस्य जानकारी कोरिया के बाहर Supabase, Vercel और Sentry के सर्वर पर संसाधित हो सकती है। एन्क्रिप्टेड डेटाबेस बैकअप विदेश में निजी GitHub स्टोर में 30 दिन तक रहते हैं, फिर अपने आप मिट जाते हैं।',
+        consentRequiredError: 'खाता बनाने के लिए हर आवश्यक सहमति चुनें।',
         signOutButton: 'लॉग आउट',
         migrateLocalButton: 'लोकल डेटा अपलोड',
         authConfigMissing: 'Supabase कॉन्फ़िग चाहिए। js/config.js में URL और anon key डालें।',
@@ -5370,6 +5584,20 @@
         authSubmitLogin: 'Se connecter',
         authSubmitSignup: 'Créer un compte',
         authSubmitReset: 'Envoyer l’e-mail',
+        privacyPolicyLink: 'Politique de confidentialité',
+        termsLink: 'Conditions d’utilisation',
+        legalNavLabel: 'Conditions et confidentialité',
+        consentHeading: 'Consentements obligatoires',
+        consentRequiredMark: '(Obligatoire)',
+        consentTermsLabel: 'J’accepte les conditions d’utilisation',
+        consentTermsLink: 'Voir les conditions',
+        consentPrivacyLabel: 'J’accepte la collecte et l’utilisation des données personnelles',
+        consentPrivacyLink: 'Voir la politique',
+        consentPrivacySummary: 'Nous collectons l’e-mail, le nom de la salle, le nom du responsable et le téléphone, ainsi que le nom, le téléphone, l’adresse, la présence, l’inscription et les paiements d’abonnement des membres pour fournir le service.',
+        consentTransferLabel: 'J’accepte le transfert transfrontalier des données personnelles',
+        consentTransferLink: 'Voir le transfert',
+        consentTransferSummary: 'Le compte et les données des membres peuvent être traités sur des serveurs hors de Corée, dont Supabase, Vercel et Sentry. Les sauvegardes chiffrées restent jusqu’à 30 jours dans un dépôt privé GitHub à l’étranger, puis sont supprimées automatiquement.',
+        consentRequiredError: 'Cochez chaque consentement obligatoire pour créer un compte.',
         signOutButton: 'Se déconnecter',
         migrateLocalButton: 'Importer les données locales',
         authConfigMissing: 'Configuration Supabase requise dans js/config.js.',
@@ -6033,17 +6261,38 @@
       return { ok: true, message: t('authPasswordMatch') };
     }
 
+    function readSignupConsents() {
+      return {
+        terms: Boolean(document.getElementById('consentTerms')?.checked),
+        privacy: Boolean(document.getElementById('consentPrivacy')?.checked),
+        crossBorder: Boolean(document.getElementById('consentTransfer')?.checked)
+      };
+    }
+
+    function syncAuthSubmitEnabled(passwordOk) {
+      const submit = document.getElementById('authSubmitButton');
+      const helper = window.RememberConsent;
+      if (!helper || typeof helper.authSubmitEnabled !== 'function') {
+        submit.disabled = authMode === 'signup' ? true : !passwordOk;
+        return;
+      }
+      submit.disabled = !helper.authSubmitEnabled({
+        mode: authMode,
+        passwordOk,
+        consents: readSignupConsents()
+      });
+    }
+
     function syncAuthPasswordValidation() {
       const confirmField = document.getElementById('authPasswordConfirmField');
       const hint = document.getElementById('authPasswordHint');
-      const submit = document.getElementById('authSubmitButton');
       const needsConfirm = authMode === 'signup' || authMode === 'recovery';
 
       if (!needsConfirm) {
         confirmField.hidden = true;
         hint.textContent = '';
         hint.className = 'auth-field-hint';
-        submit.disabled = false;
+        syncAuthSubmitEnabled(true);
         return true;
       }
 
@@ -6054,14 +6303,14 @@
       if (!password && !confirm) {
         hint.textContent = '';
         hint.className = 'auth-field-hint';
-        submit.disabled = true;
+        syncAuthSubmitEnabled(false);
         return false;
       }
 
       const validation = getPasswordValidation();
       hint.textContent = validation.message;
       hint.className = 'auth-field-hint' + (validation.ok ? '' : ' error');
-      submit.disabled = !validation.ok;
+      syncAuthSubmitEnabled(validation.ok);
       return validation.ok;
     }
 
@@ -6624,6 +6873,20 @@
             setAuthMessage(getPasswordValidation().message, 'error');
             return;
           }
+          const consents = readSignupConsents();
+          if (!window.RememberConsent || !window.RememberConsent.consentComplete(consents)) {
+            setAuthMessage(t('consentRequiredError'), 'error');
+            syncAuthSubmitEnabled(true);
+            return;
+          }
+          const legal = window.REMEMBER_LEGAL || {};
+          const consent = {
+            terms: consents.terms,
+            privacy: consents.privacy,
+            crossBorder: consents.crossBorder,
+            accepted_at: new Date().toISOString(),
+            policy_version: legal.policyVersion || 'draft'
+          };
           const acquisition = window.RememberAcquisition && window.sessionStorage
             ? window.RememberAcquisition.readForSignup({
               storage: window.sessionStorage,
@@ -6637,7 +6900,8 @@
             ownerName,
             phone,
             locale: currentLanguage,
-            acquisition
+            acquisition,
+            consent
           });
           if (window.RememberAcquisition && window.sessionStorage) {
             window.RememberAcquisition.clear(window.sessionStorage);
@@ -8557,6 +8821,9 @@
 
     document.getElementById('authPassword').addEventListener('input', syncAuthPasswordValidation);
     document.getElementById('authPasswordConfirm').addEventListener('input', syncAuthPasswordValidation);
+    ['consentTerms', 'consentPrivacy', 'consentTransfer'].forEach((id) => {
+      document.getElementById(id).addEventListener('change', syncAuthPasswordValidation);
+    });
 
     document.querySelectorAll('[data-toggle-password]').forEach(button => {
       button.addEventListener('click', () => {
