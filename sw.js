@@ -1,7 +1,7 @@
 // CACHE_VERSION is the content hash of APP_SHELL.
 // scripts/sw-cache-version.test.mjs fails CI when those files change
 // and this constant is left unchanged, so a deploy cannot keep the old shell.
-const CACHE_VERSION = 'remember-5881e9be90176527';
+const CACHE_VERSION = 'remember-a48f38e5fac495e0';
 
 const APP_SHELL = [
   '/',
@@ -23,12 +23,14 @@ const APP_SHELL = [
   '/js/month-picker.js',
   '/js/acquisition.js',
   '/js/demo-data.js',
+  '/js/legal-config.js',
+  '/js/signup-consent.js',
   '/js/sentry-public-env.js',
   '/js/sentry-privacy.mjs',
   '/js/sentry.js'
 ];
 
-const APP_ROUTES = new Set(['/', '/index.html', '/signup', '/login', '/reset-password']);
+const APP_ROUTES = new Set(['/', '/index.html', '/signup', '/login', '/reset-password', '/privacy', '/terms']);
 const SENSITIVE_QUERY_KEYS = ['code', 'access_token', 'refresh_token', 'token', 'provider_token', 'id_token'];
 const reloadingClients = new Set();
 
@@ -51,7 +53,17 @@ function isSensitiveRequest(url, request) {
 
 // Link-preview crawlers and browsers must receive the English share document
 // from the network. This worker does not precache /share and does not answer
-// it with the app shell.
+// it with the app shell. Privacy and terms are normal documents: they are
+// network-first, and a failed load is not replaced by the login shell.
+function isLegalDocument(request) {
+  try {
+    const path = new URL(request.url).pathname.toLowerCase();
+    return path === '/privacy' || path === '/terms' || path.startsWith('/privacy/') || path.startsWith('/terms/');
+  } catch (error) {
+    return false;
+  }
+}
+
 function isSharePreviewPath(pathname) {
   const path = String(pathname || '').toLowerCase();
   return path === '/share' || path.startsWith('/share/');
@@ -132,7 +144,8 @@ async function networkFirst(request) {
   } catch (error) {
     const cached = await cache.match(request) || await cache.match(request.url);
     if (cached) return cached;
-    if (request.mode === 'navigate' || request.destination === 'document') {
+    // A failed legal page must not be replaced by the login shell.
+    if (!isLegalDocument(request) && (request.mode === 'navigate' || request.destination === 'document')) {
       const shell = await cache.match('/index.html') || await cache.match('/');
       if (shell) return shell;
     }

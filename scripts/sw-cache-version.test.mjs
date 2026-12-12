@@ -131,6 +131,10 @@ test('navigation and app source are network-first', () => {
   assert.equal(policy.fetchStrategy(new Request(`${origin}/signup`)), 'network-first');
   assert.equal(policy.fetchStrategy(new Request(`${origin}/login`)), 'network-first');
   assert.equal(policy.fetchStrategy(new Request(`${origin}/reset-password`)), 'network-first');
+  assert.equal(policy.fetchStrategy(new Request(`${origin}/privacy`)), 'network-first');
+  assert.equal(policy.fetchStrategy(new Request(`${origin}/terms`)), 'network-first');
+  assert.equal(policy.fetchStrategy(new Request(`${origin}/privacy/index.html`)), 'network-first');
+  assert.equal(policy.fetchStrategy(new Request(`${origin}/terms/index.html`)), 'network-first');
   assert.equal(policy.fetchStrategy(new Request(`${origin}/js/billing.js`)), 'network-first');
   assert.equal(policy.fetchStrategy(new Request(`${origin}/js/billing-config.js`)), 'network-first');
   assert.equal(policy.fetchStrategy(new Request(`${origin}/styles.css`)), 'network-first');

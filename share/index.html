@@ -3,29 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>re;member — Simplest membership app for renewals</title>
-  <meta name="description" content="The simplest membership app focused on renewals. Track members, renewals, attendance, and missed visits on one screen.">
+  <title>re;member — Free gym member &amp; attendance tracker</title>
+  <meta name="description" content="Try the 10-second demo — no signup, no credit card. Free gym member and attendance tracker through Dec 31, 2026, then free forever up to 20 members.">
   <meta name="theme-color" content="#2B5CFF">
   <link rel="canonical" href="https://remember-gym.vercel.app/share">
   <!--
     Link-preview document. Crawlers read the tags in this first response.
     og:image and og:url are absolute on remember-gym.vercel.app so the card
-    does not depend on which host served the HTML. There is no server redirect.
+    does not depend on which host served the HTML. There is no server redirect
+    and no timed redirect. Visitors choose the demo or signup themselves.
   -->
-  <meta property="og:title" content="re;member — Simplest membership app for renewals">
-  <meta property="og:description" content="The simplest membership app focused on renewals. Track members, renewals, attendance, and missed visits on one screen.">
+  <meta property="og:title" content="re;member — Free gym member &amp; attendance tracker">
+  <meta property="og:description" content="Try the 10-second demo — no signup, no credit card. Free gym member and attendance tracker through Dec 31, 2026, then free forever up to 20 members.">
   <meta property="og:image" content="https://remember-gym.vercel.app/share/og-en.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="re;member — the simplest membership app focused on renewals">
+  <meta property="og:image:alt" content="re;member — free gym member and attendance tracker. Try the 10-second demo, no signup and no credit card.">
   <meta property="og:url" content="https://remember-gym.vercel.app/share">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="re;member — Simplest membership app for renewals">
-  <meta name="twitter:description" content="The simplest membership app focused on renewals. Track members, renewals, attendance, and missed visits on one screen.">
+  <meta name="twitter:title" content="re;member — Free gym member &amp; attendance tracker">
+  <meta name="twitter:description" content="Try the 10-second demo — no signup, no credit card. Free gym member and attendance tracker through Dec 31, 2026, then free forever up to 20 members.">
   <meta name="twitter:image" content="https://remember-gym.vercel.app/share/og-en.png">
-  <meta name="twitter:image:alt" content="re;member — the simplest membership app focused on renewals">
+  <meta name="twitter:image:alt" content="re;member — free gym member and attendance tracker. Try the 10-second demo, no signup and no credit card.">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/app-icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,7 +80,7 @@
 
     .tagline {
       margin-top: 18px;
-      max-width: 22ch;
+      max-width: 18ch;
       font-family: var(--font-brand);
       font-size: clamp(1.45rem, 4.5vw, 2rem);
       font-weight: 700;
@@ -89,10 +90,17 @@
 
     .intro {
       margin-top: 14px;
-      max-width: 42ch;
+      max-width: 46ch;
       color: var(--text-muted);
       font-size: 1.05rem;
       font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
     }
 
     .cta {
@@ -100,7 +108,6 @@
       align-items: center;
       justify-content: center;
       min-height: 52px;
-      margin-top: 28px;
       padding: 0 22px;
       border-radius: 12px;
       background: var(--brand-blue);
@@ -118,15 +125,45 @@
       outline-offset: 3px;
     }
 
-    .soon {
-      margin-top: 14px;
+    .cta.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1.5px solid rgba(183, 195, 214, .45);
+    }
+
+    .cta.secondary:hover {
+      background: rgba(255, 255, 255, .06);
+    }
+
+    .fine {
+      margin-top: 16px;
+      max-width: 48ch;
       color: var(--text-muted);
       font-size: .92rem;
       font-weight: 600;
     }
 
+    .legal {
+      display: flex;
+      gap: 14px;
+      margin-top: 28px;
+      font-size: .78rem;
+    }
+
+    .legal a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .legal a:hover,
+    .legal a:focus-visible {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
     @media (max-width: 640px) {
       body { padding: 28px 20px 40px; place-items: start center; }
+      .actions { flex-direction: column; }
       .cta { width: 100%; }
     }
   </style>
@@ -134,16 +171,30 @@
 <body>
   <main>
     <p class="wordmark">re<span class="semi">;</span>member</p>
-    <h1 class="tagline">The simplest membership app focused on renewals.</h1>
-    <p class="intro">Track members, renewals, attendance, and missed visits on one screen.</p>
-    <a class="cta" href="/?lang=en&amp;utm_source=x">Open re;member in English</a>
-    <p class="soon" id="opening-note">Opening the app in a few seconds.</p>
+    <h1 class="tagline">Free gym member &amp; attendance tracker.</h1>
+    <p class="intro">Try the 10-second demo. No signup and no credit card.</p>
+    <div class="actions">
+      <a class="cta" id="demoCta" data-share-cta href="/?demo=1&amp;lang=en">Try the demo (no signup)</a>
+      <a class="cta secondary" id="signupCta" data-share-cta href="/?lang=en">Sign up / Log in</a>
+    </div>
+    <p class="fine">Free with no member limit through Dec 31, 2026 — then free forever up to 20 members. No credit card required.</p>
+    <p class="legal">
+      <a href="/privacy?lang=en">Privacy</a>
+      <a href="/terms?lang=en">Terms</a>
+    </p>
   </main>
+  <script src="/js/acquisition.js"></script>
   <script>
-    // Crawlers do not run this. The meta tags stay in the document they fetch.
-    window.setTimeout(function () {
-      window.location.assign('/?lang=en&utm_source=x');
-    }, 6000);
+    // Keep visitors on this page. Copy landing parameters onto both buttons
+    // without replacing demo=1 or lang=en.
+    (function () {
+      var helper = window.RememberAcquisition;
+      if (!helper || typeof helper.ctaHref !== 'function') return;
+      var incoming = window.location.search;
+      document.querySelectorAll('[data-share-cta]').forEach(function (link) {
+        link.href = helper.ctaHref(link.getAttribute('href'), incoming);
+      });
+    })();
   </script>
 </body>
 </html>

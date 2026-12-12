@@ -219,6 +219,31 @@
     safeRemove(storage);
   }
 
+  // Copy landing query tokens onto a call-to-action href.
+  // demo and lang stay on the button itself, so a share link cannot turn the
+  // demo CTA into a login URL or drop English. Other tokens, including UTM, are kept.
+  function ctaHref(href, incomingSearch) {
+    const base = String(href || '/');
+    let url;
+    try {
+      url = new URL(base, 'https://remember.local');
+    } catch (error) {
+      return base;
+    }
+    const incoming = new URLSearchParams(String(incomingSearch || '').replace(/^\?/, ''));
+    incoming.forEach((value, key) => {
+      if (!/^[A-Za-z][A-Za-z0-9_]{0,31}$/.test(key)) return;
+      const normalized = key.toLowerCase();
+      if (normalized === 'demo' || normalized === 'lang') return;
+      if (url.searchParams.has(key)) return;
+      const token = sanitizeToken(value);
+      if (!token) return;
+      url.searchParams.append(key, token);
+    });
+    const search = url.searchParams.toString();
+    return `${url.pathname}${search ? `?${search}` : ''}${url.hash}`;
+  }
+
   const api = {
     STORAGE_KEY,
     TTL_MS,
@@ -229,7 +254,8 @@
     forSignup,
     captureFirstVisit,
     readForSignup,
-    clear
+    clear,
+    ctaHref
   };
 
   if (typeof module !== 'undefined' && module.exports) {

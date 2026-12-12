@@ -199,6 +199,42 @@ test('signup read clears an expired or unexpected client record', () => {
   assert.equal(storage.getItem(acquisition.STORAGE_KEY), null);
 });
 
+test('a logged-out demo landing keeps UTM tokens for the later signup', () => {
+  const storage = memoryStorage();
+  const landing = acquisition.captureFirstVisit({
+    search: '?demo=1&lang=en&utm_source=reddit&utm_medium=social&utm_campaign=free-launch-1&utm_content=post&utm_term=boxing',
+    referrer: 'https://www.reddit.com/r/example',
+    pathname: '/',
+    pageHost: 'remember-gym.vercel.app',
+    now: NOW,
+    storage
+  });
+
+  assert.equal(landing.stored, true);
+  assert.equal(landing.record.utm_source, 'reddit');
+  assert.equal(landing.record.utm_medium, 'social');
+  assert.equal(landing.record.utm_campaign, 'free-launch-1');
+  assert.equal(landing.record.utm_content, 'post');
+  assert.equal(landing.record.utm_term, 'boxing');
+  assert.equal(landing.record.landing_path, '/');
+  assert.equal(landing.record.referrer_domain, 'www.reddit.com');
+  const raw = storage.getItem(acquisition.STORAGE_KEY);
+  assert.equal(raw.includes('"demo"'), false);
+  assert.equal(raw.includes('demo=1'), false);
+  assert.equal(raw.includes('"lang"'), false);
+  assert.equal(raw.includes('lang=en'), false);
+  assert.equal(raw.includes('?'), false);
+
+  const signup = acquisition.readForSignup({ storage, now: NOW + 5 * 60 * 1000 });
+  assert.equal(signup.utm_source, 'reddit');
+  assert.equal(signup.utm_campaign, 'free-launch-1');
+
+  const fromX = acquisition.ctaHref('/?demo=1&lang=en', '?utm_source=x&utm_campaign=bio');
+  assert.equal(fromX, '/?demo=1&lang=en&utm_source=x&utm_campaign=bio');
+  const fromReddit = acquisition.ctaHref('/?lang=en', '?utm_source=reddit&utm_campaign=free-launch-1');
+  assert.equal(fromReddit, '/?lang=en&utm_source=reddit&utm_campaign=free-launch-1');
+});
+
 test('the page captures on boot and sends the stored record only after signup', () => {
   const html = readFileSync('index.html', 'utf8');
   const service = readFileSync('js/supabase-service.js', 'utf8');
@@ -221,6 +257,14 @@ test('the page captures on boot and sends the stored record only after signup', 
   assert.equal(service.includes('location.search'), false);
   assert.equal(service.includes('document.referrer'), false);
   assert.match(language, /Threads and every other source stay Korean/);
+  assert.match(html, /captureSignupAcquisition\(\);/);
+  assert.match(html, /bootstrapLanguage\(\);\s*captureSignupAcquisition\(\);/);
+  assert.match(html, /id="demoSignupButton"/);
+  assert.match(html, /exitDemoToAuth\('signup'\)/);
+  const signupClick = html.indexOf("exitDemoToAuth('signup')");
+  assert.ok(signupClick > 0);
+  assert.equal(html.slice(signupClick, signupClick + 80).includes('RememberAcquisition.clear'), false);
+  assert.match(html, /shouldOpenLoggedOutDemo\(\)/);
 });
 
 test('migration text blocks anon writes and does not add an email column', () => {
