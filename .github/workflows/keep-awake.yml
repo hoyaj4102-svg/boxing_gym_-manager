@@ -1,0 +1,48 @@
+name: Keep-awake
+
+# DEC-188 (2026-12-12): Founder approved this scheduled read-only keep-awake.
+# cron "17 18 */3 * *" is 03:17 KST every third day. GitHub runs a schedule
+# only from the default branch, after this file is on main.
+# The ping is one GET of /rest/v1/gyms?select=id&limit=0. It does not write.
+on:
+  schedule:
+    - cron: "17 18 */3 * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: dry-run validates the request. ping sends one read-only GET.
+        required: true
+        default: dry-run
+        type: choice
+        options:
+          - dry-run
+          - ping
+
+jobs:
+  keep-awake:
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'dry-run' || inputs.mode == 'ping')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 22.23.4
+          package-manager-cache: false
+
+      - name: Scheduled keep-awake ping
+        if: ${{ github.event_name == 'schedule' }}
+        run: KEEP_AWAKE_MODE=ping node scripts/keep-awake.mjs
+
+      - name: Manual keep-awake
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          KEEP_AWAKE_MODE: ${{ inputs.mode }}
+        run: node scripts/keep-awake.mjs
