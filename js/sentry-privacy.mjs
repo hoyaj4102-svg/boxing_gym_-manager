@@ -42,6 +42,10 @@ const IP_HEADERS = new Set([
   "trueclientip",
 ]);
 
+// Partial, case-insensitive terms from the SDK 11 IP guidance. They match
+// header, cookie, and query names such as X-Forwarded-For and X-Real-IP.
+const IP_COLLECTION_DENY = ["forwarded", "-ip", "remote-", "via", "-user"];
+
 const JWT_PATTERN = /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g;
 const EMAIL_PATTERN = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
 const PHONE_PATTERN = /(?:\+82[-\s]?)?0?1[016789][-\s]?\d{3,4}[-\s]?\d{4}\b/g;
@@ -64,6 +68,11 @@ function isSensitiveObjectKey(key) {
   if (normalized.endsWith("secret") || normalized.endsWith("password") || normalized.endsWith("apikey")) return true;
   if (normalized.includes("billingkey") || normalized.includes("authkey") || normalized.includes("customerkey")) return true;
   return false;
+}
+
+function isIpObjectKey(key) {
+  const normalized = normalizeKey(key);
+  return normalized === "ipaddress" || normalized === "geo" || normalized === "remoteaddr" || normalized.endsWith("ipaddress");
 }
 
 export function isSensitiveQueryParam(key) {
@@ -171,7 +180,7 @@ function scrubHeaders(headers) {
   if (entries.length === 0) return headers;
   const next = {};
   for (const [name, value] of entries) {
-    next[name] = isSensitiveHeader(name) ? FILTERED : scrubString(String(value ?? ""));
+    next[name] = isSensitiveHeader(name) || isIpObjectKey(name) ? FILTERED : scrubString(String(value ?? ""));
   }
   return next;
 }
@@ -205,10 +214,11 @@ function scrubRequest(request) {
 }
 
 function scrubUser(user) {
-  if (!user || typeof user !== "object") return undefined;
-  const id = typeof user.id === "string" ? scrubString(user.id) : undefined;
-  if (!id) return undefined;
-  return { id };
+  // SDK 11 docs: a null ip_address is the do-not-infer value. Dropping the
+  // field is not that value. geo is omitted so no client location is sent.
+  const id = user && typeof user === "object" && typeof user.id === "string" ? scrubString(user.id) : "";
+  if (!id) return { ip_address: null };
+  return { id, ip_address: null };
 }
 
 function deepScrub(value, depth) {
@@ -218,7 +228,9 @@ function deepScrub(value, depth) {
   if (Array.isArray(value)) return value.map((entry) => deepScrub(entry, depth + 1));
   const next = {};
   for (const [key, entry] of Object.entries(value)) {
-    next[key] = isSensitiveObjectKey(key) ? FILTERED : deepScrub(entry, depth + 1);
+    next[key] = isSensitiveObjectKey(key) || isSensitiveHeader(key) || isIpObjectKey(key)
+      ? FILTERED
+      : deepScrub(entry, depth + 1);
   }
   return next;
 }
@@ -234,7 +246,13 @@ function scrubBreadcrumbList(list) {
 
 function scrubEvent(event) {
   delete event.sdkProcessingMetadata;
-  if (event.user) event.user = scrubUser(event.user);
+  // Browser SDK 11.16.0 copies sdk.settings.infer_ip from init onto the event
+  // after beforeSend. "never" is what tells Relay not to copy the connection IP.
+  // A missing setting falls back to legacy JavaScript inference.
+  const sdk = event.sdk && typeof event.sdk === "object" && !Array.isArray(event.sdk) ? event.sdk : {};
+  const settings = sdk.settings && typeof sdk.settings === "object" && !Array.isArray(sdk.settings) ? sdk.settings : {};
+  event.sdk = { ...sdk, settings: { ...settings, infer_ip: "never" } };
+  event.user = scrubUser(event.user);
   for (const field of ["message", "logentry", "extra", "contexts", "tags", "fingerprint", "exception", "threads", "spans"]) {
     if (event[field] !== undefined) event[field] = deepScrub(event[field], 0);
   }
@@ -311,7 +329,15 @@ export function createSentryOptions(config) {
     dsn,
     environment,
     release,
+    // Kept explicit. The 11.16.0 browser bundle does not read this option.
     sendDefaultPii: false,
+    // userInfo: false is the SDK 11 switch that sets infer_ip to "never".
+    dataCollection: {
+      userInfo: false,
+      httpHeaders: { deny: IP_COLLECTION_DENY.slice() },
+      cookies: { deny: IP_COLLECTION_DENY.slice() },
+      urlQueryParams: { deny: IP_COLLECTION_DENY.slice() },
+    },
     tracesSampleRate: TRACES_SAMPLE_RATE,
     beforeSend,
     beforeSendTransaction,

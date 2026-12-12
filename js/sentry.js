@@ -24,6 +24,9 @@ export function installSentry(Sentry, config, hooks) {
   const randomUUID = hooks && hooks.randomUUID ? hooks.randomUUID : () => crypto.randomUUID();
   const storage = hooks && Object.prototype.hasOwnProperty.call(hooks, "storage") ? hooks.storage : null;
   Sentry.setUser({ id: readInternalId(storage, randomUUID) });
+  if (globalThis.REMEMBER_DEMO_ACTIVE === true && typeof Sentry.setTag === 'function') {
+    Sentry.setTag('demo', 'true');
+  }
   return { enabled: true, options };
 }
 

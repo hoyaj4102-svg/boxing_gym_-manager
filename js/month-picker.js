@@ -6,6 +6,10 @@
 (function (global) {
   const MIN_YEAR = 1;
   const MAX_YEAR = 9999;
+  // Membership dates stay inside a phone-sized wheel. Every year here is
+  // four digits, so the stored YYYY-MM-DD value can always be parsed back.
+  const WHEEL_MIN_YEAR = 1900;
+  const WHEEL_MAX_YEAR = 2100;
   const MONTH_COLUMNS = 4;
 
   function pad2(month) {
@@ -74,8 +78,90 @@
     return null;
   }
 
+  function isLeapYear(year) {
+    const value = Number(year);
+    if (value % 400 === 0) return true;
+    if (value % 100 === 0) return false;
+    return value % 4 === 0;
+  }
+
+  // Gregorian month length. February follows the leap-year rule, including
+  // century years. This does not use Date, so years 1–99 stay real years.
   function daysInMonth(year, month) {
-    return new Date(year, month, 0).getDate();
+    const value = Number(month);
+    if (value === 2) return isLeapYear(year) ? 29 : 28;
+    if (value === 4 || value === 6 || value === 9 || value === 11) return 30;
+    return 31;
+  }
+
+  function clampDateParts(parts) {
+    let year = Math.trunc(Number(parts && parts.year));
+    let month = Math.trunc(Number(parts && parts.month));
+    let day = Math.trunc(Number(parts && parts.day));
+    if (!Number.isFinite(year)) year = WHEEL_MIN_YEAR;
+    if (!Number.isFinite(month)) month = 1;
+    if (!Number.isFinite(day)) day = 1;
+    year = Math.min(WHEEL_MAX_YEAR, Math.max(WHEEL_MIN_YEAR, year));
+    month = Math.min(12, Math.max(1, month));
+    const maxDay = daysInMonth(year, month);
+    day = Math.min(maxDay, Math.max(1, day));
+    return { year, month, day };
+  }
+
+  function wheelColumnValues(column, parts) {
+    const safe = clampDateParts(parts || { year: WHEEL_MIN_YEAR, month: 1, day: 1 });
+    const values = [];
+    if (column === 'year') {
+      for (let year = WHEEL_MIN_YEAR; year <= WHEEL_MAX_YEAR; year += 1) values.push(year);
+      return values;
+    }
+    if (column === 'month') {
+      for (let month = 1; month <= 12; month += 1) values.push(month);
+      return values;
+    }
+    if (column === 'day') {
+      const count = daysInMonth(safe.year, safe.month);
+      for (let day = 1; day <= count; day += 1) values.push(day);
+      return values;
+    }
+    return values;
+  }
+
+  function wheelLabel(column, value) {
+    const number = Number(value);
+    if (column === 'year') return String(number).padStart(4, '0');
+    return pad2(number);
+  }
+
+  // Sets one wheel column and clamps the day to that month.
+  // January 31 moved to February becomes the 28th, or the 29th in a leap year.
+  function setWheelPart(parts, column, rawValue) {
+    const safe = clampDateParts(parts);
+    const value = Math.trunc(Number(rawValue));
+    if (!Number.isFinite(value)) return safe;
+    if (column === 'year') return clampDateParts({ year: value, month: safe.month, day: safe.day });
+    if (column === 'month') return clampDateParts({ year: safe.year, month: value, day: safe.day });
+    if (column === 'day') return clampDateParts({ year: safe.year, month: safe.month, day: value });
+    return null;
+  }
+
+  // Moves one column by delta. Month and day wrap inside their column.
+  // Year stops at 1900 and 2100. Day is clamped when the month shrinks.
+  function stepWheel(parts, column, delta) {
+    const safe = clampDateParts(parts);
+    const step = Math.trunc(Number(delta));
+    if (!Number.isFinite(step) || step === 0) return safe;
+    if (column === 'year') return setWheelPart(safe, 'year', safe.year + step);
+    if (column === 'month') {
+      const month = ((safe.month - 1 + step) % 12 + 12) % 12 + 1;
+      return setWheelPart(safe, 'month', month);
+    }
+    if (column === 'day') {
+      const count = daysInMonth(safe.year, safe.month);
+      const day = ((safe.day - 1 + step) % count + count) % count + 1;
+      return setWheelPart(safe, 'day', day);
+    }
+    return null;
   }
 
   function parseDateValue(value) {
@@ -90,12 +176,26 @@
   }
 
   function formatDateValue(year, month, day) {
-    return `${year}-${pad2(month)}-${pad2(day)}`;
+    return `${String(year).padStart(4, '0')}-${pad2(month)}-${pad2(day)}`;
   }
 
   // Closed date. 5 January 2026 is "2026.01.05".
   function formatDateDisplay(year, month, day) {
     return `${Number(year)}.${pad2(Number(month))}.${pad2(Number(day))}`;
+  }
+
+  // PageUp/PageDown on the date wheel. Stops at January 1900 and December 2100
+  // so the month change cannot land on a year the wheel does not render.
+  function shiftWheelMonth(parts, delta) {
+    const safe = clampDateParts(parts);
+    const index = safe.year * 12 + (safe.month - 1) + delta;
+    const year = Math.floor(index / 12);
+    const month = (index % 12) + 1;
+    if (year < WHEEL_MIN_YEAR || year > WHEEL_MAX_YEAR) {
+      return { year: safe.year, month: safe.month, day: safe.day };
+    }
+    const day = Math.min(safe.day, daysInMonth(year, month));
+    return { year, month, day };
   }
 
   function shiftMonth(parts, delta) {
@@ -179,12 +279,21 @@
   global.RememberDatePicker = {
     MIN_YEAR,
     MAX_YEAR,
+    WHEEL_MIN_YEAR,
+    WHEEL_MAX_YEAR,
+    isLeapYear,
     daysInMonth,
+    clampDateParts,
+    wheelColumnValues,
+    wheelLabel,
+    setWheelPart,
+    stepWheel,
     parseDateValue,
     formatDateValue,
     formatDateDisplay,
     formatMonthDisplay,
     shiftMonth,
+    shiftWheelMonth,
     calendarCells,
     moveDateFocus
   };

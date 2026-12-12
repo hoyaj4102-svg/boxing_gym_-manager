@@ -146,7 +146,9 @@ test("beforeSend removes fake secrets from the body, headers, breadcrumbs, excep
   assertSecretsGone(result);
   assert.equal(result.user.id, "internal-random-id");
   assert.equal(result.user.email, undefined);
-  assert.equal(result.user.ip_address, undefined);
+  assert.equal(result.user.ip_address, null);
+  assert.equal(result.user.geo, undefined);
+  assert.equal(result.sdk.settings.infer_ip, "never");
   assert.equal(result.request.data, undefined);
   assert.equal(result.request.cookies, undefined);
   assert.equal(result.request.headers.Authorization, FILTERED);
@@ -239,18 +241,51 @@ test("browser install stays off without a DSN and does not enable replay", () =>
   });
   assert.equal(enabled.enabled, true);
   assert.equal(calls[0].sendDefaultPii, false);
+  assert.equal(calls[0].dataCollection.userInfo, false);
+  assert.deepEqual(calls[0].dataCollection.httpHeaders.deny, ["forwarded", "-ip", "remote-", "via", "-user"]);
   assert.equal(calls[0].tracesSampleRate, TRACES_SAMPLE_RATE);
   assert.equal(calls[0].tracesSampleRate, 0.1);
   assert.equal(calls[0].replaysSessionSampleRate, undefined);
   assert.equal(calls[0].replaysOnErrorSampleRate, undefined);
   assert.equal(calls[1].id, "11111111-1111-4111-8111-111111111111");
   assert.equal(calls[1].email, undefined);
+  assert.equal(calls.some((entry) => Array.isArray(entry) && entry[0] === 'demo'), false);
   assert.equal(SENTRY_BROWSER_SDK_URL.includes("bundle.tracing.min.js"), true);
   assert.equal(SENTRY_BROWSER_SDK_URL.includes("replay"), false);
   const scrubbed = calls[0].beforeSend(sensitiveEvent());
   assertSecretsGone(scrubbed);
   const transaction = calls[0].beforeSendTransaction(sensitiveEvent());
   assertSecretsGone(transaction);
+});
+
+test("demo mode tags events without changing sentry init options", () => {
+  globalThis.REMEMBER_DEMO_ACTIVE = true;
+  const calls = [];
+  try {
+    const enabled = installSentry({
+      init(options) {
+        calls.push(options);
+      },
+      setUser() {},
+      setTag(key, value) {
+        calls.push([key, value]);
+      },
+    }, {
+      dsn: "https://example-public-key@example.test/1",
+      environment: "preview",
+      release: "abc123",
+    }, {
+      storage: null,
+      randomUUID: () => "22222222-2222-4222-8222-222222222222",
+    });
+    assert.equal(enabled.enabled, true);
+    assert.equal(calls[0].sendDefaultPii, false);
+    assert.equal(calls[0].tracesSampleRate, 0.1);
+    assert.equal(calls[0].replaysSessionSampleRate, undefined);
+    assert.deepEqual(calls[1], ["demo", "true"]);
+  } finally {
+    delete globalThis.REMEMBER_DEMO_ACTIVE;
+  }
 });
 
 test("public env file is empty unless the build injects values", () => {
@@ -271,7 +306,98 @@ test("public env file is empty unless the build injects values", () => {
 test("sentry options keep the suggested trace sample rate and disable PII", () => {
   const options = createSentryOptions({ dsn: "", environment: "", release: "" });
   assert.equal(options.sendDefaultPii, false);
+  assert.equal(options.dataCollection.userInfo, false);
+  assert.deepEqual(options.dataCollection.httpHeaders.deny, ["forwarded", "-ip", "remote-", "via", "-user"]);
+  assert.deepEqual(options.dataCollection.cookies.deny, ["forwarded", "-ip", "remote-", "via", "-user"]);
+  assert.deepEqual(options.dataCollection.urlQueryParams.deny, ["forwarded", "-ip", "remote-", "via", "-user"]);
   assert.equal(options.tracesSampleRate, 0.1);
   assert.equal(options.environment, undefined);
   assert.equal(options.release, undefined);
+});
+
+test("beforeSend strips visitor ip, geo, and IP headers and leaves other fields", () => {
+  const visitorIp = "203.0.113.7";
+  const event = {
+    message: "checkout failed",
+    environment: "preview",
+    tags: { environment: "preview", drill: "safe-label" },
+    user: {
+      id: "internal-random-id",
+      email: "fake.member@example.com",
+      ip_address: visitorIp,
+      geo: { city: "Exampleville", region: "Test Region", country_code: "ZZ" },
+    },
+    request: {
+      url: "https://example.test/members",
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": visitorIp,
+        "X-Real-IP": visitorIp,
+        Forwarded: `for=${visitorIp}`,
+      },
+      env: { REMOTE_ADDR: visitorIp, SERVER_NAME: "example.test" },
+    },
+    breadcrumbs: [
+      {
+        category: "fetch",
+        level: "info",
+        message: "GET /members",
+        data: {
+          ip_address: visitorIp,
+          geo: { city: "Exampleville" },
+          headers: { "X-Forwarded-For": visitorIp, Accept: "application/json" },
+        },
+      },
+    ],
+    extra: { note: "ring bell" },
+  };
+
+  const result = beforeSend(event);
+  const serialized = JSON.stringify(result);
+  assert.ok(result);
+  assert.equal(serialized.includes(visitorIp), false);
+  assert.equal(serialized.includes("Exampleville"), false);
+  assert.equal(serialized.includes("Test Region"), false);
+  assert.equal(serialized.includes("fake.member@example.com"), false);
+  assert.equal(result.user.id, "internal-random-id");
+  assert.equal(result.user.ip_address, null);
+  assert.equal(result.user.geo, undefined);
+  assert.equal(result.user.email, undefined);
+  assert.equal(result.sdk.settings.infer_ip, "never");
+  assert.equal(result.request.env, undefined);
+  assert.equal(result.request.headers["X-Forwarded-For"], FILTERED);
+  assert.equal(result.request.headers["X-Real-IP"], FILTERED);
+  assert.equal(result.request.headers.Forwarded, FILTERED);
+  assert.equal(result.request.headers["Content-Type"], "application/json");
+  assert.equal(result.request.method, "GET");
+  assert.equal(result.request.url, "https://example.test/members");
+  assert.equal(result.message, "checkout failed");
+  assert.equal(result.environment, "preview");
+  assert.equal(result.tags.environment, "preview");
+  assert.equal(result.tags.drill, "safe-label");
+  assert.equal(result.extra.note, "ring bell");
+  assert.equal(result.breadcrumbs[0].message, "GET /members");
+  assert.equal(result.breadcrumbs[0].data.ip_address, FILTERED);
+  assert.equal(result.breadcrumbs[0].data.geo, FILTERED);
+  assert.equal(result.breadcrumbs[0].data.headers["X-Forwarded-For"], FILTERED);
+  assert.equal(result.breadcrumbs[0].data.headers.Accept, "application/json");
+
+  const transaction = beforeSendTransaction(event);
+  assert.equal(transaction.user.ip_address, null);
+  assert.equal(transaction.user.geo, undefined);
+  assert.equal(transaction.request.env, undefined);
+  assert.equal(JSON.stringify(transaction).includes(visitorIp), false);
+  assert.equal(transaction.message, "checkout failed");
+  assert.equal(transaction.environment, "preview");
+
+  const auto = beforeSend({
+    message: "kept",
+    user: { id: "internal-random-id", ip_address: "{{auto}}", geo: { city: "Exampleville" } },
+  });
+  assert.equal(auto.user.ip_address, null);
+  assert.equal(auto.user.geo, undefined);
+  assert.equal(auto.message, "kept");
+  assert.equal(JSON.stringify(auto).includes("{{auto}}"), false);
+  assert.equal(JSON.stringify(auto).includes("Exampleville"), false);
 });

@@ -634,6 +634,79 @@
     .auth-message.error { color: var(--danger); }
     .auth-message.success { color: var(--success); }
 
+    .auth-demo {
+      margin-top: 14px;
+    }
+
+    .auth-demo[hidden] { display: none !important; }
+
+    .auth-demo .btn {
+      width: 100%;
+      min-height: 48px;
+      border: 1.5px solid rgba(43, 92, 255, .75);
+      background: rgba(43, 92, 255, .12);
+      color: var(--text);
+      font-size: .92rem;
+    }
+
+    .demo-banner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 260;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+      border: 0;
+      border-bottom: 1px solid rgba(250, 204, 21, .5);
+      border-radius: 0;
+      background: #1c1504;
+      color: #fde68a;
+    }
+
+    .app.demo-open {
+      padding-top: calc(78px + env(safe-area-inset-top, 0px));
+    }
+
+    html:has(.app.demo-open) {
+      scroll-padding-top: calc(86px + env(safe-area-inset-top, 0px));
+    }
+
+    .app.demo-open #billingPanel,
+    .app.demo-open #billingPanel .panel-header,
+    .app.demo-open #billingPanel .billing-row:first-child {
+      scroll-margin-top: calc(86px + env(safe-area-inset-top, 0px));
+    }
+
+    .demo-banner[hidden] { display: none !important; }
+
+    .demo-banner p {
+      margin: 0;
+      font-weight: 800;
+      font-size: .92rem;
+    }
+
+    .demo-banner .btn {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    #subscribeButton.is-demo-locked {
+      opacity: 0.72;
+      cursor: not-allowed;
+      background: #3a3320;
+      color: #fde68a;
+    }
+
+    @media (max-width: 760px) {
+      .demo-banner .btn { width: 100%; }
+    }
+
     .signup-only[hidden],
     .login-only[hidden],
     .reset-only[hidden],
@@ -1319,81 +1392,115 @@
       box-shadow: var(--shadow);
     }
 
-    .date-picker-nav {
+    .date-wheel {
+      --wheel-item: 40px;
+      --wheel-rows: 5;
+    }
+
+    .date-wheel-captions {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 8px;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 6px;
     }
 
-    .date-picker-heading {
-      min-width: 5.5rem;
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-      font-weight: 800;
-    }
-
-    .date-picker-nav-btn,
-    .date-picker-day {
-      min-height: 40px;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, .04);
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .date-picker-nav-btn {
-      min-width: 0;
-      padding: 0 4px;
-      font-size: .72rem;
-      white-space: nowrap;
-    }
-
-    .date-picker-nav-btn:disabled {
-      opacity: .35;
-      cursor: default;
-    }
-
-    .date-picker-weekdays,
-    .date-picker-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 2px;
-    }
-
-    .date-picker-weekday {
-      padding: 2px 0 6px;
+    .date-wheel-captions span {
+      overflow: hidden;
       color: var(--text-muted);
       font-size: .68rem;
       font-weight: 800;
       text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .date-picker-day {
-      background: transparent;
-      font-size: .82rem;
+    .date-wheel-columns {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 4px;
+      height: calc(var(--wheel-item) * var(--wheel-rows));
     }
 
-    .date-picker-day.is-outside {
-      color: var(--text-muted);
-      opacity: .4;
+    .date-wheel-col {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      user-select: none;
     }
 
-    .date-picker-day[aria-selected="true"] {
-      background: var(--accent);
-      color: #fff;
-      opacity: 1;
+    .date-wheel-col::-webkit-scrollbar {
+      display: none;
     }
 
-    .date-picker-trigger:focus-visible,
-    .date-picker-nav-btn:focus-visible,
-    .date-picker-day:focus-visible {
+    .date-wheel-pad,
+    .date-wheel-item {
+      height: var(--wheel-item);
+      flex: 0 0 var(--wheel-item);
+    }
+
+    .date-wheel-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: center;
+      color: var(--text);
+      font-size: 1.02rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .date-wheel-item[aria-selected="true"] {
+      font-weight: 800;
+    }
+
+    .date-wheel-highlight,
+    .date-wheel-fade {
+      position: absolute;
+      left: 0;
+      right: 0;
+      pointer-events: none;
+    }
+
+    .date-wheel-highlight {
+      z-index: 0;
+      top: calc(var(--wheel-item) * 2);
+      height: var(--wheel-item);
+      border-top: 1px solid rgba(43, 92, 255, .85);
+      border-bottom: 1px solid rgba(43, 92, 255, .85);
+      border-radius: 8px;
+      background: rgba(43, 92, 255, .22);
+    }
+
+    .date-wheel-fade {
+      z-index: 2;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        var(--surface-card) 0%,
+        rgba(26, 36, 56, .15) 28%,
+        rgba(26, 36, 56, 0) 42%,
+        rgba(26, 36, 56, 0) 58%,
+        rgba(26, 36, 56, .15) 72%,
+        var(--surface-card) 100%
+      );
+    }
+
+    .date-picker-trigger:focus-visible {
       outline: 2px solid var(--brand-blue);
       outline-offset: 2px;
+    }
+
+    .date-wheel-col:focus-visible {
+      outline: none;
+      box-shadow: inset 0 0 0 2px var(--brand-blue);
     }
 
     .calendar-grid {
@@ -2245,11 +2352,18 @@
         </div>
         <button type="submit" class="btn btn-primary" id="authSubmitButton" data-i18n="authSubmitLogin">로그인</button>
       </form>
+      <div class="auth-demo" id="demoEntry" hidden>
+        <button type="button" class="btn" id="demoEnterButton" data-i18n="demoTryButton" disabled>로그인 없이 체험하기</button>
+      </div>
       <p class="auth-message" id="authMessage"></p>
     </div>
   </div>
 
   <div class="app" id="appShell" hidden>
+    <div class="demo-banner" id="demoBanner" hidden role="region">
+      <p data-i18n="demoBanner">체험 중 · 저장 안 됨</p>
+      <button type="button" class="btn btn-primary btn-sm" id="demoSignupButton" data-i18n="demoSignupButton">가입하고 내 체육관 시작하기</button>
+    </div>
     <header>
       <div class="brand-lockup">
         <h1 class="brand-wordmark" aria-label="re;member">
@@ -2425,7 +2539,7 @@
           <div class="panel-header">
             <div>
               <h2 data-i18n="registerTitle">회원 등록</h2>
-              <p class="panel-subtitle" data-i18n="registerSubtitle">등록일과 만기일을 달력에서 선택합니다.</p>
+              <p class="panel-subtitle" data-i18n="registerSubtitle">등록일과 만기일을 휠에서 선택합니다.</p>
             </div>
           </div>
           <div class="panel-body">
@@ -2436,7 +2550,7 @@
               </div>
               <div class="field">
                 <label for="phone" data-i18n="phoneLabel">연락처</label>
-                <input type="tel" id="phone" placeholder="010-1234-5678" data-i18n-placeholder="phonePlaceholder" autocomplete="tel" required>
+                <input type="tel" id="phone" placeholder="010-0000-0000" data-i18n-placeholder="phonePlaceholder" autocomplete="tel" required>
               </div>
               <div class="field form-full">
                 <label for="address" data-i18n="addressLabel">주소</label>
@@ -2451,13 +2565,20 @@
                   </button>
                   <input type="hidden" id="startDate" value="">
                   <div class="date-picker-panel" id="startDatePanel" role="dialog" aria-labelledby="startDateFieldLabel" hidden>
-                    <div class="date-picker-nav">
-                      <button type="button" class="date-picker-nav-btn" data-month-step="-1"></button>
-                      <span class="date-picker-heading"></span>
-                      <button type="button" class="date-picker-nav-btn" data-month-step="1"></button>
+                    <div class="date-wheel">
+                      <div class="date-wheel-captions">
+                        <span data-i18n="dateWheelYear">년</span>
+                        <span data-i18n="dateWheelMonth">월</span>
+                        <span data-i18n="dateWheelDay">일</span>
+                      </div>
+                      <div class="date-wheel-columns">
+                        <div class="date-wheel-col" data-column="year" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelYear"></div>
+                        <div class="date-wheel-col" data-column="month" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelMonth"></div>
+                        <div class="date-wheel-col" data-column="day" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelDay"></div>
+                        <div class="date-wheel-highlight" aria-hidden="true"></div>
+                        <div class="date-wheel-fade" aria-hidden="true"></div>
+                      </div>
                     </div>
-                    <div class="date-picker-weekdays"></div>
-                    <div class="date-picker-grid" role="grid"></div>
                   </div>
                 </div>
               </div>
@@ -2470,13 +2591,20 @@
                   </button>
                   <input type="hidden" id="expireDate" value="">
                   <div class="date-picker-panel" id="expireDatePanel" role="dialog" aria-labelledby="expireDateFieldLabel" hidden>
-                    <div class="date-picker-nav">
-                      <button type="button" class="date-picker-nav-btn" data-month-step="-1"></button>
-                      <span class="date-picker-heading"></span>
-                      <button type="button" class="date-picker-nav-btn" data-month-step="1"></button>
+                    <div class="date-wheel">
+                      <div class="date-wheel-captions">
+                        <span data-i18n="dateWheelYear">년</span>
+                        <span data-i18n="dateWheelMonth">월</span>
+                        <span data-i18n="dateWheelDay">일</span>
+                      </div>
+                      <div class="date-wheel-columns">
+                        <div class="date-wheel-col" data-column="year" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelYear"></div>
+                        <div class="date-wheel-col" data-column="month" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelMonth"></div>
+                        <div class="date-wheel-col" data-column="day" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelDay"></div>
+                        <div class="date-wheel-highlight" aria-hidden="true"></div>
+                        <div class="date-wheel-fade" aria-hidden="true"></div>
+                      </div>
                     </div>
-                    <div class="date-picker-weekdays"></div>
-                    <div class="date-picker-grid" role="grid"></div>
                   </div>
                 </div>
               </div>
@@ -2682,13 +2810,20 @@
                 </button>
                 <input type="hidden" id="editStartDate" value="">
                 <div class="date-picker-panel" id="editStartDatePanel" role="dialog" aria-labelledby="editStartDateFieldLabel" hidden>
-                  <div class="date-picker-nav">
-                    <button type="button" class="date-picker-nav-btn" data-month-step="-1"></button>
-                    <span class="date-picker-heading"></span>
-                    <button type="button" class="date-picker-nav-btn" data-month-step="1"></button>
+                  <div class="date-wheel">
+                    <div class="date-wheel-captions">
+                      <span data-i18n="dateWheelYear">년</span>
+                      <span data-i18n="dateWheelMonth">월</span>
+                      <span data-i18n="dateWheelDay">일</span>
+                    </div>
+                    <div class="date-wheel-columns">
+                      <div class="date-wheel-col" data-column="year" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelYear"></div>
+                      <div class="date-wheel-col" data-column="month" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelMonth"></div>
+                      <div class="date-wheel-col" data-column="day" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelDay"></div>
+                      <div class="date-wheel-highlight" aria-hidden="true"></div>
+                      <div class="date-wheel-fade" aria-hidden="true"></div>
+                    </div>
                   </div>
-                  <div class="date-picker-weekdays"></div>
-                  <div class="date-picker-grid" role="grid"></div>
                 </div>
               </div>
             </div>
@@ -2701,13 +2836,20 @@
                 </button>
                 <input type="hidden" id="editExpireDate" value="">
                 <div class="date-picker-panel" id="editExpireDatePanel" role="dialog" aria-labelledby="editExpireDateFieldLabel" hidden>
-                  <div class="date-picker-nav">
-                    <button type="button" class="date-picker-nav-btn" data-month-step="-1"></button>
-                    <span class="date-picker-heading"></span>
-                    <button type="button" class="date-picker-nav-btn" data-month-step="1"></button>
+                  <div class="date-wheel">
+                    <div class="date-wheel-captions">
+                      <span data-i18n="dateWheelYear">년</span>
+                      <span data-i18n="dateWheelMonth">월</span>
+                      <span data-i18n="dateWheelDay">일</span>
+                    </div>
+                    <div class="date-wheel-columns">
+                      <div class="date-wheel-col" data-column="year" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelYear"></div>
+                      <div class="date-wheel-col" data-column="month" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelMonth"></div>
+                      <div class="date-wheel-col" data-column="day" role="listbox" tabindex="-1" data-i18n-aria-label="dateWheelDay"></div>
+                      <div class="date-wheel-highlight" aria-hidden="true"></div>
+                      <div class="date-wheel-fade" aria-hidden="true"></div>
+                    </div>
                   </div>
-                  <div class="date-picker-weekdays"></div>
-                  <div class="date-picker-grid" role="grid"></div>
                 </div>
               </div>
             </div>
@@ -2795,6 +2937,7 @@
   <script src="./js/language.js"></script>
   <script src="./js/month-picker.js"></script>
   <script src="./js/acquisition.js"></script>
+  <script src="./js/demo-data.js"></script>
   <script>
     const STORAGE_KEY = 'boxing_gym_members'; // legacy local-only migration source
     const LANGUAGE_KEY = 'boxing_gym_language';
@@ -2832,6 +2975,9 @@
         calendarMonthNextYear: '다음 해 {year}',
         datePickerPrevMonth: '이전 달 {month}',
         datePickerNextMonth: '다음 달 {month}',
+        dateWheelYear: '년',
+        dateWheelMonth: '월',
+        dateWheelDay: '일',
         memberListTitle: '회원 목록',
         memberListSubtitle: '출석, PT, 만기, 메모를 빠르게 확인하고 수정합니다.',
         searchPlaceholder: '이름, 연락처, 주소, 메모 검색',
@@ -2842,7 +2988,7 @@
         filterAbsent14: '14일+ 미방문',
         filterAbsent30: '30일+ 미방문',
         registerTitle: '회원 등록',
-        registerSubtitle: '등록일과 만기일을 달력에서 선택합니다.',
+        registerSubtitle: '등록일과 만기일을 휠에서 선택합니다.',
         nameLabel: '이름',
         namePlaceholder: '홍길동',
         phoneLabel: '연락처',
@@ -2864,6 +3010,12 @@
         dataSubtitle: 'Supabase에 저장되며 백업 파일로 저장하거나 복원할 수 있습니다.',
         authTitle: '체육관 로그인',
         authLead: '체육관 계정으로 로그인하면 회원 데이터가 안전하게 분리 저장됩니다.',
+        demoTryButton: '로그인 없이 체험하기',
+        demoBanner: '체험 중 · 저장 안 됨',
+        demoSignupButton: '가입하고 내 체육관 시작하기',
+        demoBillingDisabled: '체험에서는 결제가 없어요',
+        demoPlanLabel: '체험',
+        demoDataLocked: '체험 중에는 저장되지 않아요',
         authTabLogin: '로그인',
         authTabSignup: '회원가입',
         authTabReset: '비밀번호',
@@ -3014,7 +3166,7 @@
         registerHint: "빠른 등록",
         memberListHint: "검색 및 상세",
         authPhonePlaceholder: "010-0000-0000",
-        phonePlaceholder: "010-1234-5678",
+        phonePlaceholder: "010-0000-0000",
         installGuideTitle: "📱 Re;Member를 휴대폰에 설치하세요",
         installGuideDescription: "홈 화면에 추가하면 매일 앱처럼 바로 사용할 수 있습니다.",
         installGuideIphoneButton: "iPhone 설치 방법",
@@ -3174,6 +3326,9 @@
         calendarMonthNextYear: 'Next year {year}',
         datePickerPrevMonth: 'Previous month {month}',
         datePickerNextMonth: 'Next month {month}',
+        dateWheelYear: 'Year',
+        dateWheelMonth: 'Month',
+        dateWheelDay: 'Day',
         memberListTitle: 'Member List',
         memberListSubtitle: 'Quickly review and edit attendance, PT, expiry, and notes.',
         searchPlaceholder: 'Search name, phone, address, or notes',
@@ -3184,7 +3339,7 @@
         filterAbsent14: '14+ days absent',
         filterAbsent30: '30+ days absent',
         registerTitle: 'Register Member',
-        registerSubtitle: 'Choose registration and expiry dates from the calendar.',
+        registerSubtitle: 'Choose the registration and expiry dates on the wheel.',
         nameLabel: 'Name',
         namePlaceholder: 'John Kim',
         phoneLabel: 'Phone',
@@ -3206,6 +3361,12 @@
         dataSubtitle: 'Saved in Supabase. Back up or restore with a backup file.',
         authTitle: 'Gym login',
         authLead: 'Sign in with your gym account. Member data is isolated per gym.',
+        demoTryButton: 'Try without logging in',
+        demoBanner: 'Demo · nothing is saved',
+        demoSignupButton: 'Sign up and start your gym',
+        demoBillingDisabled: 'Payments are off in the demo',
+        demoPlanLabel: 'Demo',
+        demoDataLocked: 'Nothing is saved during the demo',
         authTabLogin: 'Login',
         authTabSignup: 'Sign up',
         authTabReset: 'Password',
@@ -3516,6 +3677,9 @@
         calendarMonthNextYear: 'Año siguiente {year}',
         datePickerPrevMonth: 'Mes anterior {month}',
         datePickerNextMonth: 'Mes siguiente {month}',
+        dateWheelYear: 'Año',
+        dateWheelMonth: 'Mes',
+        dateWheelDay: 'Día',
         memberListTitle: 'Lista de miembros',
         memberListSubtitle: 'Revisa y edita asistencia, PT, vencimiento y notas rápidamente.',
         searchPlaceholder: 'Buscar nombre, teléfono, dirección o notas',
@@ -3526,7 +3690,7 @@
         filterAbsent14: '14+ días ausente',
         filterAbsent30: '30+ días ausente',
         registerTitle: 'Registrar miembro',
-        registerSubtitle: 'Elige fecha de registro y vencimiento desde el calendario.',
+        registerSubtitle: 'Elige la fecha de registro y de vencimiento en la rueda.',
         nameLabel: 'Nombre',
         namePlaceholder: 'Juan Kim',
         phoneLabel: 'Teléfono',
@@ -3548,6 +3712,12 @@
         dataSubtitle: 'Guardado en Supabase. Crea o restaura una copia de seguridad.',
         authTitle: 'Inicio de sesión del gimnasio',
         authLead: 'Inicia sesión con la cuenta del gimnasio. Los datos se separan por gimnasio.',
+        demoTryButton: 'Probar sin iniciar sesión',
+        demoBanner: 'Demo · no se guarda nada',
+        demoSignupButton: 'Regístrate y abre tu gimnasio',
+        demoBillingDisabled: 'En la demo no hay pagos',
+        demoPlanLabel: 'Demo',
+        demoDataLocked: 'En la demo no se guarda nada',
         authTabLogin: 'Entrar',
         authTabSignup: 'Registro',
         authTabReset: 'Contraseña',
@@ -3835,6 +4005,9 @@
         calendarMonthNextYear: 'Следующий год {year}',
         datePickerPrevMonth: 'Предыдущий месяц {month}',
         datePickerNextMonth: 'Следующий месяц {month}',
+        dateWheelYear: 'Год',
+        dateWheelMonth: 'Месяц',
+        dateWheelDay: 'День',
         memberListTitle: 'Список клиентов',
         memberListSubtitle: 'Быстро проверяйте и редактируйте посещения, PT, истечение и заметки.',
         searchPlaceholder: 'Поиск по имени, телефону, адресу или заметкам',
@@ -3845,7 +4018,7 @@
         filterAbsent14: '14+ дней отсутствует',
         filterAbsent30: '30+ дней отсутствует',
         registerTitle: 'Регистрация клиента',
-        registerSubtitle: 'Выберите дату регистрации и истечения в календаре.',
+        registerSubtitle: 'Выберите дату регистрации и истечения на колесе.',
         nameLabel: 'Имя',
         namePlaceholder: 'Иван Ким',
         phoneLabel: 'Телефон',
@@ -3867,6 +4040,12 @@
         dataSubtitle: 'Данные в Supabase. Можно создать или восстановить резервную копию.',
         authTitle: 'Вход в зал',
         authLead: 'Войдите в аккаунт зала. Данные разделены по залам.',
+        demoTryButton: 'Попробовать без входа',
+        demoBanner: 'Демо · ничего не сохраняется',
+        demoSignupButton: 'Зарегистрироваться и открыть зал',
+        demoBillingDisabled: 'В демо нет оплаты',
+        demoPlanLabel: 'Демо',
+        demoDataLocked: 'В демо ничего не сохраняется',
         authTabLogin: 'Вход',
         authTabSignup: 'Регистрация',
         authTabReset: 'Пароль',
@@ -4154,6 +4333,9 @@
         calendarMonthNextYear: 'Дараагийн жил {year}',
         datePickerPrevMonth: 'Өмнөх сар {month}',
         datePickerNextMonth: 'Дараагийн сар {month}',
+        dateWheelYear: 'Жил',
+        dateWheelMonth: 'Сар',
+        dateWheelDay: 'Өдөр',
         memberListTitle: 'Гишүүдийн жагсаалт',
         memberListSubtitle: 'Ирц, PT, дуусах хугацаа, тэмдэглэлийг хурдан шалгаж засна.',
         searchPlaceholder: 'Нэр, утас, хаяг, тэмдэглэлээр хайх',
@@ -4164,7 +4346,7 @@
         filterAbsent14: '14+ хоног ирээгүй',
         filterAbsent30: '30+ хоног ирээгүй',
         registerTitle: 'Гишүүн бүртгэх',
-        registerSubtitle: 'Бүртгэлийн болон дуусах огноог календараас сонгоно.',
+        registerSubtitle: 'Бүртгэлийн болон дуусах огноог хүрдээр сонгоно.',
         nameLabel: 'Нэр',
         namePlaceholder: 'Бат',
         phoneLabel: 'Утас',
@@ -4186,6 +4368,12 @@
         dataSubtitle: 'Supabase-д хадгална. Нөөц файл үүсгэж эсвэл сэргээнэ.',
         authTitle: 'Гимназийн нэвтрэлт',
         authLead: 'Гимназийн бүртгэлээр нэвтэрнэ. Өгөгдөл гимназиар тусгаарлагдана.',
+        demoTryButton: 'Нэвтрэхгүй турших',
+        demoBanner: 'Туршилт · хадгалахгүй',
+        demoSignupButton: 'Бүртгүүлж заалаа эхлүүлэх',
+        demoBillingDisabled: 'Туршилтад төлбөр байхгүй',
+        demoPlanLabel: 'Туршилт',
+        demoDataLocked: 'Туршилтын үед хадгалахгүй',
         authTabLogin: 'Нэвтрэх',
         authTabSignup: 'Бүртгүүлэх',
         authTabReset: 'Нууц үг',
@@ -4473,6 +4661,9 @@
         calendarMonthNextYear: '下一年 {year}',
         datePickerPrevMonth: '上一月 {month}',
         datePickerNextMonth: '下一月 {month}',
+        dateWheelYear: '年',
+        dateWheelMonth: '月',
+        dateWheelDay: '日',
         memberListTitle: '会员列表',
         memberListSubtitle: '快速查看和编辑出勤、PT、到期日和备注。',
         searchPlaceholder: '搜索姓名、电话、地址或备注',
@@ -4483,7 +4674,7 @@
         filterAbsent14: '14天+未到访',
         filterAbsent30: '30天+未到访',
         registerTitle: '会员登记',
-        registerSubtitle: '从日历选择登记日和到期日。',
+        registerSubtitle: '在滚轮上选择登记日和到期日。',
         nameLabel: '姓名',
         namePlaceholder: '张三',
         phoneLabel: '联系方式',
@@ -4505,6 +4696,12 @@
         dataSubtitle: '数据保存在 Supabase，可保存或恢复备份文件。',
         authTitle: '健身房登录',
         authLead: '使用健身房账号登录后，会员数据会按健身房隔离保存。',
+        demoTryButton: '免登录试用',
+        demoBanner: '试用中 · 不会保存',
+        demoSignupButton: '注册并开始我的健身房',
+        demoBillingDisabled: '试用中没有付款',
+        demoPlanLabel: '试用',
+        demoDataLocked: '试用中不会保存',
         authTabLogin: '登录',
         authTabSignup: '注册',
         authTabReset: '密码',
@@ -4792,6 +4989,9 @@
         calendarMonthNextYear: 'अगला वर्ष {year}',
         datePickerPrevMonth: 'पिछला महीना {month}',
         datePickerNextMonth: 'अगला महीना {month}',
+        dateWheelYear: 'वर्ष',
+        dateWheelMonth: 'माह',
+        dateWheelDay: 'दिन',
         memberListTitle: 'सदस्य सूची',
         memberListSubtitle: 'उपस्थिति, PT, समाप्ति और नोट्स को जल्दी देखें और संपादित करें।',
         searchPlaceholder: 'नाम, फोन, पता या नोट खोजें',
@@ -4802,7 +5002,7 @@
         filterAbsent14: '14+ दिन अनुपस्थित',
         filterAbsent30: '30+ दिन अनुपस्थित',
         registerTitle: 'सदस्य पंजीकरण',
-        registerSubtitle: 'कैलेंडर से पंजीकरण और समाप्ति तारीख चुनें।',
+        registerSubtitle: 'पहिये से पंजीकरण और समाप्ति तारीख चुनें।',
         nameLabel: 'नाम',
         namePlaceholder: 'राहुल',
         phoneLabel: 'संपर्क',
@@ -4824,6 +5024,12 @@
         dataSubtitle: 'Supabase में सेव; बैकअप फाइल सेव या रिस्टोर करें।',
         authTitle: 'जिम लॉगिन',
         authLead: 'जिम अकाउंट से लॉगिन करें। सदस्य डेटा जिम के अनुसार अलग रहता है।',
+        demoTryButton: 'बिना लॉगिन आज़माएँ',
+        demoBanner: 'डेमो · कुछ सहेजा नहीं जाता',
+        demoSignupButton: 'साइन अप करें और अपना जिम शुरू करें',
+        demoBillingDisabled: 'डेमो में भुगतान नहीं है',
+        demoPlanLabel: 'डेमो',
+        demoDataLocked: 'डेमो में कुछ सहेजा नहीं जाता',
         authTabLogin: 'लॉगिन',
         authTabSignup: 'साइन अप',
         authTabReset: 'पासवर्ड',
@@ -5111,6 +5317,9 @@
         calendarMonthNextYear: 'Année suivante {year}',
         datePickerPrevMonth: 'Mois précédent {month}',
         datePickerNextMonth: 'Mois suivant {month}',
+        dateWheelYear: 'Année',
+        dateWheelMonth: 'Mois',
+        dateWheelDay: 'Jour',
         memberListTitle: 'Liste des membres',
         memberListSubtitle: 'Consultez et modifiez rapidement les présences, PT, échéances et notes.',
         searchPlaceholder: 'Rechercher nom, téléphone, adresse ou notes',
@@ -5121,7 +5330,7 @@
         filterAbsent14: '14+ jours absent',
         filterAbsent30: '30+ jours absent',
         registerTitle: 'Inscrire un membre',
-        registerSubtitle: "Choisissez la date d'inscription et la date d'échéance dans le calendrier.",
+        registerSubtitle: "Choisissez la date d'inscription et la date d'échéance sur la molette.",
         nameLabel: 'Nom',
         namePlaceholder: 'Jean Dupont',
         phoneLabel: 'Téléphone',
@@ -5143,6 +5352,12 @@
         dataSubtitle: 'Enregistré sur Supabase. Sauvegardez ou restaurez avec un fichier de sauvegarde.',
         authTitle: 'Connexion salle',
         authLead: 'Connectez-vous avec le compte de la salle. Les données sont isolées par salle.',
+        demoTryButton: 'Essayer sans connexion',
+        demoBanner: 'Démo · rien n\'est enregistré',
+        demoSignupButton: 'Créer un compte et ouvrir votre salle',
+        demoBillingDisabled: 'Pas de paiement dans la démo',
+        demoPlanLabel: 'Démo',
+        demoDataLocked: 'Rien n\'est enregistré pendant la démo',
         authTabLogin: 'Connexion',
         authTabSignup: 'Inscription',
         authTabReset: 'Mot de passe',
@@ -5419,6 +5634,7 @@
     let paymentHistoryRows = [];
     let paymentHistoryState = 'idle';
     let isSubscribing = false;
+    let toastTimer = null;
     let installGuidePlatform = 'iphone';
     let installGuideStep = 0;
     let installGuideOpenedManually = false;
@@ -5501,6 +5717,7 @@
 
     async function syncAccountLocale(language) {
       if (!window.SweatManagerDB || typeof SweatManagerDB.updateLocale !== 'function') return;
+      if (isDemoMode()) return;
       if (!SweatManagerDB.getUser()) return;
       try {
         await SweatManagerDB.updateLocale(language);
@@ -5545,6 +5762,7 @@
       refreshOpenDatePickers();
       const installSteps = document.getElementById('installGuideSteps');
       if (installSteps && !installSteps.hidden) renderInstallGuideStep();
+      if (isDemoMode()) renderDemoBillingLocked();
     }
 
     function setLanguage(language, options = {}) {
@@ -5597,6 +5815,130 @@
 
     function saveMembers() {
       // Members are persisted in Supabase. No localStorage writes for gym data.
+    }
+
+    function isDemoMode() {
+      return Boolean(window.RememberDemo && RememberDemo.isActive());
+    }
+
+    function syncDemoEntry() {
+      const entry = document.getElementById('demoEntry');
+      const button = document.getElementById('demoEnterButton');
+      const gate = window.RememberDemo && typeof RememberDemo.startupGate === 'function'
+        ? RememberDemo.startupGate()
+        : null;
+      const offered = Boolean(gate && gate.canEnter());
+      const hidden = !offered || authMode === 'recovery' || authMode === 'reset';
+      if (entry) entry.hidden = hidden;
+      if (button) button.disabled = !offered;
+    }
+
+    function clearToast() {
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.className = 'toast';
+      toast.textContent = '';
+    }
+
+    function forceDemoOff() {
+      if (!isDemoMode()) return;
+      if (window.RememberDemo) {
+        RememberDemo.deactivate({
+          db: window.SweatManagerDB,
+          sentry: window.Sentry || null
+        });
+      }
+      const banner = document.getElementById('demoBanner');
+      if (banner) banner.hidden = true;
+      const shell = document.getElementById('appShell');
+      if (shell) shell.classList.remove('demo-open');
+      clearToast();
+      members = [];
+      searchQuery = '';
+      memberFilter = 'all';
+      activeDashboardKey = '';
+      billingSummary = null;
+      paymentHistoryRows = [];
+      paymentHistoryState = 'idle';
+    }
+
+    async function enterDemoMode() {
+      const gate = window.RememberDemo && typeof RememberDemo.startupGate === 'function'
+        ? RememberDemo.startupGate()
+        : null;
+      if (!window.RememberDemo || !gate || !gate.canEnter() || isDemoMode() || isRecoveryRoute()) return;
+      RememberDemo.activate({
+        db: window.SweatManagerDB,
+        sentry: window.Sentry || null,
+        now: new Date()
+      });
+      const banner = document.getElementById('demoBanner');
+      if (banner) banner.hidden = false;
+      const shell = document.getElementById('appShell');
+      if (shell) shell.classList.add('demo-open');
+      showAppShell();
+      members = migrateMembers(await SweatManagerDB.fetchMembers());
+      refreshAll();
+      renderDemoBillingLocked();
+    }
+
+    function exitDemoToAuth(mode) {
+      forceDemoOff();
+      const filter = document.getElementById('memberFilter');
+      if (filter) filter.value = 'all';
+      const search = document.getElementById('searchInput');
+      if (search) search.value = '';
+      refreshAll();
+      setAuthMode(mode);
+      showAuthGate('');
+      if (mode === 'signup') {
+        const field = document.getElementById('authGymName');
+        if (field) field.focus();
+      }
+    }
+
+    function renderDemoBillingLocked() {
+      const planEl = document.getElementById('billingPlanValue');
+      const statusEl = document.getElementById('billingStatusValue');
+      const usageEl = document.getElementById('billingUsageValue');
+      const periodEl = document.getElementById('billingPeriodValue');
+      const noteEl = document.getElementById('billingNote');
+      const subscribeButton = document.getElementById('subscribeButton');
+      const openCancelButton = document.getElementById('openCancelPanelButton');
+      const cancelPanel = document.getElementById('billingCancelPanel');
+      const contentEl = document.getElementById('paymentHistoryContent');
+      const subtitle = document.querySelector('#billingPanel .panel-subtitle');
+      billingSummary = null;
+      paymentHistoryRows = [];
+      paymentHistoryState = 'demo';
+      if (planEl) planEl.textContent = t('demoPlanLabel');
+      if (statusEl) statusEl.textContent = t('demoBillingDisabled');
+      if (usageEl) usageEl.textContent = String(members.length);
+      if (periodEl) periodEl.textContent = '-';
+      if (noteEl) {
+        noteEl.hidden = false;
+        noteEl.textContent = t('demoBillingDisabled');
+      }
+      if (subtitle) subtitle.textContent = t('demoBillingDisabled');
+      if (subscribeButton) {
+        subscribeButton.hidden = false;
+        subscribeButton.disabled = true;
+        subscribeButton.classList.add('is-demo-locked');
+        subscribeButton.textContent = t('demoBillingDisabled');
+      }
+      if (openCancelButton) openCancelButton.hidden = true;
+      if (cancelPanel) cancelPanel.hidden = true;
+      if (contentEl) {
+        contentEl.className = 'payment-history-state';
+        contentEl.textContent = t('demoBillingDisabled');
+      }
+      document.querySelectorAll('[data-i18n="dataSubtitle"]').forEach((element) => {
+        element.textContent = t('demoDataLocked');
+      });
     }
 
     function requireAuth() {
@@ -5781,6 +6123,7 @@
       else submit.textContent = t('authSubmitLogin');
 
       syncAuthPasswordValidation();
+      syncDemoEntry();
     }
 
     function getInitialAuthMode() {
@@ -5804,6 +6147,7 @@
     }
 
     function showAuthGate(message = '', type = '') {
+      forceDemoOff();
       document.getElementById('authGate').hidden = false;
       document.getElementById('appShell').hidden = true;
       setAuthMessage(message, type);
@@ -6076,6 +6420,10 @@
         maybeShowInstallGuideAfterLogin();
       } catch (error) {
         console.error(error);
+        if (window.RememberDemo && typeof RememberDemo.startupGate === 'function') {
+          RememberDemo.startupGate().finish({ profileError: error });
+          syncDemoEntry();
+        }
         showAuthGate(error.message || String(error), 'error');
         members = [];
         refreshAll();
@@ -6083,6 +6431,11 @@
     }
 
     async function handleSignedOut(message = '') {
+      if (isDemoMode()) return;
+      if (window.RememberDemo && typeof RememberDemo.startupGate === 'function') {
+        RememberDemo.startupGate().finish({});
+        syncDemoEntry();
+      }
       members = [];
       refreshAll();
       showAuthGate(message);
@@ -6092,7 +6445,14 @@
       SweatManagerDB.initClient();
 
       if (!SweatManagerDB.isConfigured()) {
-        showAuthGate(t('authConfigMissing'), 'error');
+        const decision = window.RememberDemo
+          ? RememberDemo.startupGate().finish({
+            wantsDemo: RememberDemo.wantsDemo(window.location.search) && authMode !== 'recovery'
+          })
+          : { enterFromQuery: false };
+        syncDemoEntry();
+        if (decision.enterFromQuery) await enterDemoMode();
+        else showAuthGate(t('authConfigMissing'), 'error');
         isBootstrapping = false;
         return;
       }
@@ -6110,21 +6470,44 @@
           cleanAuthUrl('/reset-password');
         }
         if (authMode === 'recovery') {
+          if (window.RememberDemo) {
+            RememberDemo.startupGate().finish({ recovery: true, sessionUser: session?.user || null });
+            syncDemoEntry();
+          }
           if (session?.user && recoverySessionReady) {
             showAuthGate(t('authRecoveryReady'), 'success');
           } else {
             showAuthGate(t('authRecoveryInvalid'), 'error');
           }
         } else if (session?.user) {
+          if (window.RememberDemo) {
+            RememberDemo.startupGate().finish({ sessionUser: session.user });
+            syncDemoEntry();
+          }
+          forceDemoOff();
           await handleSignedIn(session.user);
+        } else if (isDemoMode()) {
+          syncDemoEntry();
         } else {
-          showAuthGate();
+          const decision = window.RememberDemo
+            ? RememberDemo.startupGate().finish({
+              wantsDemo: RememberDemo.wantsDemo(window.location.search) && authMode !== 'recovery'
+            })
+            : { enterFromQuery: false };
+          syncDemoEntry();
+          if (decision.enterFromQuery) await enterDemoMode();
+          else showAuthGate();
         }
       } catch (error) {
+        if (window.RememberDemo) {
+          RememberDemo.startupGate().finish({ profileError: error });
+          syncDemoEntry();
+        }
         showAuthGate(friendlyAuthError(error), 'error');
       }
 
       SweatManagerDB.onAuthStateChange(async (event, session) => {
+        if (isDemoMode()) return;
         if (event === 'PASSWORD_RECOVERY' && session?.user) {
           recoverySessionReady = true;
           settleLanguage(session.user, true);
@@ -6165,6 +6548,7 @@
 
     async function submitAuthForm(e) {
       e.preventDefault();
+      if (isDemoMode()) return;
       if (!SweatManagerDB.isConfigured()) {
         setAuthMessage(t('authConfigMissing'), 'error');
         return;
@@ -6278,6 +6662,10 @@
     }
 
     async function handleSignOut() {
+      if (isDemoMode()) {
+        exitDemoToAuth('login');
+        return;
+      }
       try {
         pendingSignedOutMessage = t('authSignedOut');
         hadAuthenticatedSession = true;
@@ -6307,6 +6695,12 @@
       const cancelPanelPeriod = document.getElementById('cancelPanelPeriodValue');
       const confirmCancelButton = document.getElementById('confirmCancelSubscriptionButton');
       if (!planEl) return;
+
+      if (isDemoMode()) {
+        renderDemoBillingLocked();
+        return;
+      }
+      if (subscribeButton) subscribeButton.classList.remove('is-demo-locked');
 
       if (!window.SweatManagerBilling || !SweatManagerDB.isReady()) {
         planEl.textContent = '-';
@@ -6429,6 +6823,12 @@
       const contentEl = document.getElementById('paymentHistoryContent');
       if (!contentEl) return;
 
+      if (isDemoMode() || paymentHistoryState === 'demo') {
+        contentEl.className = 'payment-history-state';
+        contentEl.textContent = t('demoBillingDisabled');
+        return;
+      }
+
       if (paymentHistoryState === 'loading' || paymentHistoryState === 'idle') {
         contentEl.className = 'payment-history-state';
         contentEl.textContent = t('paymentHistoryLoading');
@@ -6473,6 +6873,11 @@
       const contentEl = document.getElementById('paymentHistoryContent');
       if (!contentEl) return;
 
+      if (isDemoMode()) {
+        renderDemoBillingLocked();
+        return;
+      }
+
       if (!window.SweatManagerBilling || !SweatManagerDB.isReady()) {
         paymentHistoryRows = [];
         paymentHistoryState = 'empty';
@@ -6495,6 +6900,11 @@
     }
 
     function openCancelPanel() {
+      if (isDemoMode()) {
+        renderDemoBillingLocked();
+        showToast(t('demoBillingDisabled'), 'warning');
+        return;
+      }
       if (!requireAuth()) return;
       const cancelPanel = document.getElementById('billingCancelPanel');
       if (!cancelPanel) return;
@@ -6508,6 +6918,11 @@
     }
 
     async function handleCancelSubscription() {
+      if (isDemoMode()) {
+        renderDemoBillingLocked();
+        showToast(t('demoBillingDisabled'), 'warning');
+        return;
+      }
       if (!requireAuth()) return;
       if (!SweatManagerBilling.actionState(billingSummary).canCancel) {
         showToast(t('cancelSubscriptionNothing'), 'warning');
@@ -6534,6 +6949,11 @@
     }
 
     async function handleSubscribe() {
+      if (isDemoMode()) {
+        renderDemoBillingLocked();
+        showToast(t('demoBillingDisabled'), 'warning');
+        return;
+      }
       if (!requireAuth()) return;
       if (billingSummary?.complimentaryPro) return;
       if (isSubscribing) return;
@@ -6579,6 +6999,7 @@
     }
 
     async function handleBillingReturn() {
+      if (isDemoMode()) return;
       if (!window.SweatManagerBilling) return;
       const params = new URLSearchParams(window.location.search);
       const billing = params.get('billing');
@@ -6627,6 +7048,10 @@
     }
 
     async function migrateLocalData() {
+      if (isDemoMode()) {
+        showToast(t('demoDataLocked'), 'warning');
+        return;
+      }
       if (!requireAuth()) return;
       const localMembers = loadLegacyLocalMembers();
       if (!localMembers.length) {
@@ -6762,11 +7187,26 @@
       return div.innerHTML;
     }
 
+    function escapeJsId(value) {
+      return String(value == null ? '' : value)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, '\\\'')
+        .replace(/\r/g, '\\r')
+        .replace(/\n/g, '\\n')
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/&/g, '\\u0026');
+    }
+
     function showToast(message, type = 'success') {
       const toast = document.getElementById('toast');
+      if (toastTimer) clearTimeout(toastTimer);
       toast.textContent = message;
       toast.className = 'toast show ' + type;
-      setTimeout(() => toast.classList.remove('show'), 2600);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+        toastTimer = null;
+      }, 2600);
     }
 
     function refreshAll() {
@@ -6983,11 +7423,11 @@
               <span class="contact-icon">💬</span>
               <span>${t('smsButton')}</span>
             </a>
-            <button type="button" class="contact-action edit" onclick="openEditModal('${member.id}')" aria-label="${escapeHtml(t('contactEditAria', { name: member.name }))}">
+            <button type="button" class="contact-action edit" onclick="openEditModal('${escapeJsId(member.id)}')" aria-label="${escapeHtml(t('contactEditAria', { name: member.name }))}">
               <span class="contact-icon">📋</span>
               <span>${t('contactEditButton')}</span>
             </button>
-            <button type="button" class="contact-action withdraw" onclick="deleteMember('${member.id}')" aria-label="${escapeHtml(t('contactWithdrawAria', { name: member.name }))}">
+            <button type="button" class="contact-action withdraw" onclick="deleteMember('${escapeJsId(member.id)}')" aria-label="${escapeHtml(t('contactWithdrawAria', { name: member.name }))}">
               <span class="contact-icon">🚪</span>
               <span>${t('contactWithdrawButton')}</span>
             </button>
@@ -7030,8 +7470,8 @@
           </div>
           <div class="member-actions">
             <span class="status-badge ${status.key}">${status.label}</span>
-            <button class="btn btn-success btn-sm" onclick="checkIn('${member.id}')">${t('checkInButton')}</button>
-            <button class="btn btn-ghost btn-sm" onclick="openEditModal('${member.id}')">${t('renewEditButton')}</button>
+            <button class="btn btn-success btn-sm" onclick="checkIn('${escapeJsId(member.id)}')">${t('checkInButton')}</button>
+            <button class="btn btn-ghost btn-sm" onclick="openEditModal('${escapeJsId(member.id)}')">${t('renewEditButton')}</button>
           </div>
         </article>`;
     }
@@ -7291,7 +7731,7 @@
       const classes = ['member-card', status.key, absent ? 'absent' : ''].filter(Boolean).join(' ');
 
       return `
-        <article class="${classes}" data-id="${member.id}">
+        <article class="${classes}" data-id="${escapeHtml(member.id)}">
           <div class="member-info">
             <h3>
               ${escapeHtml(member.name)}
@@ -7310,10 +7750,10 @@
             ${member.memo ? `<div class="member-memo">${escapeHtml(member.memo)}</div>` : ''}
           </div>
           <div class="member-actions">
-            <button class="btn btn-success btn-sm" onclick="checkIn('${member.id}')">${todayChecked ? t('repeatCheckInButton') : t('checkInButton')}</button>
-            <button class="btn btn-ghost btn-sm" onclick="showAttendance('${member.id}')">${t('attendanceHistoryButton')}</button>
-            <button class="btn btn-ghost btn-sm" onclick="openEditModal('${member.id}')">${t('editButton')}</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteMember('${member.id}')">${t('deleteButton')}</button>
+            <button class="btn btn-success btn-sm" onclick="checkIn('${escapeJsId(member.id)}')">${todayChecked ? t('repeatCheckInButton') : t('checkInButton')}</button>
+            <button class="btn btn-ghost btn-sm" onclick="showAttendance('${escapeJsId(member.id)}')">${t('attendanceHistoryButton')}</button>
+            <button class="btn btn-ghost btn-sm" onclick="openEditModal('${escapeJsId(member.id)}')">${t('editButton')}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteMember('${escapeJsId(member.id)}')">${t('deleteButton')}</button>
           </div>
         </article>`;
     }
@@ -7323,6 +7763,7 @@
     let datePickerRendering = false;
     let datePickerSuppressClick = false;
     const DATE_PICKER_IDS = ['startDate', 'expireDate', 'editStartDate', 'editExpireDate'];
+    const DATE_WHEEL_COLUMNS = ['year', 'month', 'day'];
 
     function datePickerRoot(id) {
       return document.querySelector(`.date-picker[data-date-for="${id}"]`);
@@ -7336,18 +7777,27 @@
       const input = document.getElementById(id);
       const root = datePickerRoot(id);
       if (!input || !root) return;
-      const parsed = window.RememberDatePicker.parseDateValue(input.value);
+      const picker = window.RememberDatePicker;
+      const parsed = picker.parseDateValue(input.value);
       const display = root.querySelector('.date-picker-value');
-      display.textContent = parsed
-        ? window.RememberDatePicker.formatDateDisplay(parsed.year, parsed.month, parsed.day)
-        : '';
+      if (!parsed) {
+        display.textContent = '';
+        return;
+      }
+      const clamped = picker.clampDateParts(parsed);
+      const stored = picker.formatDateValue(clamped.year, clamped.month, clamped.day);
+      display.textContent = picker.formatDateDisplay(clamped.year, clamped.month, clamped.day);
+      if (input.value !== stored) {
+        input.value = stored;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
     }
 
     function refreshOpenDatePickers() {
       DATE_PICKER_IDS.forEach(id => {
         syncDatePicker(id);
         const panel = datePickerPanel(id);
-        if (panel && !panel.hidden) renderDatePicker(id);
+        if (panel && !panel.hidden) positionDatePickerPanel(id);
       });
     }
 
@@ -7357,7 +7807,7 @@
       const trigger = root.querySelector('.date-picker-trigger');
       const rect = trigger.getBoundingClientRect();
       const margin = 8;
-      const width = Math.min(300, window.innerWidth - margin * 2);
+      const width = Math.min(340, window.innerWidth - margin * 2);
       panel.style.width = `${width}px`;
       let left = rect.left;
       if (left + width > window.innerWidth - margin) left = window.innerWidth - margin - width;
@@ -7372,47 +7822,130 @@
       panel.style.top = `${Math.round(top)}px`;
     }
 
-    function renderDatePicker(id) {
-      const picker = window.RememberDatePicker;
-      const panel = datePickerPanel(id);
-      const input = document.getElementById(id);
-      const state = datePickerViews.get(id);
-      const cells = picker.calendarCells(state.year, state.month);
-      const names = t('weekdayNames');
-      datePickerRendering = true;
-      panel.querySelector('.date-picker-weekdays').innerHTML = (Array.isArray(names) ? names : [])
-        .map(name => `<div class="date-picker-weekday">${escapeHtml(name)}</div>`)
-        .join('');
-      const previous = picker.shiftMonth({ year: state.year, month: state.month, day: 1 }, -1);
-      const next = picker.shiftMonth({ year: state.year, month: state.month, day: 1 }, 1);
-      const prevButton = panel.querySelector('[data-month-step="-1"]');
-      const nextButton = panel.querySelector('[data-month-step="1"]');
-      const prevLabel = picker.formatMonthDisplay(previous.year, previous.month);
-      const nextLabel = picker.formatMonthDisplay(next.year, next.month);
-      const samePrev = previous.year === state.year && previous.month === state.month;
-      const sameNext = next.year === state.year && next.month === state.month;
-      prevButton.textContent = samePrev ? '' : prevLabel;
-      nextButton.textContent = sameNext ? '' : nextLabel;
-      prevButton.disabled = samePrev;
-      nextButton.disabled = sameNext;
-      prevButton.setAttribute('aria-label', t('datePickerPrevMonth', { month: prevLabel }));
-      nextButton.setAttribute('aria-label', t('datePickerNextMonth', { month: nextLabel }));
-      panel.querySelector('.date-picker-heading').textContent = picker.formatMonthDisplay(state.year, state.month);
-      panel.querySelector('.date-picker-grid').innerHTML = cells.map(cell => {
-        const value = picker.formatDateValue(cell.year, cell.month, cell.day);
-        const selected = value === input.value;
-        const focused = value === state.focus;
-        return `<button type="button" class="date-picker-day${cell.inMonth ? '' : ' is-outside'}" data-date="${value}" role="gridcell" tabindex="${focused ? '0' : '-1'}" aria-selected="${selected ? 'true' : 'false'}" aria-label="${picker.formatDateDisplay(cell.year, cell.month, cell.day)}">${cell.day}</button>`;
-      }).join('');
-      datePickerRendering = false;
-      syncDatePicker(id);
+    function wheelColumn(id, column) {
+      return datePickerPanel(id).querySelector(`.date-wheel-col[data-column="${column}"]`);
     }
 
-    function focusDatePickerDay(id) {
+    function wheelItemHeight(col) {
+      const raw = getComputedStyle(col).getPropertyValue('--wheel-item').trim();
+      const parsed = parseFloat(raw);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 40;
+    }
+
+    function wheelColumnHtml(id, column, state) {
+      const picker = window.RememberDatePicker;
+      const values = picker.wheelColumnValues(column, state);
+      const selected = state[column];
+      const pad = '<div class="date-wheel-pad" aria-hidden="true"></div>';
+      const rows = new Array(values.length);
+      for (let i = 0; i < values.length; i += 1) {
+        const value = values[i];
+        const on = value === selected;
+        rows[i] = `<div class="date-wheel-item" role="option" data-value="${value}" aria-selected="${on ? 'true' : 'false'}"${on ? ` id="${id}-${column}-${value}"` : ''}>${picker.wheelLabel(column, value)}</div>`;
+      }
+      return pad + pad + rows.join('') + pad + pad;
+    }
+
+    function renderWheelColumn(id, column) {
+      const col = wheelColumn(id, column);
       const state = datePickerViews.get(id);
-      const panel = datePickerPanel(id);
-      const button = panel.querySelector(`.date-picker-day[data-date="${state.focus}"]`);
-      if (button) button.focus();
+      datePickerRendering = true;
+      col.dataset.syncing = '1';
+      col.innerHTML = wheelColumnHtml(id, column, state);
+      datePickerRendering = false;
+      window.requestAnimationFrame(() => {
+        col.dataset.syncing = '0';
+      });
+    }
+
+    function markWheelSelected(id, column) {
+      const col = wheelColumn(id, column);
+      const state = datePickerViews.get(id);
+      const value = state[column];
+      const current = col.querySelector('[aria-selected="true"]');
+      if (current && Number(current.dataset.value) === value) {
+        if (!current.id) current.id = `${id}-${column}-${value}`;
+        col.setAttribute('aria-activedescendant', current.id);
+        return;
+      }
+      if (current) {
+        current.setAttribute('aria-selected', 'false');
+        current.removeAttribute('id');
+      }
+      const item = col.querySelector(`[data-value="${value}"]`);
+      if (!item) return;
+      item.id = `${id}-${column}-${value}`;
+      item.setAttribute('aria-selected', 'true');
+      col.setAttribute('aria-activedescendant', item.id);
+    }
+
+    function scrollWheelColumn(col, column, value, behavior) {
+      const picker = window.RememberDatePicker;
+      const min = column === 'year' ? picker.WHEEL_MIN_YEAR : 1;
+      const top = (value - min) * wheelItemHeight(col);
+      if (Math.abs(col.scrollTop - top) < 1) return;
+      col.dataset.syncing = '1';
+      const smooth = behavior === 'smooth' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (smooth) {
+        col.scrollTo({ top, behavior: 'smooth' });
+        const release = () => {
+          col.dataset.syncing = '0';
+        };
+        col.addEventListener('scrollend', release, { once: true });
+        window.setTimeout(release, 400);
+      } else {
+        col.scrollTop = top;
+        window.requestAnimationFrame(() => {
+          col.dataset.syncing = '0';
+        });
+      }
+    }
+
+    function readCenteredValue(col, column, state) {
+      const picker = window.RememberDatePicker;
+      const index = Math.round(col.scrollTop / wheelItemHeight(col));
+      if (!Number.isFinite(index)) return null;
+      const min = column === 'year' ? picker.WHEEL_MIN_YEAR : 1;
+      const max = column === 'year'
+        ? picker.WHEEL_MAX_YEAR
+        : column === 'month'
+          ? 12
+          : picker.daysInMonth(state.year, state.month);
+      return Math.max(min, Math.min(max, min + index));
+    }
+
+    function setWheelState(id, parts, options = {}) {
+      const picker = window.RememberDatePicker;
+      const state = datePickerViews.get(id);
+      if (!state) return;
+      const next = picker.clampDateParts(parts);
+      const dayCountChanged = picker.daysInMonth(state.year, state.month) !== picker.daysInMonth(next.year, next.month);
+      const changed = state.year !== next.year || state.month !== next.month || state.day !== next.day;
+      state.year = next.year;
+      state.month = next.month;
+      state.day = next.day;
+      if (changed) commitDatePicker(id, picker.formatDateValue(next.year, next.month, next.day));
+      if (dayCountChanged) renderWheelColumn(id, 'day');
+      DATE_WHEEL_COLUMNS.forEach(column => markWheelSelected(id, column));
+      const behavior = options.behavior || 'auto';
+      if (options.scroll === 'all') {
+        DATE_WHEEL_COLUMNS.forEach(column => {
+          scrollWheelColumn(wheelColumn(id, column), column, state[column], behavior);
+        });
+        return;
+      }
+      if (options.scroll) {
+        scrollWheelColumn(wheelColumn(id, options.scroll), options.scroll, state[options.scroll], behavior);
+      }
+      if (dayCountChanged && options.scroll !== 'day') {
+        scrollWheelColumn(wheelColumn(id, 'day'), 'day', state.day, 'auto');
+      }
+    }
+
+    function focusWheelColumn(id, column) {
+      const col = wheelColumn(id, column);
+      col.tabIndex = 0;
+      col.focus({ preventScroll: true });
     }
 
     function openDatePicker(id) {
@@ -7423,19 +7956,28 @@
       if (!panel.hidden) return;
       const picker = window.RememberDatePicker;
       const input = document.getElementById(id);
-      const parsed = picker.parseDateValue(input.value) || picker.parseDateValue(getTodayDateOnly());
-      datePickerViews.set(id, {
-        year: parsed.year,
-        month: parsed.month,
-        focus: picker.formatDateValue(parsed.year, parsed.month, parsed.day)
-      });
+      const parsed = picker.clampDateParts(
+        picker.parseDateValue(input.value) || picker.parseDateValue(getTodayDateOnly())
+      );
+      const state = { year: parsed.year, month: parsed.month, day: parsed.day };
+      datePickerViews.set(id, state);
       datePickerOpening = true;
+      const stored = picker.formatDateValue(state.year, state.month, state.day);
+      if (input.value !== stored) commitDatePicker(id, stored);
       panel.hidden = false;
       document.body.appendChild(panel);
       datePickerRoot(id).querySelector('.date-picker-trigger').setAttribute('aria-expanded', 'true');
-      renderDatePicker(id);
+      DATE_WHEEL_COLUMNS.forEach(column => {
+        const col = wheelColumn(id, column);
+        col.tabIndex = 0;
+        renderWheelColumn(id, column);
+      });
+      panel.getBoundingClientRect();
+      DATE_WHEEL_COLUMNS.forEach(column => {
+        scrollWheelColumn(wheelColumn(id, column), column, state[column], 'auto');
+      });
       positionDatePickerPanel(id);
-      focusDatePickerDay(id);
+      focusWheelColumn(id, 'day');
       datePickerOpening = false;
     }
 
@@ -7444,6 +7986,11 @@
       const panel = datePickerPanel(id);
       if (!root || !panel || panel.hidden) return;
       panel.hidden = true;
+      panel.querySelectorAll('.date-wheel-col').forEach(col => {
+        col.innerHTML = '';
+        col.tabIndex = -1;
+        col.removeAttribute('aria-activedescendant');
+      });
       root.appendChild(panel);
       root.querySelector('.date-picker-trigger').setAttribute('aria-expanded', 'false');
       if (options.restoreFocus) root.querySelector('.date-picker-trigger').focus();
@@ -7457,21 +8004,6 @@
         input.dispatchEvent(new Event('change', { bubbles: true }));
       }
       syncDatePicker(id);
-    }
-
-    function showDatePickerMonth(id, delta) {
-      const picker = window.RememberDatePicker;
-      const state = datePickerViews.get(id);
-      const next = picker.shiftMonth({ year: state.year, month: state.month, day: 1 }, delta);
-      if (next.year === state.year && next.month === state.month) return;
-      const focus = picker.parseDateValue(state.focus);
-      const day = Math.min(focus ? focus.day : 1, picker.daysInMonth(next.year, next.month));
-      state.year = next.year;
-      state.month = next.month;
-      state.focus = picker.formatDateValue(next.year, next.month, day);
-      renderDatePicker(id);
-      positionDatePickerPanel(id);
-      focusDatePickerDay(id);
     }
 
     function bindDatePickers() {
@@ -7506,16 +8038,38 @@
           }
         });
 
+        panel.querySelectorAll('.date-wheel-col').forEach(col => {
+          col.addEventListener('pointerdown', (event) => {
+            col.dataset.pointerX = String(event.clientX);
+            col.dataset.pointerY = String(event.clientY);
+            if (document.activeElement !== col) col.focus({ preventScroll: true });
+          });
+
+          col.addEventListener('scroll', () => {
+            if (col.dataset.syncing === '1') return;
+            const state = datePickerViews.get(id);
+            if (!state) return;
+            const column = col.dataset.column;
+            const value = readCenteredValue(col, column, state);
+            if (value == null || state[column] === value) return;
+            const next = window.RememberDatePicker.setWheelPart(state, column, value);
+            const dayCountChanged = window.RememberDatePicker.daysInMonth(state.year, state.month)
+              !== window.RememberDatePicker.daysInMonth(next.year, next.month);
+            setWheelState(id, next, { scroll: dayCountChanged ? 'day' : null });
+          }, { passive: true });
+        });
+
         panel.addEventListener('click', (event) => {
-          const step = event.target.closest('[data-month-step]');
-          if (step && panel.contains(step)) {
-            showDatePickerMonth(id, Number(step.dataset.monthStep));
-            return;
-          }
-          const day = event.target.closest('.date-picker-day');
-          if (!day || !panel.contains(day)) return;
-          commitDatePicker(id, day.dataset.date);
-          closeDatePicker(id, { restoreFocus: true });
+          const item = event.target.closest('.date-wheel-item');
+          const col = event.target.closest('.date-wheel-col');
+          if (!item || !col || !panel.contains(col)) return;
+          const dx = event.clientX - Number(col.dataset.pointerX || event.clientX);
+          const dy = event.clientY - Number(col.dataset.pointerY || event.clientY);
+          if (Math.hypot(dx, dy) > 8) return;
+          const state = datePickerViews.get(id);
+          const column = col.dataset.column;
+          const next = window.RememberDatePicker.setWheelPart(state, column, Number(item.dataset.value));
+          setWheelState(id, next, { scroll: 'all', behavior: 'auto' });
         });
 
         panel.addEventListener('keydown', (event) => {
@@ -7524,27 +8078,40 @@
             closeDatePicker(id, { restoreFocus: true });
             return;
           }
+          const state = datePickerViews.get(id);
+          if (!state) return;
           if (event.key === 'PageUp' || event.key === 'PageDown') {
             event.preventDefault();
-            showDatePickerMonth(id, event.key === 'PageUp' ? -1 : 1);
+            const delta = event.key === 'PageUp' ? -1 : 1;
+            const next = window.RememberDatePicker.shiftWheelMonth(state, delta);
+            setWheelState(id, next, { scroll: 'all', behavior: 'auto' });
             return;
           }
-          const day = event.target.closest('.date-picker-day');
-          if (!day) return;
-          if (event.key === 'Enter' || event.key === ' ') {
+          const col = event.target.closest('.date-wheel-col');
+          if (!col || !panel.contains(col)) return;
+          const column = col.dataset.column;
+          if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
             event.preventDefault();
-            commitDatePicker(id, day.dataset.date);
-            closeDatePicker(id, { restoreFocus: true });
+            const delta = event.key === 'ArrowUp' ? -1 : 1;
+            const next = window.RememberDatePicker.stepWheel(state, column, delta);
+            setWheelState(id, next, { scroll: column, behavior: 'auto' });
             return;
           }
-          const state = datePickerViews.get(id);
-          const cells = window.RememberDatePicker.calendarCells(state.year, state.month);
-          const moved = window.RememberDatePicker.moveDateFocus(cells, state.focus, event.key);
-          if (!moved) return;
-          event.preventDefault();
-          state.focus = moved;
-          renderDatePicker(id);
-          focusDatePickerDay(id);
+          if (event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            const values = window.RememberDatePicker.wheelColumnValues(column, state);
+            const value = event.key === 'Home' ? values[0] : values[values.length - 1];
+            const next = window.RememberDatePicker.setWheelPart(state, column, value);
+            setWheelState(id, next, { scroll: column, behavior: 'auto' });
+            return;
+          }
+          if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            const index = DATE_WHEEL_COLUMNS.indexOf(column);
+            const nextIndex = event.key === 'ArrowLeft' ? index - 1 : index + 1;
+            if (nextIndex < 0 || nextIndex >= DATE_WHEEL_COLUMNS.length) return;
+            event.preventDefault();
+            focusWheelColumn(id, DATE_WHEEL_COLUMNS[nextIndex]);
+          }
         });
 
         const onFocusOut = (event) => {
@@ -7913,6 +8480,10 @@
       const reader = new FileReader();
       reader.onload = async e => {
         try {
+          if (isDemoMode()) {
+            showToast(t('demoDataLocked'), 'warning');
+            return;
+          }
           if (!requireAuth()) return;
           const data = JSON.parse(e.target.result);
           const imported = Array.isArray(data) ? data : data.members;
@@ -7944,6 +8515,16 @@
     document.getElementById('editForm').addEventListener('submit', saveEditMember);
     document.getElementById('editDeleteButton').addEventListener('click', deleteEditingMember);
     document.getElementById('authForm').addEventListener('submit', submitAuthForm);
+    document.getElementById('demoEnterButton').addEventListener('click', () => {
+      const gate = window.RememberDemo && typeof RememberDemo.startupGate === 'function'
+        ? RememberDemo.startupGate()
+        : null;
+      if (!gate || !gate.canEnter()) return;
+      enterDemoMode();
+    });
+    document.getElementById('demoSignupButton').addEventListener('click', () => {
+      exitDemoToAuth('signup');
+    });
     document.getElementById('signOutButton').addEventListener('click', handleSignOut);
     document.getElementById('migrateLocalButton').addEventListener('click', migrateLocalData);
     document.getElementById('subscribeButton').addEventListener('click', handleSubscribe);
