@@ -1,7 +1,7 @@
 // CACHE_VERSION is the content hash of APP_SHELL.
 // scripts/sw-cache-version.test.mjs fails CI when those files change
 // and this constant is left unchanged, so a deploy cannot keep the old shell.
-const CACHE_VERSION = 'remember-5881e9be90176527';
+const CACHE_VERSION = 'remember-72ea82fc1acd7a73';
 
 const APP_SHELL = [
   '/',
@@ -50,11 +50,15 @@ function isSensitiveRequest(url, request) {
 }
 
 // Link-preview crawlers and browsers must receive the English share document
-// from the network. This worker does not precache /share and does not answer
-// it with the app shell.
+// from the network. Privacy and terms drafts are the same kind of standalone
+// document. This worker does not precache them and does not answer them with
+// the app shell.
 function isSharePreviewPath(pathname) {
   const path = String(pathname || '').toLowerCase();
-  return path === '/share' || path.startsWith('/share/');
+  if (path === '/share' || path.startsWith('/share/')) return true;
+  if (path === '/privacy' || path === '/privacy/' || path.startsWith('/privacy/')) return true;
+  if (path === '/terms' || path === '/terms/' || path.startsWith('/terms/')) return true;
+  return false;
 }
 
 function isNetworkFirstRequest(request, url) {

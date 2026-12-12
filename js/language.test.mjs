@@ -69,6 +69,32 @@ test('account locale is used only when nothing is saved and the session is known
   assert.equal(language.accountLocale({ user_metadata: {} }), null);
 });
 
+test('demo with lang=en stays English for non-X sources, and utm_source=x still selects English', () => {
+  assert.equal(
+    language.resolveLanguage({
+      search: '?demo=1&lang=en&utm_source=reddit&utm_campaign=free-launch-1',
+      sessionKnown: true,
+      browserLanguages: ['ko-KR']
+    }).language,
+    'en'
+  );
+  assert.equal(
+    language.resolveLanguage({
+      search: '?demo=1&utm_source=x',
+      sessionKnown: true
+    }).language,
+    'en'
+  );
+  assert.equal(
+    language.resolveLanguage({
+      search: '?demo=1&utm_source=reddit',
+      sessionKnown: true,
+      browserLanguages: ['ko-KR']
+    }).language,
+    'ko'
+  );
+});
+
 test('utm_source=x selects English and saves only after the session is known', () => {
   assert.deepEqual(
     plain(language.resolveLanguage({ search: '?utm_source=X', sessionKnown: true })),

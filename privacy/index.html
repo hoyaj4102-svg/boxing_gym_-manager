@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy (Draft) — re;member</title>
+  <meta name="description" content="Draft Privacy Policy for re;member. Bracketed items are placeholders pending confirmation.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 20px 64px;
+      background: #070b14;
+      color: #f4f6fb;
+      font-family: "Segoe UI", "Noto Sans KR", sans-serif;
+      line-height: 1.6;
+    }
+    main { width: min(720px, 100%); margin: 0 auto; }
+    a { color: #9db4ff; }
+    h1 { font-size: 2rem; letter-spacing: -.03em; margin: 12px 0; }
+    h2 { font-size: 1.15rem; margin: 28px 0 8px; }
+    p, li { color: #d5deec; }
+    .draft {
+      margin: 0 0 18px;
+      padding: 12px 14px;
+      border: 1px solid rgba(250, 204, 21, .45);
+      border-radius: 12px;
+      background: #1c1504;
+      color: #fde68a;
+      font-weight: 700;
+    }
+    .placeholder { font-weight: 700; }
+    nav { font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav><a href="/share">re;member</a></nav>
+    <h1>Privacy Policy</h1>
+    <p class="draft">Draft. Items in brackets are not confirmed business details. This page is not a final legal notice.</p>
+    <p>Effective date: <span class="placeholder">[Effective Date]</span></p>
+    <p>This draft describes how re;member handles information for the gym member and attendance tracker. It is written for gym owners who create an account and for the member records those owners enter.</p>
+
+    <h2>Who operates the service</h2>
+    <p>
+      Business name: <span class="placeholder">[Business Name]</span><br>
+      Representative: <span class="placeholder">[Representative Name]</span><br>
+      Contact email: <span class="placeholder">[Contact Email]</span><br>
+      Business address: <span class="placeholder">[Business Address]</span>
+    </p>
+
+    <h2>Account information</h2>
+    <p>When a gym owner signs up, re;member stores the account email address, the gym name, the representative name, and the gym phone number the owner submits. The password is handled by the authentication provider and is not shown back in the app.</p>
+
+    <h2>Member records entered by the gym owner</h2>
+    <p>Gym owners enter their own member records. Those records can include a member’s name, phone number, address, notes, membership dates, lesson counts, and attendance. re;member does not collect those records from members directly. The gym owner is responsible for having a proper basis to enter another person’s information.</p>
+
+    <h2>Where the data is hosted</h2>
+    <p>Account data and member records are stored in Supabase (hosted Postgres and authentication). The website is hosted on Vercel. These providers process the data needed to run the service.</p>
+
+    <h2>Error monitoring</h2>
+    <p>re;member uses Sentry to record application errors. Error reports are filtered so IP addresses are scrubbed, and common secrets such as passwords, payment keys, emails, and phone numbers are removed from the reported event before it is stored.</p>
+
+    <h2>Backups</h2>
+    <p>Database backups are encrypted and kept for 30 days so the service can be restored after a failure. A backup is a copy of the same account and member records described above.</p>
+
+    <h2>Free plan and payments</h2>
+    <p>No credit card is required for the Free plan. Through December 31, 2026 (Korea Standard Time) the Free plan has no member limit. From January 1, 2027, the Free plan stays free for up to 20 members. Paid plans for more than 20 members are currently available in Korea only. This draft does not describe a card number stored by re;member for the Free plan, because the Free plan does not ask for one.</p>
+
+    <h2>Demo mode</h2>
+    <p>The public demo runs in the browser. Demo names, phone numbers, and notes are fictional sample data. Demo mode does not create an account and does not write member records to Supabase.</p>
+
+    <h2>Deletion requests</h2>
+    <p>A gym owner can ask for their account and the member records stored for that gym to be deleted by emailing <span class="placeholder">[Contact Email]</span>. Include the account email so the request can be matched. Deletion removes the live records. Copies in the 30-day encrypted backups expire on the backup schedule.</p>
+
+    <h2>Contact</h2>
+    <p>Privacy questions: <span class="placeholder">[Contact Email]</span>. Postal address: <span class="placeholder">[Business Address]</span>.</p>
+    <p><a href="/terms">Terms of Service (Draft)</a></p>
+  </main>
+</body>
+</html>

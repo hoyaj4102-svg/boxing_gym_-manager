@@ -142,6 +142,51 @@ test('the seeded gym is fictional and stays in memory', () => {
   assert.equal(second.fetchMembers().length, 10);
 });
 
+test('English demo data is fictional and Korean stays in place for other languages', () => {
+  const today = '2026-06-15';
+  const english = demo.createStore({ today, language: 'en' });
+  const gym = english.gym();
+  const members = english.fetchMembers();
+
+  assert.equal(gym.name, 'Iron Fist Boxing (Demo)');
+  assert.equal(gym.owner_name, 'Demo Owner');
+  assert.equal(gym.phone, '555-0100');
+  assert.equal(english.profile().name, 'Demo Owner');
+  assert.equal(members.length, 10);
+  assert.equal(new Set(members.map((member) => member.name)).size, 10);
+  assert.equal(members.some((member) => member.name === 'Alex Rivera'), true);
+  assert.equal(members.some((member) => member.name === 'Jordan Kim'), true);
+
+  for (const member of members) {
+    assert.match(member.phone, /^555-01\d{2}$/);
+    assert.match(member.address, /^\d+ Demo Ave, Sample City$/);
+    assert.match(member.memo, /Membership fee: (Paid|Unpaid) \(Demo\) · Display only/);
+    assert.equal(/[가-힣]/.test(member.name), false);
+    assert.equal(/[가-힣]/.test(member.memo), false);
+    assert.equal(/[가-힣]/.test(member.address), false);
+  }
+
+  english.reseed('ko');
+  assert.match(english.gym().name, /체험/);
+  assert.match(english.fetchMembers()[0].phone, /^010-0000-00\d{2}$/);
+
+  const spanish = demo.createStore({ today, language: 'es' });
+  assert.match(spanish.gym().name, /하늘빛 복싱/);
+  assert.match(spanish.fetchMembers()[0].address, /체험시 가짜구/);
+
+  const db = { client() { return null; } };
+  const active = demo.activate({ db, today, language: 'en' });
+  try {
+    assert.equal(active.gym().name, 'Iron Fist Boxing (Demo)');
+    const switched = demo.reseed('fr');
+    assert.match(switched.gym().name, /체험/);
+    assert.match(switched.fetchMembers()[0].phone, /^010-0000-00\d{2}$/);
+    assert.match(switched.fetchMembers()[0].address, /체험시 가짜구/);
+  } finally {
+    demo.deactivate({ db });
+  }
+});
+
 test('demo edits do not touch storage or the network', async () => {
   const { target, calls } = fakeNetwork();
   demo.installGuard(target);
