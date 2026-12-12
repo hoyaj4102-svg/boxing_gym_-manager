@@ -10,11 +10,12 @@ const page = readFileSync('index.html', 'utf8');
 const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
 
 const PLACEHOLDERS = [
-  '[Business Name]',
-  '[Representative Name]',
-  '[Contact Email]',
-  '[Business Address]',
-  '[Effective Date]',
+  '[사업자 상호]',
+  '[대표자]',
+  '[연락처]',
+  '[주소]',
+  '[시행일]',
+  '[개인정보 보호책임자 성명·연락처]',
 ];
 
 function loadTranslations() {
@@ -27,12 +28,14 @@ function loadTranslations() {
 
 test('privacy and terms drafts use placeholders and cover the service', () => {
   for (const html of [privacy, terms]) {
-    assert.match(html, /<html lang="en">/);
-    assert.match(html, /Draft/);
+    assert.match(html, /data-lang-panel="ko"/);
+    assert.match(html, /data-lang-panel="en"/);
+    assert.match(html, /data-set-lang="en"/);
+    assert.match(html, /data-set-lang="ko"/);
     for (const placeholder of PLACEHOLDERS) {
       assert.equal(html.includes(placeholder), true, placeholder);
     }
-    assert.equal(html.includes('@'), false);
+    assert.equal(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(html), false);
     assert.equal(/\b\d{1,5}\s+[A-Z][a-z]+ (Street|St|Ave|Road|Rd)\b/.test(html), false);
   }
 
@@ -42,7 +45,7 @@ test('privacy and terms drafts use placeholders and cover the service', () => {
   assert.match(privacy, /Vercel/);
   assert.match(privacy, /Sentry/);
   assert.match(privacy, /IP/);
-  assert.match(privacy, /30-day/);
+  assert.match(privacy, /30 day/i);
   assert.match(privacy, /encrypted/i);
   assert.match(privacy, /no credit card/i);
   assert.match(privacy, /delet/i);
@@ -69,11 +72,12 @@ test('clean routes serve the drafts and the app links to them', () => {
     const cacheControl = headers.headers.find((header) => header.key.toLowerCase() === 'cache-control');
     assert.match(cacheControl.value.toLowerCase(), /\bno-cache\b/);
   }
-  assert.match(share, /href="\/privacy"/);
-  assert.match(share, /href="\/terms"/);
-  assert.match(page, /href="\/privacy"/);
-  assert.match(page, /href="\/terms"/);
-  assert.match(page, /data-i18n="privacyLink"/);
+  assert.match(share, /href="\/privacy\?lang=en"/);
+  assert.match(share, /href="\/terms\?lang=en"/);
+  assert.match(page, /data-legal-page="privacy"/);
+  assert.match(page, /data-legal-page="terms"/);
+  assert.match(page, /currentLanguage === 'en' \? '\?lang=en'/);
+  assert.match(page, /data-i18n="privacyPolicyLink"/);
   assert.match(page, /data-i18n="termsLink"/);
 });
 
@@ -96,11 +100,15 @@ test('English billing copy states the free plan and drops won and Toss prices', 
   }
   assert.match(en.authFreeNote, /Dec 31, 2026/);
   assert.match(en.authFreeNote, /20 members/);
-  assert.match(en.authFreeNote, /No credit card required/);
+  assert.match(en.authFreeNote, /no credit card required/i);
+  assert.match(en.authFreeNote, /lifted for free/);
+  assert.equal(en.authFreeNote.includes('@'), false);
   assert.match(en.billingSubtitle, /20 members/);
-  assert.match(en.billingSubtitle, /No credit card required/);
+  assert.match(en.billingSubtitle, /no credit card/i);
+  assert.match(en.billingSubtitle, /lift that limit for free/);
   assert.match(en.billingNoteDefault, /Korea only/);
   assert.match(en.billingNoteDefault, /no credit card/i);
+  assert.match(en.billingNoteDefault, /lifted for free/);
   assert.match(en.demoBanner, /no credit card/i);
   assert.equal(ko.billingSubtitle, 'Free 20명 · Pro 월간 구독 (토스)');
   assert.equal(ko.billingSubtitlePromo, '2026년 12월 31일까지 회원 수 제한 없이 무료');
@@ -109,5 +117,5 @@ test('English billing copy states the free plan and drops won and Toss prices', 
   assert.equal(ko.privacyLink, '개인정보');
   assert.equal(ko.termsLink, '이용약관');
   assert.equal(en.privacyLink, 'Privacy');
-  assert.equal(en.termsLink, 'Terms');
+  assert.equal(en.termsLink, 'Terms of service');
 });

@@ -1,84 +1,488 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko" data-title-ko="개인정보처리방침 — re;member" data-title-en="Privacy Policy — re;member">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy (Draft) — re;member</title>
-  <meta name="description" content="Draft Privacy Policy for re;member. Bracketed items are placeholders pending confirmation.">
-  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>개인정보처리방침 — re;member</title>
+  <meta name="description" content="re;member 개인정보처리방침. 체육관 계정과 회원 정보를 어떻게 처리하는지 알립니다.">
+  <meta name="theme-color" content="#2B5CFF">
+  <meta name="robots" content="index,follow">
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <style>
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 32px 20px 64px;
-      background: #070b14;
-      color: #f4f6fb;
-      font-family: "Segoe UI", "Noto Sans KR", sans-serif;
-      line-height: 1.6;
-    }
-    main { width: min(720px, 100%); margin: 0 auto; }
-    a { color: #9db4ff; }
-    h1 { font-size: 2rem; letter-spacing: -.03em; margin: 12px 0; }
-    h2 { font-size: 1.15rem; margin: 28px 0 8px; }
-    p, li { color: #d5deec; }
-    .draft {
-      margin: 0 0 18px;
-      padding: 12px 14px;
-      border: 1px solid rgba(250, 204, 21, .45);
-      border-radius: 12px;
-      background: #1c1504;
-      color: #fde68a;
-      font-weight: 700;
-    }
-    .placeholder { font-weight: 700; }
-    nav { font-size: .9rem; }
-  </style>
+  <link rel="icon" href="/app-icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/legal.css">
 </head>
 <body>
-  <main>
-    <nav><a href="/share">re;member</a></nav>
-    <h1>Privacy Policy</h1>
-    <p class="draft">Draft. Items in brackets are not confirmed business details. This page is not a final legal notice.</p>
-    <p>Effective date: <span class="placeholder">[Effective Date]</span></p>
-    <p>This draft describes how re;member handles information for the gym member and attendance tracker. It is written for gym owners who create an account and for the member records those owners enter.</p>
+  <main class="page">
+    <a class="brand" href="/">re<span>;</span>member</a>
+    <nav class="lang-switch" aria-label="Language">
+      <a href="/privacy?lang=ko" data-set-lang="ko" lang="ko">한국어</a>
+      <a href="/privacy?lang=en" data-set-lang="en" lang="en">English</a>
+    </nav>
+    <div data-lang-panel="ko">
+    <h1>개인정보처리방침</h1>
+    <p class="lead">re;member(리멤버)는 체육관 운영자를 위한 회원·재등록·출석 관리 앱입니다. 이 방침은 개인정보 보호법 제30조에 따라 개인정보를 어떻게 처리하는지 알립니다.</p>
+    <p class="lead">대괄호로 적은 값은 아직 확정되지 않은 자리입니다. 시행일 <span data-legal="effectiveDate">[시행일]</span>, 버전 <span data-legal="policyVersion">draft</span>.</p>
+    <nav class="nav-links" aria-label="법적 고지">
+      <a href="/terms">이용약관</a>
+      <a href="/">로그인으로 돌아가기</a>
+    </nav>
 
-    <h2>Who operates the service</h2>
-    <p>
-      Business name: <span class="placeholder">[Business Name]</span><br>
-      Representative: <span class="placeholder">[Representative Name]</span><br>
-      Contact email: <span class="placeholder">[Contact Email]</span><br>
-      Business address: <span class="placeholder">[Business Address]</span>
-    </p>
+    <section id="purpose">
+      <h2>1. 처리 목적</h2>
+      <ul>
+        <li>체육관 계정 만들기, 로그인, 비밀번호 재설정</li>
+        <li>체육관별 회원, 재등록, 출석, PT 횟수 관리</li>
+        <li>앱 구독 결제, 해지, 환불, 결제 기록 확인</li>
+        <li>화면 언어 저장과 가입 경로 파악</li>
+        <li>오류 진단, 보안, 문의 대응</li>
+      </ul>
+      <p>체험 모드(<code>?demo=1</code>)는 샘플 화면만 보여 줍니다. 그 데이터는 계정에 저장하지 않으며, 가입 동의를 요구하지 않습니다.</p>
+    </section>
 
-    <h2>Account information</h2>
-    <p>When a gym owner signs up, re;member stores the account email address, the gym name, the representative name, and the gym phone number the owner submits. The password is handled by the authentication provider and is not shown back in the app.</p>
+    <section id="items">
+      <h2>2. 처리 항목</h2>
+      <h3>관장 계정</h3>
+      <p>앱이 계정에 저장하는 항목은 다음과 같습니다.</p>
+      <ul>
+        <li>이메일, 비밀번호. 비밀번호 원문은 앱이 보관하지 않고 인증 제공자가 처리합니다.</li>
+        <li>체육관 이름, 대표자 이름, 체육관 연락처, 화면 언어</li>
+        <li>가입 경로: utm_source, utm_medium, utm_campaign, utm_content, utm_term, 참조 도메인, 첫 방문 경로. 원문 주소, IP, 기기 지문은 이 항목에 넣지 않습니다.</li>
+        <li>구독 플랜, 구독 상태, 이용 기간, 결제 금액, 통화, 주문 번호, 결제 상태, 오류 메시지</li>
+        <li>결제용 빌링키. 브라우저용 데이터 API에는 열리지 않는 비공개 저장소에 둡니다.</li>
+      </ul>
+      <h3>관장이 입력하는 회원 정보</h3>
+      <p>회원은 이 앱에 가입하지 않습니다. 관장이 입력하는 항목은 이름, 연락처, 주소, 등록일, 만기일, PT 총 횟수와 남은 횟수, 메모, 최근 방문일, 누적 방문 수, 출석 날짜와 그날 사용한 PT 횟수입니다.</p>
+      <p>회원 카드번호, 주민등록번호, 위치정보는 입력 항목이 아닙니다. 메모에 관장이 직접 적은 내용은 그대로 저장됩니다.</p>
+      <p>구독 결제는 관장의 앱 이용료입니다. 회원 이름, 연락처, 주소는 결제 회사로 보내지 않습니다. 결제 요청에는 관장 이메일, 체육관 이름, 결제 금액, 주문 정보가 포함될 수 있습니다.</p>
+    </section>
 
-    <h2>Member records entered by the gym owner</h2>
-    <p>Gym owners enter their own member records. Those records can include a member’s name, phone number, address, notes, membership dates, lesson counts, and attendance. re;member does not collect those records from members directly. The gym owner is responsible for having a proper basis to enter another person’s information.</p>
+    <section id="retention">
+      <h2>3. 보유·이용 기간</h2>
+      <ul>
+        <li>회원 정보와 출석 기록: 관장이 앱에서 그 회원을 삭제할 때까지. 삭제하면 회원 행과 연결된 출석 기록이 함께 삭제됩니다.</li>
+        <li>관장 계정, 체육관, 구독 정보: 삭제를 요청할 때까지. 앱 안에는 계정 삭제 버튼이 없습니다.</li>
+        <li>결제 기록: <span data-legal="paymentRetention">[결제 기록 보유기간]</span></li>
+        <li>암호화된 데이터베이스 백업: 국외에 있는 비공개 백업 저장소(GitHub)에 최대 30일 보관하고, 그 뒤 자동으로 삭제합니다. 관장이 기기에 받아 둔 백업 파일은 이 기간과 별개로 그 기기에 남습니다.</li>
+        <li>가입 경로 값: 가입 요청을 보낸 뒤 그 브라우저의 sessionStorage에서 지웁니다. 계정에 연결된 정제된 값만 남습니다.</li>
+        <li>체험 데이터: 서버에 저장하지 않습니다.</li>
+      </ul>
+    </section>
 
-    <h2>Where the data is hosted</h2>
-    <p>Account data and member records are stored in Supabase (hosted Postgres and authentication). The website is hosted on Vercel. These providers process the data needed to run the service.</p>
+    <section id="destruction">
+      <h2>4. 파기 절차·방법</h2>
+      <p>관장이 회원을 삭제하면 데이터베이스에서 해당 회원과 출석 기록을 바로 지웁니다. 휴지통은 없습니다. 관장이 받아 둔 백업 파일은 그 기기에 남습니다.</p>
+      <p>계정 삭제는 앱에서 처리하지 않습니다. <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span>로 요청하면 운영자가 인증 계정, 체육관, 회원, 출석, 결제 기록을 삭제합니다. 회원과 계정을 기간이 지나면 자동으로 지우는 기능은 없습니다.</p>
+      <p>데이터베이스 백업은 암호화하여 국외에 있는 비공개 백업 저장소(GitHub)에 둡니다. 그 사본은 최대 30일이 지나면 자동으로 삭제됩니다.</p>
+      <p>전자 파일은 복구하기 어려운 방법으로 삭제합니다. 이 앱은 개인정보를 종이로 출력하지 않습니다. 법령상 남겨야 하는 결제 기록이 있으면 <span data-legal="paymentRetention">[결제 기록 보유기간]</span> 동안 나눈 뒤 지웁니다.</p>
+    </section>
 
-    <h2>Error monitoring</h2>
-    <p>re;member uses Sentry to record application errors. Error reports are filtered so IP addresses are scrubbed, and common secrets such as passwords, payment keys, emails, and phone numbers are removed from the reported event before it is stored.</p>
+    <section id="third-parties">
+      <h2>5. 제3자 제공</h2>
+      <p>개인정보를 팔거나 광고를 위해 제3자에게 제공하지 않습니다. 아래 처리 위탁과 다릅니다. 법령에 따른 요청이 있으면 그 범위에서 제공할 수 있습니다.</p>
+      <p>회원 정보를 입력한 관장은 그 정보의 개인정보처리자입니다. 관장에게 회원 정보를 다시 보여 주는 것은 제3자 제공이 아닙니다.</p>
+    </section>
 
-    <h2>Backups</h2>
-    <p>Database backups are encrypted and kept for 30 days so the service can be restored after a failure. A backup is a copy of the same account and member records described above.</p>
+    <section id="trustees">
+      <h2>6. 처리 위탁</h2>
+      <p>서비스 제공을 위해 다음 업체에 처리를 맡깁니다. 맡은 범위를 벗어나 광고에 쓰지 않도록 계약을 두는 일은 <span data-legal="businessName">[사업자 상호]</span>가 확인해야 합니다.</p>
+      <ul>
+        <li>Supabase, Inc.: 회원가입, 로그인, 데이터베이스 보관</li>
+        <li>Vercel Inc.: 웹 호스팅, 웹 분석</li>
+        <li>Functional Software, Inc. (Sentry): 오류와 성능 진단</li>
+        <li>Google LLC: 화면 글꼴 제공</li>
+        <li>jsDelivr: 앱 라이브러리 파일 전송</li>
+        <li>토스페이먼츠(Toss Payments): 관장 구독 결제와 빌링키 처리</li>
+        <li>GitHub, Inc.: 암호화된 데이터베이스 백업을 국외의 비공개 저장소에 보관. 최대 30일 후 자동 삭제</li>
+      </ul>
+      <p>스키마에는 Stripe 결제 선택지가 있습니다. 현재 클라이언트 설정은 토스페이먼츠만 쓰며 Stripe 키는 비어 있습니다. Stripe로는 개인정보를 보내지 않습니다.</p>
+    </section>
 
-    <h2>Free plan and payments</h2>
-    <p>No credit card is required for the Free plan. Through December 31, 2026 (Korea Standard Time) the Free plan has no member limit. From January 1, 2027, the Free plan stays free for up to 20 members. Paid plans for more than 20 members are currently available in Korea only. This draft does not describe a card number stored by re;member for the Free plan, because the Free plan does not ask for one.</p>
+    <section id="cross-border">
+      <h2>7. 국외 이전</h2>
+      <p>개인정보 보호법 제28조의8에 따른 국외 이전입니다. 서버가 있는 나라, 이전 시기, 방법, 보유 기간 중 확인되지 않은 값은 대괄호로 남깁니다. 암호화된 데이터베이스 백업은 국외의 비공개 GitHub 저장소에 최대 30일 보관한 뒤 자동으로 삭제합니다. 가입 화면의 필수 동의 후에 이전합니다. 거부하면 계정을 만들 수 없습니다.</p>
 
-    <h2>Demo mode</h2>
-    <p>The public demo runs in the browser. Demo names, phone numbers, and notes are fictional sample data. Demo mode does not create an account and does not write member records to Supabase.</p>
+      <article class="transfer">
+        <h3>Supabase, Inc.</h3>
+        <dl>
+          <div class="row"><dt>이전 국가</dt><dd><span data-legal="transfers.supabase.country">[이전 국가]</span></dd></div>
+          <div class="row"><dt>이전 항목</dt><dd>관장 계정, 회원 이름·연락처·주소·메모·등록·출석, 구독·결제 기록, 가입 경로</dd></div>
+          <div class="row"><dt>이전 시기</dt><dd><span data-legal="transfers.supabase.timing">[이전 시기]</span></dd></div>
+          <div class="row"><dt>이전 방법</dt><dd><span data-legal="transfers.supabase.method">[이전 방법]</span></dd></div>
+          <div class="row"><dt>보유 기간</dt><dd><span data-legal="transfers.supabase.retention">[보유기간]</span></dd></div>
+        </dl>
+      </article>
 
-    <h2>Deletion requests</h2>
-    <p>A gym owner can ask for their account and the member records stored for that gym to be deleted by emailing <span class="placeholder">[Contact Email]</span>. Include the account email so the request can be matched. Deletion removes the live records. Copies in the 30-day encrypted backups expire on the backup schedule.</p>
+      <article class="transfer" id="transfer-github">
+        <h3>GitHub, Inc.</h3>
+        <dl>
+          <div class="row"><dt>이전 국가</dt><dd>국외 (<span data-legal="transfers.github.country">[이전 국가]</span>)</dd></div>
+          <div class="row"><dt>이전 항목</dt><dd>암호화된 데이터베이스 백업. 관장 계정, 회원 이름·연락처·주소·출석, 구독·결제 기록이 포함될 수 있습니다.</dd></div>
+          <div class="row"><dt>이전 시기</dt><dd><span data-legal="transfers.github.timing">[이전 시기]</span></dd></div>
+          <div class="row"><dt>이전 방법</dt><dd>암호화된 백업 파일을 비공개 저장소에 보관</dd></div>
+          <div class="row"><dt>보유 기간</dt><dd>최대 30일 후 자동 삭제</dd></div>
+        </dl>
+      </article>
 
-    <h2>Contact</h2>
-    <p>Privacy questions: <span class="placeholder">[Contact Email]</span>. Postal address: <span class="placeholder">[Business Address]</span>.</p>
-    <p><a href="/terms">Terms of Service (Draft)</a></p>
+      <article class="transfer">
+        <h3>Vercel Inc.</h3>
+        <dl>
+          <div class="row"><dt>이전 국가</dt><dd><span data-legal="transfers.vercel.country">[이전 국가]</span></dd></div>
+          <div class="row"><dt>이전 항목</dt><dd>페이지를 열 때의 접속 정보. 방문 페이지, 참조 주소, 브라우저 정보, IP 주소가 포함될 수 있습니다. 회원 데이터베이스는 이 업체로 옮기지 않습니다.</dd></div>
+          <div class="row"><dt>이전 시기</dt><dd><span data-legal="transfers.vercel.timing">[이전 시기]</span></dd></div>
+          <div class="row"><dt>이전 방법</dt><dd><span data-legal="transfers.vercel.method">[이전 방법]</span></dd></div>
+          <div class="row"><dt>보유 기간</dt><dd><span data-legal="transfers.vercel.retention">[보유기간]</span></dd></div>
+        </dl>
+      </article>
+
+      <article class="transfer">
+        <h3>Functional Software, Inc. (Sentry)</h3>
+        <dl>
+          <div class="row"><dt>이전 국가</dt><dd><span data-legal="transfers.sentry.country">[이전 국가]</span></dd></div>
+          <div class="row"><dt>이전 항목</dt><dd>오류와 성능 진단 정보, 그 탭의 내부 식별자. 이메일, 전화번호, 비밀번호, 카드번호, 빌링키는 보내기 전에 가립니다.</dd></div>
+          <div class="row"><dt>이전 시기</dt><dd><span data-legal="transfers.sentry.timing">[이전 시기]</span></dd></div>
+          <div class="row"><dt>이전 방법</dt><dd><span data-legal="transfers.sentry.method">[이전 방법]</span></dd></div>
+          <div class="row"><dt>보유 기간</dt><dd><span data-legal="transfers.sentry.retention">[보유기간]</span></dd></div>
+        </dl>
+      </article>
+
+      <article class="transfer">
+        <h3>Google LLC</h3>
+        <dl>
+          <div class="row"><dt>이전 국가</dt><dd><span data-legal="transfers.googleFonts.country">[이전 국가]</span></dd></div>
+          <div class="row"><dt>이전 항목</dt><dd>글꼴 파일을 받을 때의 IP 주소 등 접속 정보</dd></div>
+          <div class="row"><dt>이전 시기</dt><dd><span data-legal="transfers.googleFonts.timing">[이전 시기]</span></dd></div>
+          <div class="row"><dt>이전 방법</dt><dd><span data-legal="transfers.googleFonts.method">[이전 방법]</span></dd></div>
+          <div class="row"><dt>보유 기간</dt><dd><span data-legal="transfers.googleFonts.retention">[보유기간]</span></dd></div>
+        </dl>
+      </article>
+
+      <article class="transfer">
+        <h3>jsDelivr</h3>
+        <dl>
+          <div class="row"><dt>이전 국가</dt><dd><span data-legal="transfers.jsdelivr.country">[이전 국가]</span></dd></div>
+          <div class="row"><dt>이전 항목</dt><dd>앱 라이브러리를 받을 때의 IP 주소 등 접속 정보</dd></div>
+          <div class="row"><dt>이전 시기</dt><dd><span data-legal="transfers.jsdelivr.timing">[이전 시기]</span></dd></div>
+          <div class="row"><dt>이전 방법</dt><dd><span data-legal="transfers.jsdelivr.method">[이전 방법]</span></dd></div>
+          <div class="row"><dt>보유 기간</dt><dd><span data-legal="transfers.jsdelivr.retention">[보유기간]</span></dd></div>
+        </dl>
+      </article>
+
+      <article class="transfer">
+        <h3>토스페이먼츠(Toss Payments)</h3>
+        <dl>
+          <div class="row"><dt>이전 국가</dt><dd><span data-legal="transfers.toss.country">[이전 국가]</span></dd></div>
+          <div class="row"><dt>이전 항목</dt><dd>관장 이메일, 체육관 이름, 결제 금액, 주문 정보, 빌링키. 회원 이름·연락처·주소는 포함하지 않습니다.</dd></div>
+          <div class="row"><dt>이전 시기</dt><dd><span data-legal="transfers.toss.timing">[이전 시기]</span></dd></div>
+          <div class="row"><dt>이전 방법</dt><dd><span data-legal="transfers.toss.method">[이전 방법]</span></dd></div>
+          <div class="row"><dt>보유 기간</dt><dd><span data-legal="transfers.toss.retention">[보유기간]</span></dd></div>
+        </dl>
+      </article>
+    </section>
+
+    <section id="rights">
+      <h2>8. 정보주체의 권리와 행사 방법</h2>
+      <p>정보주체는 자신의 개인정보에 대해 열람, 정정, 삭제, 처리정지, 동의 철회를 요청할 수 있습니다. 법정대리인도 같은 권리를 행사할 수 있습니다.</p>
+      <ul>
+        <li>관장이 입력한 회원 정보: 앱의 회원 수정과 회원 삭제로 바로 고치거나 지울 수 있습니다.</li>
+        <li>관장 계정, 동의, 결제 기록: <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span>로 요청합니다.</li>
+      </ul>
+      <p>가입 시 필수 동의를 철회하면 계정을 유지하기 어렵습니다. 이미 이뤄진 처리에는 철회 전까지의 근거가 남습니다.</p>
+      <p>회원 본인의 권리를 이 앱이 대신 받지 않습니다. 회원은 해당 체육관에 요청합니다. 만 14세 미만 아동의 정보를 넣으려면 관장이 법령상 근거를 갖춰야 합니다. 이 앱의 가입자는 체육관 운영자입니다.</p>
+    </section>
+
+    <section id="safeguards">
+      <h2>9. 안전성 확보 조치</h2>
+      <ul>
+        <li>전송 구간은 HTTPS를 사용합니다.</li>
+        <li>로그인한 체육관만 자신의 회원과 출석을 조회하도록 데이터베이스에서 나눕니다.</li>
+        <li>비밀번호는 인증 제공자가 처리합니다.</li>
+        <li>빌링키는 브라우저에 공개되지 않는 비공개 저장소에 둡니다. 결제 응답에 섞인 민감한 값은 저장 전에 가립니다.</li>
+        <li>오류 보고에서 이메일, 전화번호, 비밀번호, 카드번호, 결제 키를 가립니다. 세션 재생 기록은 켜지 않습니다.</li>
+        <li>서비스 워커는 인증과 결제 응답을 캐시에 넣지 않습니다.</li>
+        <li>데이터베이스 백업은 암호화하여 국외에 있는 비공개 GitHub 저장소에 보관하고, 최대 30일이 지나면 자동으로 삭제합니다.</li>
+      </ul>
+    </section>
+
+    <section id="officer">
+      <h2>10. 개인정보 보호책임자</h2>
+      <p>개인정보 보호책임자: <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span></p>
+      <p>문의 연락처: <span data-legal="contact">[연락처]</span></p>
+      <p>권리 침해 신고는 개인정보침해 신고센터, 개인정보 분쟁조정위원회, 경찰청 등 관계 기관에도 할 수 있습니다.</p>
+    </section>
+
+    <section id="storage">
+      <h2>11. 쿠키와 로컬저장소</h2>
+      <p>이 앱 코드는 쿠키를 심지 않습니다. 광고 쿠키도 쓰지 않습니다. 호스팅 업체가 접속 처리를 위해 쿠키를 둘 수는 있습니다.</p>
+      <ul>
+        <li>localStorage <code>boxing_gym_language</code>: 선택한 화면 언어</li>
+        <li>localStorage <code>remember_install_guide_dismissed</code>: 설치 안내를 닫았는지</li>
+        <li>localStorage <code>boxing_gym_members</code>: 예전 브라우저 전용 회원 목록이 남아 있을 때만. 관장이 업로드를 누르기 전에는 서버로 보내지 않습니다.</li>
+        <li>localStorage 로그인 세션: 접속에 필요한 토큰</li>
+        <li>sessionStorage 가입 경로: 가입을 마치면 지웁니다.</li>
+        <li>sessionStorage <code>remember_sentry_iid</code>: 그 탭의 오류 보고용 식별자. 이메일이나 전화번호가 아닙니다.</li>
+        <li>sessionStorage 앱 갱신 시각: 새 버전으로 한 번만 새로고침하려고 짧은 시각을 적습니다.</li>
+      </ul>
+      <p>브라우저 설정에서 사이트 데이터를 지우면 위 값이 사라집니다. 언어는 다시 물어보거나 기본값으로 돌아갑니다. 로그인 세션을 지우면 다시 로그인해야 합니다.</p>
+    </section>
+
+    <section id="changes">
+      <h2>12. 변경 고지</h2>
+      <p>이 방침을 바꾸면 이 페이지에 바뀐 내용을 올립니다. 시행일은 <span data-legal="effectiveDate">[시행일]</span>로 표시합니다. 고지 방법은 <span data-legal="changeNotice">[변경 고지 방법]</span>입니다. 현재 버전은 <span data-legal="policyVersion">draft</span>입니다.</p>
+    </section>
+
+    <section id="business">
+      <h2>13. 사업자 정보</h2>
+      <dl>
+        <div class="row"><dt>상호</dt><dd><span data-legal="businessName">[사업자 상호]</span></dd></div>
+        <div class="row"><dt>대표자</dt><dd><span data-legal="representative">[대표자]</span></dd></div>
+        <div class="row"><dt>사업자등록번호</dt><dd><span data-legal="businessRegistrationNumber">[사업자등록번호]</span></dd></div>
+        <div class="row"><dt>주소</dt><dd><span data-legal="address">[주소]</span></dd></div>
+        <div class="row"><dt>연락처</dt><dd><span data-legal="contact">[연락처]</span></dd></div>
+        <div class="row"><dt>보호책임자</dt><dd><span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span></dd></div>
+      </dl>
+    </section>
+
+    <footer>
+      <nav class="nav-links" aria-label="법적 고지">
+        <a href="/terms">이용약관</a>
+        <a href="/">re;member 처음으로</a>
+      </nav>
+    </footer>
+    </div>
+    <div data-lang-panel="en" hidden lang="en">
+      <h1>Privacy Policy</h1>
+      <p class="lead">re;member is a member, renewal, and attendance app for gym owners. This draft explains how personal information is handled. Bracketed values are not confirmed. Effective date <span data-legal="effectiveDate">[시행일]</span>, version <span data-legal="policyVersion">draft</span>.</p>
+      <nav class="nav-links" aria-label="Legal">
+        <a href="/terms?lang=en">Terms of Service</a>
+        <a href="/?lang=en">Back to login</a>
+      </nav>
+
+      <section id="purpose-en" data-anchor="purpose">
+        <h2>1. Why we process information</h2>
+        <ul>
+          <li>Create a gym-owner account, sign in, and reset a password</li>
+          <li>Keep members, renewals, attendance, and PT counts for that gym</li>
+          <li>App subscription payment, cancellation, refunds, and payment history</li>
+          <li>Save the display language and the signup source</li>
+          <li>Diagnose errors, keep the service secure, and answer questions</li>
+        </ul>
+        <p>Demo mode (<code>?demo=1</code>) shows sample data in the browser only. It is not saved to an account and does not ask for signup consent.</p>
+      </section>
+
+      <section>
+        <h2>2. What is processed</h2>
+        <h3>Gym-owner account</h3>
+        <p>The gym owner account email and password are stored for sign-in (the password itself is handled by the authentication provider), along with gym name, representative name, gym phone, display language, sanitized signup source (utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer domain, and landing path — not the raw URL, an IP, or a device fingerprint), subscription status, and payment records. A billing key, if any, stays in a private store that the browser data API cannot read.</p>
+        <h3>Member records entered by the gym owner</h3>
+        <p>Members do not create accounts. The gym owner may enter a name, phone, address, registration and expiry dates, PT counts, notes, and attendance. Card numbers, national ID numbers, and location tracking are not fields in the app. Member names, phones, and addresses are not sent to the payment company. A payment request may include the owner email, gym name, amount, and order information.</p>
+      </section>
+
+      <section>
+        <h2>3. How long information is kept</h2>
+        <ul>
+          <li>Member and attendance records: until the gym owner deletes that member. Deleting a member also deletes the linked attendance.</li>
+          <li>The gym-owner account, gym, and subscription: until a deletion request. The app has no in-app account-delete button.</li>
+          <li>Payment records: <span data-legal="paymentRetention">[결제 기록 보유기간]</span></li>
+          <li>Encrypted database backups: kept up to 30 days in a private backup store abroad (GitHub), then deleted automatically. A backup file the owner downloaded stays on that device.</li>
+          <li>Signup-source values: removed from that browser’s sessionStorage after signup. Only the sanitized values linked to the account remain.</li>
+          <li>Demo data: not stored on the server.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>4. Deletion</h2>
+        <p>Deleting a member removes that member and attendance from the database immediately. There is no trash. A deletion request for the account goes to <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span>. The operator then deletes the auth account, gym, members, attendance, and payment records. Nothing is auto-deleted on a timer except the encrypted backups.</p>
+        <p>Database backups are encrypted and kept in a private backup store abroad (GitHub). Those copies are deleted automatically after at most 30 days.</p>
+      </section>
+
+      <section>
+        <h2>5. Sharing with third parties</h2>
+        <p>Personal information is not sold and is not given to a third party for advertising. A request required by law can be answered within that request. Showing a gym owner their own member records is not third-party sharing. The gym owner who entered member records is the controller of those records.</p>
+      </section>
+
+      <section>
+        <h2>6. Processors</h2>
+        <p><span data-legal="businessName">[사업자 상호]</span> needs to confirm that each processor stays within the job below and does not use the data for advertising.</p>
+        <ul>
+          <li>Supabase, Inc.: signup, sign-in, and database storage</li>
+          <li>Vercel Inc.: website hosting and web analytics</li>
+          <li>Functional Software, Inc. (Sentry): error and performance diagnostics. IP addresses are scrubbed, and emails, phone numbers, passwords, and payment keys are removed before an event is stored.</li>
+          <li>Google LLC: fonts</li>
+          <li>jsDelivr: delivery of app library files</li>
+          <li>Toss Payments: the gym owner’s subscription payment and billing key. Currently available for Korea-paid plans. No credit card is required for the Free plan.</li>
+          <li>GitHub, Inc.: encrypted database backups in a private repository abroad, deleted automatically after at most 30 days</li>
+        </ul>
+        <p>The schema has a Stripe option. The current client uses Toss Payments only, and the Stripe key is empty. Personal information is not sent to Stripe.</p>
+      </section>
+
+      <section data-anchor="cross-border">
+        <h2>7. Cross-border transfer</h2>
+        <p>Transfers follow the Korean Personal Information Protection Act. Country, timing, method, and retention that are not confirmed stay in brackets. Encrypted database backups stay up to 30 days in a private GitHub repository abroad, then are deleted automatically. Transfer happens after the required signup consent. Refusing that consent means an account cannot be created.</p>
+        <article class="transfer">
+          <h3>Supabase, Inc.</h3>
+          <dl>
+            <div class="row"><dt>Country</dt><dd><span data-legal="transfers.supabase.country">[이전 국가]</span></dd></div>
+            <div class="row"><dt>Items</dt><dd>Gym-owner account, member name, phone, address, notes, registration, attendance, subscription and payment records, signup source</dd></div>
+            <div class="row"><dt>Timing</dt><dd><span data-legal="transfers.supabase.timing">[이전 시기]</span></dd></div>
+            <div class="row"><dt>Method</dt><dd><span data-legal="transfers.supabase.method">[이전 방법]</span></dd></div>
+            <div class="row"><dt>Retention</dt><dd><span data-legal="transfers.supabase.retention">[보유기간]</span></dd></div>
+          </dl>
+        </article>
+        <article class="transfer">
+          <h3>GitHub, Inc.</h3>
+          <dl>
+            <div class="row"><dt>Country</dt><dd>Abroad (<span data-legal="transfers.github.country">[이전 국가]</span>)</dd></div>
+            <div class="row"><dt>Items</dt><dd>Encrypted database backup, which can include the gym-owner account, member name, phone, address, attendance, and subscription or payment records</dd></div>
+            <div class="row"><dt>Timing</dt><dd><span data-legal="transfers.github.timing">[이전 시기]</span></dd></div>
+            <div class="row"><dt>Method</dt><dd>Encrypted backup file kept in a private repository</dd></div>
+            <div class="row"><dt>Retention</dt><dd>Deleted automatically after at most 30 days</dd></div>
+          </dl>
+        </article>
+        <article class="transfer">
+          <h3>Vercel Inc.</h3>
+          <dl>
+            <div class="row"><dt>Country</dt><dd><span data-legal="transfers.vercel.country">[이전 국가]</span></dd></div>
+            <div class="row"><dt>Items</dt><dd>Connection details when a page opens, which can include the page, referrer, browser, and IP address. The member database is not moved to this company.</dd></div>
+            <div class="row"><dt>Timing</dt><dd><span data-legal="transfers.vercel.timing">[이전 시기]</span></dd></div>
+            <div class="row"><dt>Method</dt><dd><span data-legal="transfers.vercel.method">[이전 방법]</span></dd></div>
+            <div class="row"><dt>Retention</dt><dd><span data-legal="transfers.vercel.retention">[보유기간]</span></dd></div>
+          </dl>
+        </article>
+        <article class="transfer">
+          <h3>Functional Software, Inc. (Sentry)</h3>
+          <dl>
+            <div class="row"><dt>Country</dt><dd><span data-legal="transfers.sentry.country">[이전 국가]</span></dd></div>
+            <div class="row"><dt>Items</dt><dd>Error and performance diagnostics and an in-tab identifier. Email, phone, password, card number, and billing key are masked before sending. IP addresses are scrubbed.</dd></div>
+            <div class="row"><dt>Timing</dt><dd><span data-legal="transfers.sentry.timing">[이전 시기]</span></dd></div>
+            <div class="row"><dt>Method</dt><dd><span data-legal="transfers.sentry.method">[이전 방법]</span></dd></div>
+            <div class="row"><dt>Retention</dt><dd><span data-legal="transfers.sentry.retention">[보유기간]</span></dd></div>
+          </dl>
+        </article>
+        <article class="transfer">
+          <h3>Google LLC</h3>
+          <dl>
+            <div class="row"><dt>Country</dt><dd><span data-legal="transfers.googleFonts.country">[이전 국가]</span></dd></div>
+            <div class="row"><dt>Items</dt><dd>Connection details such as an IP address when a font file is loaded</dd></div>
+            <div class="row"><dt>Timing</dt><dd><span data-legal="transfers.googleFonts.timing">[이전 시기]</span></dd></div>
+            <div class="row"><dt>Method</dt><dd><span data-legal="transfers.googleFonts.method">[이전 방법]</span></dd></div>
+            <div class="row"><dt>Retention</dt><dd><span data-legal="transfers.googleFonts.retention">[보유기간]</span></dd></div>
+          </dl>
+        </article>
+        <article class="transfer">
+          <h3>jsDelivr</h3>
+          <dl>
+            <div class="row"><dt>Country</dt><dd><span data-legal="transfers.jsdelivr.country">[이전 국가]</span></dd></div>
+            <div class="row"><dt>Items</dt><dd>Connection details such as an IP address when an app library file is loaded</dd></div>
+            <div class="row"><dt>Timing</dt><dd><span data-legal="transfers.jsdelivr.timing">[이전 시기]</span></dd></div>
+            <div class="row"><dt>Method</dt><dd><span data-legal="transfers.jsdelivr.method">[이전 방법]</span></dd></div>
+            <div class="row"><dt>Retention</dt><dd><span data-legal="transfers.jsdelivr.retention">[보유기간]</span></dd></div>
+          </dl>
+        </article>
+        <article class="transfer">
+          <h3>Toss Payments</h3>
+          <dl>
+            <div class="row"><dt>Country</dt><dd><span data-legal="transfers.toss.country">[이전 국가]</span></dd></div>
+            <div class="row"><dt>Items</dt><dd>Gym-owner email, gym name, amount, order information, and billing key. Member name, phone, and address are not included.</dd></div>
+            <div class="row"><dt>Timing</dt><dd><span data-legal="transfers.toss.timing">[이전 시기]</span></dd></div>
+            <div class="row"><dt>Method</dt><dd><span data-legal="transfers.toss.method">[이전 방법]</span></dd></div>
+            <div class="row"><dt>Retention</dt><dd><span data-legal="transfers.toss.retention">[보유기간]</span></dd></div>
+          </dl>
+        </article>
+      </section>
+
+      <section>
+        <h2>8. Your requests</h2>
+        <p>A person can ask to access, correct, delete, or stop processing of their information, or to withdraw consent. A legal representative can make the same request.</p>
+        <ul>
+          <li>Member records the gym owner entered: the owner can edit or delete them in the app.</li>
+          <li>The gym-owner account, consents, and payment records: ask <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span>.</li>
+        </ul>
+        <p>Withdrawing a required signup consent makes it impractical to keep the account. Processing that already happened keeps its basis up to the withdrawal. A gym member asks their gym, not this app, to exercise rights about records the gym entered. The account holder is a gym operator.</p>
+      </section>
+
+      <section>
+        <h2>9. Safeguards</h2>
+        <ul>
+          <li>Traffic uses HTTPS.</li>
+          <li>The database limits each signed-in gym to its own members and attendance.</li>
+          <li>Passwords are handled by the authentication provider.</li>
+          <li>Billing keys stay in a private store that is not exposed to the browser.</li>
+          <li>Error reports mask email, phone, password, card number, and payment keys. Session replay is off. IP addresses are scrubbed.</li>
+          <li>The service worker does not cache authentication or payment responses.</li>
+          <li>Database backups are encrypted, kept in a private GitHub repository abroad, and deleted automatically after at most 30 days.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>10. Privacy contact</h2>
+        <p>Privacy officer: <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span></p>
+        <p>Contact: <span data-legal="contact">[연락처]</span></p>
+        <p>No credit card is required for the Free plan. Through December 31, 2026 (Korea Standard Time) there is no member limit. From January 1, 2027 the Free plan stays free for up to 20 members. Paid plans for more than 20 members are currently available in Korea only. An early overseas beta gym that needs more than 20 members can contact <span data-legal="contact">[연락처]</span> to have that limit lifted for free.</p>
+      </section>
+
+      <section>
+        <h2>11. Cookies and local storage</h2>
+        <p>This app’s own code does not set an advertising cookie. The host may set a cookie to serve the page.</p>
+        <ul>
+          <li>localStorage <code>boxing_gym_language</code>: chosen display language</li>
+          <li>localStorage <code>remember_install_guide_dismissed</code>: whether the install guide was dismissed</li>
+          <li>localStorage <code>boxing_gym_members</code>: an older on-device member list, sent to the server only if the owner chooses upload</li>
+          <li>localStorage sign-in session: the token needed to stay signed in</li>
+          <li>sessionStorage signup source: cleared after signup</li>
+          <li>sessionStorage <code>remember_sentry_iid</code>: an identifier for error reports in that tab. It is not an email or phone number.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>12. Changes</h2>
+        <p>Updates to this policy are posted on this page. The effective date is shown as <span data-legal="effectiveDate">[시행일]</span>. How a change is announced: <span data-legal="changeNotice">[변경 고지 방법]</span>. The current version is <span data-legal="policyVersion">draft</span>.</p>
+      </section>
+
+      <section>
+        <h2>13. Business details</h2>
+        <dl>
+          <div class="row"><dt>Business name</dt><dd><span data-legal="businessName">[사업자 상호]</span></dd></div>
+          <div class="row"><dt>Representative</dt><dd><span data-legal="representative">[대표자]</span></dd></div>
+          <div class="row"><dt>Registration no.</dt><dd><span data-legal="businessRegistrationNumber">[사업자등록번호]</span></dd></div>
+          <div class="row"><dt>Address</dt><dd><span data-legal="address">[주소]</span></dd></div>
+          <div class="row"><dt>Contact</dt><dd><span data-legal="contact">[연락처]</span></dd></div>
+          <div class="row"><dt>Privacy officer</dt><dd><span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span></dd></div>
+        </dl>
+      </section>
+
+      <footer>
+        <nav class="nav-links" aria-label="Legal">
+          <a href="/terms?lang=en">Terms of Service</a>
+          <a href="/?lang=en">re;member home</a>
+        </nav>
+      </footer>
+    </div>
   </main>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var lang = params.get('lang') === 'en' ? 'en' : 'ko';
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-lang-panel]').forEach(function (panel) {
+        panel.hidden = panel.getAttribute('data-lang-panel') !== lang;
+      });
+      document.querySelectorAll('[data-set-lang]').forEach(function (link) {
+        if (link.getAttribute('data-set-lang') === lang) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+      var title = document.documentElement.getAttribute(lang === 'en' ? 'data-title-en' : 'data-title-ko');
+      if (title) document.title = title;
+      var hash = (window.location.hash || '').replace(/^#/, '');
+      if (!hash) return;
+      var root = document.querySelector('[data-lang-panel="' + lang + '"]');
+      var target = root && (root.querySelector('#' + hash) || root.querySelector('[data-anchor="' + hash + '"]'));
+      if (target && target.scrollIntoView) target.scrollIntoView();
+    })();
+  </script>
+  <script src="/js/legal-config.js"></script>
+  <script src="/js/legal-render.js"></script>
 </body>
 </html>

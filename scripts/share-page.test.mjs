@@ -94,8 +94,8 @@ test('the share page offers the demo and signup without a timed redirect', () =>
   assert.match(shareHtml, /Try the demo \(no signup\)/);
   assert.match(shareHtml, /id="signupCta"[^>]*href="\/\?lang=en"/);
   assert.match(shareHtml, /Sign up \/ Log in/);
-  assert.match(shareHtml, /href="\/privacy"/);
-  assert.match(shareHtml, /href="\/terms"/);
+  assert.match(shareHtml, /href="\/privacy\?lang=en"/);
+  assert.match(shareHtml, /href="\/terms\?lang=en"/);
   assert.equal(shareHtml.includes('setTimeout'), false);
   assert.equal(shareHtml.includes('location.assign'), false);
   assert.equal(shareHtml.includes('utm_source=x'), false);

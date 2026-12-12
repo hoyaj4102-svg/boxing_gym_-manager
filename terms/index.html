@@ -1,81 +1,230 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko" data-title-ko="이용약관 — re;member" data-title-en="Terms of Service — re;member">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terms of Service (Draft) — re;member</title>
-  <meta name="description" content="Draft Terms of Service for re;member. Bracketed items are placeholders pending confirmation.">
-  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>이용약관 — re;member</title>
+  <meta name="description" content="re;member 이용약관. 체육관 운영자를 위한 회원·재등록·출석 관리 앱의 이용 조건입니다.">
+  <meta name="theme-color" content="#2B5CFF">
+  <meta name="robots" content="index,follow">
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <style>
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 32px 20px 64px;
-      background: #070b14;
-      color: #f4f6fb;
-      font-family: "Segoe UI", "Noto Sans KR", sans-serif;
-      line-height: 1.6;
-    }
-    main { width: min(720px, 100%); margin: 0 auto; }
-    a { color: #9db4ff; }
-    h1 { font-size: 2rem; letter-spacing: -.03em; margin: 12px 0; }
-    h2 { font-size: 1.15rem; margin: 28px 0 8px; }
-    p, li { color: #d5deec; }
-    .draft {
-      margin: 0 0 18px;
-      padding: 12px 14px;
-      border: 1px solid rgba(250, 204, 21, .45);
-      border-radius: 12px;
-      background: #1c1504;
-      color: #fde68a;
-      font-weight: 700;
-    }
-    .placeholder { font-weight: 700; }
-    nav { font-size: .9rem; }
-  </style>
+  <link rel="icon" href="/app-icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/legal.css">
 </head>
 <body>
-  <main>
-    <nav><a href="/share">re;member</a></nav>
-    <h1>Terms of Service</h1>
-    <p class="draft">Draft. Items in brackets are not confirmed business details. This page is not a final legal agreement.</p>
-    <p>Effective date: <span class="placeholder">[Effective Date]</span></p>
-    <p>These draft terms cover use of re;member, a gym member and attendance tracker. The operator named below has not been confirmed. Do not treat the placeholders as a real company, address, or email.</p>
+  <main class="page">
+    <a class="brand" href="/">re<span>;</span>member</a>
+    <nav class="lang-switch" aria-label="Language">
+      <a href="/terms?lang=ko" data-set-lang="ko" lang="ko">한국어</a>
+      <a href="/terms?lang=en" data-set-lang="en" lang="en">English</a>
+    </nav>
+    <div data-lang-panel="ko">
+    <h1>이용약관</h1>
+    <p class="lead">이 약관은 <span data-legal="businessName">[사업자 상호]</span>가 제공하는 re;member 앱의 이용 조건입니다. 시행일 <span data-legal="effectiveDate">[시행일]</span>, 버전 <span data-legal="policyVersion">draft</span>.</p>
+    <p class="lead">대괄호로 적은 값은 아직 확정되지 않은 자리입니다.</p>
+    <nav class="nav-links" aria-label="법적 고지">
+      <a href="/privacy">개인정보처리방침</a>
+      <a href="/">로그인으로 돌아가기</a>
+    </nav>
 
-    <h2>Operator</h2>
-    <p>
-      Business name: <span class="placeholder">[Business Name]</span><br>
-      Representative: <span class="placeholder">[Representative Name]</span><br>
-      Contact email: <span class="placeholder">[Contact Email]</span><br>
-      Business address: <span class="placeholder">[Business Address]</span>
-    </p>
+    <section id="purpose">
+      <h2>1. 목적과 정의</h2>
+      <p>re;member는 체육관 운영자가 회원, 재등록, 출석, PT 횟수를 관리하는 앱입니다. “관장”은 계정을 만든 운영자입니다. “회원”은 관장이 앱에 입력한 체육관 회원이며, 이 앱의 계정을 갖지 않습니다.</p>
+    </section>
 
-    <h2>The service</h2>
-    <p>re;member lets a gym owner keep member records, renewal dates, and attendance for that gym. The website is hosted on Vercel. Account and member data are stored in Supabase. A public demo shows fictional sample data in the browser and does not create an account.</p>
+    <section id="effect">
+      <h2>2. 약관의 게시와 변경</h2>
+      <p>약관은 이 페이지에 게시합니다. 바꾸면 이 페이지에 올리고, 시행일은 <span data-legal="effectiveDate">[시행일]</span>로 표시합니다. 고지 방법은 <span data-legal="changeNotice">[변경 고지 방법]</span>입니다.</p>
+      <p>관장은 가입할 때 이 약관과 <a href="/privacy">개인정보처리방침</a>, 개인정보 국외 이전에 동의해야 합니다. 체험 모드는 계정을 만들지 않으므로 이 동의를 요구하지 않습니다.</p>
+    </section>
 
-    <h2>Accounts</h2>
-    <p>The gym owner signs up with an email address and password and enters the gym name and contact details. The owner is responsible for the activity on that account and for the member records the owner enters, including names, phone numbers, addresses, notes, and attendance.</p>
+    <section id="accounts">
+      <h2>3. 계정</h2>
+      <ul>
+        <li>가입에는 이메일, 비밀번호, 체육관 이름이 필요합니다. 대표자 이름과 체육관 연락처를 받을 수 있습니다.</li>
+        <li>비밀번호는 10자 이상이며 문자와 숫자를 포함해야 합니다.</li>
+        <li>계정은 관장 본인이 관리합니다. 이메일과 비밀번호를 다른 사람에게 알려 생긴 이용은 관장 책임입니다.</li>
+        <li>앱에는 계정 삭제 버튼이 없습니다. 삭제는 <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span>로 요청합니다.</li>
+      </ul>
+    </section>
 
-    <h2>Free plan</h2>
-    <p>No credit card is required for the Free plan. Through December 31, 2026 (Korea Standard Time), Free includes use with no member limit. From January 1, 2027, Free continues with no credit card for up to 20 members. These limits can change only by a later published update of these terms.</p>
+    <section id="member-data">
+      <h2>4. 회원 정보의 책임</h2>
+      <p>회원 이름의 개인정보처리자는 그 체육관의 관장입니다. 회사는 관장이 서비스를 쓰도록 그 정보를 저장하고 화면에 보여 주는 수탁자입니다.</p>
+      <p>관장은 회원의 이름, 연락처, 주소, 출석 정보를 입력하기 전에 법령상 근거를 갖추고, 회원에게 필요한 고지를 해야 합니다. 만 14세 미만 아동의 정보도 같습니다. 이 앱은 회원에게 따로 동의 화면을 보여 주지 않습니다.</p>
+      <p>다른 체육관의 데이터는 조회할 수 없습니다. 백업 파일과 CSV에는 그 계정의 회원 정보가 들어 있으므로 관장이 보관합니다.</p>
+    </section>
 
-    <h2>Paid plans</h2>
-    <p>Plans for 21 or more members are currently available in Korea only. International billing is not offered yet. A gym using the service in English is not asked to enter a card for the Free plan.</p>
+    <section id="fees">
+      <h2>5. 요금, 해지, 환불</h2>
+      <p>유료 구독은 월간 자동결제입니다. 결제는 토스페이먼츠로 처리합니다. 회원 이름, 연락처, 주소는 결제 회사로 보내지 않습니다.</p>
+      <ul>
+        <li>언제든지 구독을 해지할 수 있습니다.</li>
+        <li>해지 후에도 현재 결제 기간 종료일까지 이용할 수 있습니다.</li>
+        <li>다음 결제일부터 자동결제가 중단됩니다.</li>
+        <li>결제 후 7일 이내 환불을 요청할 수 있습니다.</li>
+        <li>서비스를 정상적으로 이용한 경우 환불이 제한될 수 있습니다.</li>
+        <li>현재 결제 기간 중 해지해도 남은 기간의 부분 환불은 하지 않습니다.</li>
+        <li>중복 결제나 시스템 오류는 확인 후 전액 환불합니다.</li>
+      </ul>
+      <p>무료로 등록할 수 있는 회원 수와 프로 요금은 앱 안 요금제 화면에 표시된 내용을 따릅니다.</p>
+    </section>
 
-    <h2>Acceptable use</h2>
-    <p>Do not use re;member to break the law, to upload information you have no right to store, or to attempt to access another gym’s records. The service isolates each gym’s data, and an owner must not try to bypass that isolation.</p>
+    <section id="demo">
+      <h2>6. 체험 모드</h2>
+      <p><code>?demo=1</code> 또는 로그인 화면의 체험 버튼으로 샘플 체육관을 볼 수 있습니다. 샘플은 그 브라우저 안에만 있고 저장되지 않습니다. 체험에서는 결제와 가입이 실행되지 않습니다. 체험을 끝내고 실제로 가입할 때는 필수 동의가 필요합니다.</p>
+    </section>
 
-    <h2>Error monitoring and backups</h2>
-    <p>Application errors may be sent to Sentry with IP addresses scrubbed. Encrypted backups are kept for 30 days.</p>
+    <section id="conduct">
+      <h2>7. 금지</h2>
+      <ul>
+        <li>다른 사람의 계정이나 다른 체육관의 정보를 열람하려는 시도</li>
+        <li>서비스 운영을 방해하는 자동 요청이나 취약점 악용</li>
+        <li>법령에 어긋나는 회원 정보 수집</li>
+      </ul>
+    </section>
 
-    <h2>Deletion</h2>
-    <p>A gym owner may request deletion of the account and the member records stored for that gym by emailing <span class="placeholder">[Contact Email]</span>. Live records are deleted after the account email is matched. Encrypted backups expire on the 30-day schedule.</p>
+    <section id="liability">
+      <h2>8. 책임과 준거법</h2>
+      <p>관장은 회원 정보의 정확성과 적법한 수집에 책임집니다. 회사는 관련 법령이 허용하는 범위에서, 관장이 만든 백업을 대체하지 않습니다. 중요한 기록은 관장이 따로 보관하는 것이 좋습니다.</p>
+      <p>이 약관은 대한민국 법령을 따릅니다. 분쟁의 관할은 민사소송법이 정하는 법원으로 합니다.</p>
+    </section>
 
-    <h2>Changes and contact</h2>
-    <p>This is a draft. A confirmed version will replace the placeholders and show a real effective date. Questions: <span class="placeholder">[Contact Email]</span>.</p>
-    <p><a href="/privacy">Privacy Policy (Draft)</a></p>
+    <section id="business">
+      <h2>9. 사업자 정보</h2>
+      <dl>
+        <div class="row"><dt>상호</dt><dd><span data-legal="businessName">[사업자 상호]</span></dd></div>
+        <div class="row"><dt>대표자</dt><dd><span data-legal="representative">[대표자]</span></dd></div>
+        <div class="row"><dt>사업자등록번호</dt><dd><span data-legal="businessRegistrationNumber">[사업자등록번호]</span></dd></div>
+        <div class="row"><dt>주소</dt><dd><span data-legal="address">[주소]</span></dd></div>
+        <div class="row"><dt>연락처</dt><dd><span data-legal="contact">[연락처]</span></dd></div>
+        <div class="row"><dt>보호책임자</dt><dd><span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span></dd></div>
+      </dl>
+    </section>
+
+    <footer>
+      <nav class="nav-links" aria-label="법적 고지">
+        <a href="/privacy">개인정보처리방침</a>
+        <a href="/">re;member 처음으로</a>
+      </nav>
+    </footer>
+    </div>
+    <div data-lang-panel="en" hidden lang="en">
+      <h1>Terms of Service</h1>
+      <p class="lead">These draft terms cover re;member, provided by <span data-legal="businessName">[사업자 상호]</span>. Effective date <span data-legal="effectiveDate">[시행일]</span>, version <span data-legal="policyVersion">draft</span>.</p>
+      <p class="lead">Bracketed values are not confirmed.</p>
+      <nav class="nav-links" aria-label="Legal">
+        <a href="/privacy?lang=en">Privacy Policy</a>
+        <a href="/?lang=en">Back to login</a>
+      </nav>
+
+      <section>
+        <h2>1. Purpose</h2>
+        <p>re;member lets a gym operator keep members, renewals, attendance, and PT counts. The “owner” is the person who creates the account. A “member” is a person the owner enters. Members do not get an account in this app. The website is hosted on Vercel. Accounts and member records are stored in Supabase. Error reports go to Sentry with IP addresses scrubbed.</p>
+      </section>
+
+      <section>
+        <h2>2. Posting and changes</h2>
+        <p>These terms are posted on this page. A change is posted here, and the effective date is shown as <span data-legal="effectiveDate">[시행일]</span>. How a change is announced: <span data-legal="changeNotice">[변경 고지 방법]</span>.</p>
+        <p>Creating an account requires agreement to these terms, the <a href="/privacy?lang=en">Privacy Policy</a>, and cross-border transfer. Demo mode does not create an account and does not require that agreement.</p>
+      </section>
+
+      <section>
+        <h2>3. Accounts</h2>
+        <ul>
+          <li>Signup needs an email, a password, and a gym name. A representative name and gym phone can also be collected.</li>
+          <li>A password must be at least 10 characters and include a letter and a number.</li>
+          <li>The owner keeps the account. Use of the email and password by someone else is the owner’s responsibility.</li>
+          <li>The app has no account-delete button. Deletion is requested from <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span>.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>4. Member records</h2>
+        <p>The gym owner is the controller of member personal information. The service stores and displays those records so the owner can run the gym.</p>
+        <p>Before entering a member’s name, phone, address, or attendance, the owner needs a lawful basis and any notice the member should receive. The same applies to a child under 14. This app does not show members their own consent screen.</p>
+        <p>Another gym’s data cannot be viewed. Backup files and CSV exports contain that account’s member records, and the owner keeps them.</p>
+      </section>
+
+      <section>
+        <h2>5. Price, cancellation, and the Free plan</h2>
+        <p>No credit card is required for the Free plan. Through December 31, 2026 (Korea Standard Time), Free has no member limit. From January 1, 2027, Free continues with no credit card for up to 20 members. Paid plans for 21 or more members are currently available in Korea only, and those payments are processed by Toss Payments. Member name, phone, and address are not sent to the payment company.</p>
+        <p>An early overseas beta gym that needs more than 20 members can contact <span data-legal="contact">[연락처]</span> to have that limit lifted for free.</p>
+        <ul>
+          <li>A paid subscription can be canceled at any time.</li>
+          <li>After cancellation, access continues until the current period ends.</li>
+          <li>Automatic payment stops from the next billing date.</li>
+          <li>A refund can be requested within 7 days of payment.</li>
+          <li>A refund can be limited if the service was used normally.</li>
+          <li>Canceling during a paid period does not refund the unused part of that period.</li>
+          <li>A duplicate charge or a system error is refunded in full after it is confirmed.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>6. Demo mode</h2>
+        <p><code>?demo=1</code> or the demo button on the login screen opens a sample gym. The sample stays in that browser and is not saved. Demo mode does not run a payment or a signup. Leaving the demo to create a real account requires the required agreements.</p>
+      </section>
+
+      <section>
+        <h2>7. Prohibited use</h2>
+        <ul>
+          <li>Trying to open another person’s account or another gym’s records</li>
+          <li>Automated requests or abuse that interferes with the service</li>
+          <li>Collecting member information in a way that breaks the law</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>8. Responsibility and governing law</h2>
+        <p>The owner is responsible for the accuracy of member records and for collecting them lawfully. These terms follow the laws of the Republic of Korea.</p>
+      </section>
+
+      <section>
+        <h2>9. Business details</h2>
+        <dl>
+          <div class="row"><dt>Business name</dt><dd><span data-legal="businessName">[사업자 상호]</span></dd></div>
+          <div class="row"><dt>Representative</dt><dd><span data-legal="representative">[대표자]</span></dd></div>
+          <div class="row"><dt>Registration no.</dt><dd><span data-legal="businessRegistrationNumber">[사업자등록번호]</span></dd></div>
+          <div class="row"><dt>Address</dt><dd><span data-legal="address">[주소]</span></dd></div>
+          <div class="row"><dt>Contact</dt><dd><span data-legal="contact">[연락처]</span></dd></div>
+          <div class="row"><dt>Privacy officer</dt><dd><span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span></dd></div>
+        </dl>
+      </section>
+
+      <footer>
+        <nav class="nav-links" aria-label="Legal">
+          <a href="/privacy?lang=en">Privacy Policy</a>
+          <a href="/?lang=en">re;member home</a>
+        </nav>
+      </footer>
+    </div>
   </main>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var lang = params.get('lang') === 'en' ? 'en' : 'ko';
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-lang-panel]').forEach(function (panel) {
+        panel.hidden = panel.getAttribute('data-lang-panel') !== lang;
+      });
+      document.querySelectorAll('[data-set-lang]').forEach(function (link) {
+        if (link.getAttribute('data-set-lang') === lang) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+      var title = document.documentElement.getAttribute(lang === 'en' ? 'data-title-en' : 'data-title-ko');
+      if (title) document.title = title;
+      var hash = (window.location.hash || '').replace(/^#/, '');
+      if (!hash) return;
+      var root = document.querySelector('[data-lang-panel="' + lang + '"]');
+      var target = root && (root.querySelector('#' + hash) || root.querySelector('[data-anchor="' + hash + '"]'));
+      if (target && target.scrollIntoView) target.scrollIntoView();
+    })();
+  </script>
+  <script src="/js/legal-config.js"></script>
+  <script src="/js/legal-render.js"></script>
 </body>
 </html>
