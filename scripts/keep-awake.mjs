@@ -5,19 +5,26 @@
  *   dry-run (default) — validate the request and exit. No network.
  *   ping              — GET one allowlisted, zero-row, id-only REST path
  *                        with the publishable anon key. Never uses a
- *                        service-role key. Never logs response bodies.
+ *                        privileged key. Never logs response bodies.
  *
- * Enabling a scheduled run on main needs a separate Founder approval.
+ * DEC-188 approved the scheduled ping. The only accepted project origin is
+ * https://vziegzjeysteemjxgbnc.supabase.co.
  */
-import { request as httpsRequest } from "node:https";
+import { readFileSync } from "node:fs";
 import { request as httpRequest } from "node:http";
+import { request as httpsRequest } from "node:https";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const DEFAULT_SUPABASE_URL = "https://vziegzjeysteemjxgbnc.supabase.co";
 export const KEEP_AWAKE_PATH = "/rest/v1/gyms";
 export const KEEP_AWAKE_QUERY = "select=id&limit=0";
-export const ALLOWED_HOST_SUFFIX = ".supabase.co";
 export const ALLOWED_HOST = "vziegzjeysteemjxgbnc.supabase.co";
+export const PROJECT_REF = "vziegzjeysteemjxgbnc";
 
+const SERVICE_SOURCE_PATH = "js/supabase-service.js";
+const CONFIG_SOURCE_PATH = "js/config.js";
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ALLOWED_MODES = new Set(["dry-run", "ping"]);
 
 export function resolveMode(env = process.env, argv = process.argv.slice(2)) {
@@ -40,16 +47,29 @@ export function isLoopbackTestBase(raw) {
   }
 }
 
+function authorityHasPort(raw) {
+  const match = String(raw).trim().match(/^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i);
+  if (!match) return false;
+  const authority = match[1];
+  const at = authority.lastIndexOf("@");
+  const host = at === -1 ? authority : authority.slice(at + 1);
+  return host.includes(":");
+}
+
 export function resolveTargetUrl(env = process.env) {
   const testBase = (env.KEEP_AWAKE_TEST_BASE_URL || "").trim();
   if (testBase) {
+    if (process.env.GITHUB_ACTIONS === "true" || process.env.CI === "true") {
+      throw new Error("KEEP_AWAKE_TEST_BASE_URL is disabled when GITHUB_ACTIONS or CI is set.");
+    }
     const parsed = new URL(testBase.endsWith("/") ? testBase : `${testBase}/`);
-    if (!isLoopbackTestBase(parsed.origin + "/")) {
+    if (!isLoopbackTestBase(`${parsed.origin}/`)) {
       throw new Error("KEEP_AWAKE_TEST_BASE_URL may only be http://127.0.0.1 for local tests.");
     }
     return `${parsed.origin}${KEEP_AWAKE_PATH}?${KEEP_AWAKE_QUERY}`;
   }
-  const raw = (env.SUPABASE_URL || DEFAULT_SUPABASE_URL).trim().replace(/\/+$/, "");
+
+  const raw = (env.SUPABASE_URL || DEFAULT_SUPABASE_URL).trim();
   let parsed;
   try {
     parsed = new URL(raw);
@@ -59,8 +79,14 @@ export function resolveTargetUrl(env = process.env) {
   if (parsed.protocol !== "https:") {
     throw new Error("SUPABASE_URL must use https.");
   }
-  if (parsed.hostname !== ALLOWED_HOST && !parsed.hostname.endsWith(ALLOWED_HOST_SUFFIX)) {
-    throw new Error("SUPABASE_URL host is not an allowed Supabase API host.");
+  if (parsed.username || parsed.password) {
+    throw new Error("SUPABASE_URL must not include a username or password.");
+  }
+  if (parsed.port || authorityHasPort(raw)) {
+    throw new Error("SUPABASE_URL must not include a port.");
+  }
+  if (parsed.search || parsed.hash) {
+    throw new Error("SUPABASE_URL must not include a query or hash.");
   }
   if (parsed.hostname !== ALLOWED_HOST) {
     throw new Error("SUPABASE_URL host must match the Re;Member project API host.");
@@ -78,17 +104,64 @@ export function assertNoServiceRole(env = process.env) {
   }
 }
 
-export function resolveAnonKey(env = process.env) {
-  const key = (env.SUPABASE_ANON_KEY || "").trim();
-  if (!key) {
+export function assertPublishableAnonKey(key) {
+  const trimmed = String(key || "").trim();
+  if (!trimmed) {
+    throw new Error("A publishable anon key is missing.");
+  }
+  if (/^sb_secret_/i.test(trimmed) || trimmed.includes("service_role")) {
+    throw new Error("Refusing a service-role key.");
+  }
+  if (trimmed.startsWith("sb_publishable_")) {
+    if (trimmed.length < 20) {
+      throw new Error("SUPABASE_ANON_KEY looks too short to be a publishable key.");
+    }
+    return trimmed;
+  }
+  const parts = trimmed.split(".");
+  if (!trimmed.startsWith("eyJ") || parts.length !== 3) {
+    throw new Error("SUPABASE_ANON_KEY must be a publishable anon JWT or sb_publishable_ key.");
+  }
+  let payload;
+  try {
+    payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+  } catch {
+    throw new Error("SUPABASE_ANON_KEY payload is not valid JSON.");
+  }
+  if (!payload || payload.role !== "anon") {
+    throw new Error("SUPABASE_ANON_KEY must have the anon role.");
+  }
+  if (payload.ref !== PROJECT_REF) {
+    throw new Error("SUPABASE_ANON_KEY project ref does not match the Re;Member project.");
+  }
+  return trimmed;
+}
+
+function readRepoAnonKey() {
+  const service = readFileSync(join(REPO_ROOT, SERVICE_SOURCE_PATH), "utf8");
+  if (!service.includes("SWEAT_MANAGER_SUPABASE") || !service.includes("config.anonKey")) {
+    throw new Error("js/supabase-service.js does not read SWEAT_MANAGER_SUPABASE.anonKey.");
+  }
+  const config = readFileSync(join(REPO_ROOT, CONFIG_SOURCE_PATH), "utf8");
+  const urlMatch = config.match(/url:\s*['"]([^'"]+)['"]/);
+  if (!urlMatch || urlMatch[1] !== DEFAULT_SUPABASE_URL) {
+    throw new Error("js/config.js URL must be the Re;Member project origin.");
+  }
+  const keyMatch = config.match(/anonKey:\s*['"]([^'"]+)['"]/);
+  if (!keyMatch) {
     throw new Error(
-      "SUPABASE_ANON_KEY is missing. Do not add a secret in this trial; a publishable anon key is an approval item for a live ping.",
+      "js/supabase-service.js has no embedded key. js/config.js has no anonKey for SWEAT_MANAGER_SUPABASE.",
     );
   }
-  if (key.length < 20) {
-    throw new Error("SUPABASE_ANON_KEY looks too short to be a publishable key.");
-  }
-  return key;
+  return assertPublishableAnonKey(keyMatch[1]);
+}
+
+export function resolveAnonKey(env = process.env) {
+  const explicit = (env.SUPABASE_ANON_KEY || "").trim();
+  if (explicit) return assertPublishableAnonKey(explicit);
+  // js/supabase-service.js does not embed a key. It reads
+  // global.SWEAT_MANAGER_SUPABASE.anonKey, defined in js/config.js.
+  return readRepoAnonKey();
 }
 
 export function buildRequest(env = process.env, mode = resolveMode(env)) {
@@ -177,7 +250,7 @@ export async function runKeepAwake(env = process.env, argv = process.argv.slice(
   return { mode, url: request.url, sent: true, statusCode, durationMs };
 }
 
-const isDirectRun = import.meta.url === `file://${process.argv[1]}`;
+const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isDirectRun) {
   runKeepAwake().catch((error) => {
     console.error(error instanceof Error ? error.message : error);
