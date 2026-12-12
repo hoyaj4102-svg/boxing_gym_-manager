@@ -6,9 +6,8 @@ import vm from 'node:vm';
 const SHARE_HOST = 'https://remember-gym.vercel.app';
 const OG_IMAGE = `${SHARE_HOST}/share/og-en.png`;
 const OG_URL = `${SHARE_HOST}/share`;
-const DESCRIPTION = 'The simplest membership app focused on renewals. Track members, renewals, attendance, and missed visits on one screen.';
-const TITLE = 're;member — Simplest membership app for renewals';
-const APP_ENTRY = '/?lang=en&utm_source=x';
+const DESCRIPTION = 'Try the 10-second demo — no signup, no credit card. Free gym member and attendance tracker through Dec 31, 2026, then free forever up to 20 members.';
+const TITLE = 're;member — Free gym member &amp; attendance tracker';
 
 const shareHtml = readFileSync('share/index.html', 'utf8');
 const mainHtml = readFileSync('index.html', 'utf8');
@@ -20,6 +19,23 @@ function metaContent(html, attribute, key) {
   const content = tag[0].match(/\bcontent=["']([^"']*)["']/i);
   assert.ok(content, `missing content on ${attribute}="${key}"`);
   return content[1];
+}
+
+function loadAcquisition() {
+  const window = {};
+  vm.runInNewContext(readFileSync('js/acquisition.js', 'utf8'), {
+    window,
+    URL,
+    URLSearchParams,
+    Date,
+    JSON,
+    Object,
+    Set,
+    Number,
+    String,
+    Boolean,
+  }, { filename: 'js/acquisition.js' });
+  return window.RememberAcquisition;
 }
 
 function loadWorkerPolicy() {
@@ -54,9 +70,9 @@ function loadWorkerPolicy() {
   return self.__rememberSw;
 }
 
-test('the English share page exposes X card tags', () => {
+test('the English share page exposes link-preview card tags', () => {
   assert.match(shareHtml, /<html lang="en">/);
-  assert.match(shareHtml, /<title>re;member — Simplest membership app for renewals<\/title>/);
+  assert.match(shareHtml, /<title>re;member — Free gym member &amp; attendance tracker<\/title>/);
   assert.equal(metaContent(shareHtml, 'name', 'description'), DESCRIPTION);
   assert.equal(metaContent(shareHtml, 'property', 'og:title'), TITLE);
   assert.equal(metaContent(shareHtml, 'property', 'og:description'), DESCRIPTION);
@@ -73,13 +89,38 @@ test('the English share page exposes X card tags', () => {
   assert.equal(shareHtml.includes('/sw.js'), false);
 });
 
-test('the share page links into the app in English from X', () => {
-  assert.match(shareHtml, /href="\/\?lang=en&amp;utm_source=x"/);
-  assert.match(shareHtml, /Open re;member in English/);
-  assert.match(
-    shareHtml,
-    /window\.setTimeout\(function \(\) \{\s*window\.location\.assign\('\/\?lang=en&utm_source=x'\);\s*\}, 6000\);/,
+test('the share page offers the demo and signup without a timed redirect', () => {
+  assert.match(shareHtml, /id="demoCta"[^>]*href="\/\?demo=1&amp;lang=en"/);
+  assert.match(shareHtml, /Try the demo \(no signup\)/);
+  assert.match(shareHtml, /id="signupCta"[^>]*href="\/\?lang=en"/);
+  assert.match(shareHtml, /Sign up \/ Log in/);
+  assert.match(shareHtml, /href="\/privacy"/);
+  assert.match(shareHtml, /href="\/terms"/);
+  assert.equal(shareHtml.includes('setTimeout'), false);
+  assert.equal(shareHtml.includes('location.assign'), false);
+  assert.equal(shareHtml.includes('utm_source=x'), false);
+  assert.match(shareHtml, /data-share-cta/);
+  assert.match(shareHtml, /ctaHref/);
+  assert.match(shareHtml, /No credit card required/);
+});
+
+test('share call-to-action links keep demo and English and forward UTM tokens', () => {
+  const helper = loadAcquisition();
+  const incoming = '?utm_source=reddit&utm_medium=social&utm_campaign=free-launch-1&utm_content=post&utm_term=gym&lang=ko&demo=0&email=hidden@example.invalid';
+  assert.equal(
+    helper.ctaHref('/?demo=1&lang=en', incoming),
+    '/?demo=1&lang=en&utm_source=reddit&utm_medium=social&utm_campaign=free-launch-1&utm_content=post&utm_term=gym',
   );
+  assert.equal(
+    helper.ctaHref('/?lang=en', incoming),
+    '/?lang=en&utm_source=reddit&utm_medium=social&utm_campaign=free-launch-1&utm_content=post&utm_term=gym',
+  );
+  assert.equal(
+    helper.ctaHref('/?demo=1&lang=en', '?utm_source=x&utm_campaign=launch'),
+    '/?demo=1&lang=en&utm_source=x&utm_campaign=launch',
+  );
+  const poisoned = helper.ctaHref('/?demo=1&lang=en', '?utm_source=%3Cscript%3E&next=https://evil.example');
+  assert.equal(poisoned, '/?demo=1&lang=en');
 });
 
 test('the Open Graph image is a 1200 by 630 PNG on the share path', () => {

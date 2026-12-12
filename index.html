@@ -505,7 +505,33 @@
     .auth-card .lead {
       color: var(--text-muted);
       font-size: .9rem;
-      margin-bottom: 18px;
+      margin-bottom: 8px;
+    }
+
+    .auth-free-note {
+      margin: 0 0 16px;
+      color: var(--text);
+      font-size: .82rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .legal-links {
+      display: flex;
+      gap: 14px;
+      margin-top: 18px;
+      font-size: .75rem;
+    }
+
+    .legal-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .legal-links a:hover,
+    .legal-links a:focus-visible {
+      color: var(--text);
+      text-decoration: underline;
     }
 
     .auth-language {
@@ -2302,6 +2328,7 @@
         <p class="brand-tagline" data-i18n="brandTagline">재등록 관리에 특화된 가장 간단한 회비관리앱</p>
       </div>
       <p class="lead" data-i18n="authLead">체육관 계정으로 로그인하면 회원 데이터가 안전하게 분리 저장됩니다.</p>
+      <p class="auth-free-note" data-i18n="authFreeNote">2026년 12월 31일까지 회원 수 제한 없이 무료</p>
 
       <div class="auth-tabs" role="tablist">
         <button type="button" class="auth-tab active" data-auth-tab="login" data-i18n="authTabLogin">로그인</button>
@@ -2356,6 +2383,10 @@
         <button type="button" class="btn" id="demoEnterButton" data-i18n="demoTryButton" disabled>로그인 없이 체험하기</button>
       </div>
       <p class="auth-message" id="authMessage"></p>
+      <p class="legal-links">
+        <a href="/privacy" data-i18n="privacyLink">개인정보</a>
+        <a href="/terms" data-i18n="termsLink">이용약관</a>
+      </p>
     </div>
   </div>
 
@@ -3010,6 +3041,9 @@
         dataSubtitle: 'Supabase에 저장되며 백업 파일로 저장하거나 복원할 수 있습니다.',
         authTitle: '체육관 로그인',
         authLead: '체육관 계정으로 로그인하면 회원 데이터가 안전하게 분리 저장됩니다.',
+        authFreeNote: '2026년 12월 31일까지 회원 수 제한 없이 무료',
+        privacyLink: '개인정보',
+        termsLink: '이용약관',
         demoTryButton: '로그인 없이 체험하기',
         demoBanner: '체험 중 · 저장 안 됨',
         demoSignupButton: '가입하고 내 체육관 시작하기',
@@ -3297,7 +3331,7 @@
         importInvalid: '올바른 JSON 파일이 아닙니다.'
       },
       en: {
-        documentTitle: 're;member — Simplest membership app for renewals',
+        documentTitle: 're;member — Free gym member and attendance tracker',
         languageLabel: 'Language',
         brandName: 're;member',
         brandTagline: 'The simplest membership app focused on renewals',
@@ -3361,8 +3395,11 @@
         dataSubtitle: 'Saved in Supabase. Back up or restore with a backup file.',
         authTitle: 'Gym login',
         authLead: 'Sign in with your gym account. Member data is isolated per gym.',
+        authFreeNote: 'Free with no member limit through Dec 31, 2026 — then free forever up to 20 members. No credit card required.',
+        privacyLink: 'Privacy',
+        termsLink: 'Terms',
         demoTryButton: 'Try without logging in',
-        demoBanner: 'Demo · nothing is saved',
+        demoBanner: 'Demo · nothing is saved · Free, no credit card',
         demoSignupButton: 'Sign up and start your gym',
         demoBillingDisabled: 'Payments are off in the demo',
         demoPlanLabel: 'Demo',
@@ -3441,14 +3478,14 @@
         authPasswordShow: 'Show password',
         authPasswordHide: 'Hide password',
         billingTitle: 'Billing',
-        billingSubtitle: 'Free 20 · Pro monthly (Toss)',
-        billingSubtitlePromo: 'Free with no member limit through December 31, 2026',
+        billingSubtitle: 'Free forever up to 20 members. No credit card required.',
+        billingSubtitlePromo: 'Free with no member limit through Dec 31, 2026 — then free forever up to 20 members. No credit card required.',
         billingPlanLabel: 'Current plan',
         billingStatusLabel: 'Status',
         billingUsageLabel: 'Members',
         billingTrialLabel: 'Trial ends',
         billingPeriodLabel: 'Access ends',
-        billingNoteDefault: '₩10,000 / month auto-pay. After cancel, access continues until period end.',
+        billingNoteDefault: 'Free up to 20 members needs no credit card. Plans for 21+ members are available in Korea only. International billing is coming soon.',
         billingComplimentaryPro: 'Free access · no end date',
         paymentHistoryTitle: 'Payment history',
         paymentHistorySubtitle: 'Recent payment processing history.',
@@ -3469,8 +3506,8 @@
         closeCancelPanelButton: 'Close',
         upgradeMonthlyButton: 'Start Pro monthly',
         upgradeYearlyButton: 'Start Pro yearly',
-        upgradeTossMonthlyButton: 'Toss Monthly',
-        upgradeTossYearlyButton: 'Toss Yearly',
+        upgradeTossMonthlyButton: 'Pro monthly (Korea only)',
+        upgradeTossYearlyButton: 'Pro yearly (Korea only)',
         cancelSubscriptionButton: 'Cancel subscription',
         cancelSubscriptionConfirm: 'Cancel subscription? You can keep using Pro until the current period ends.',
         cancelSubscriptionDone: 'Subscription canceled. Access continues until period end.',
@@ -3483,7 +3520,7 @@
         planStatusCanceledActive: 'Cancellation scheduled',
         planStatusCanceled: 'Canceled',
         billingPolicySubscribeTitle: 'Subscription policy',
-        billingPolicySubscribe1: 'Monthly auto-renewal billing.',
+        billingPolicySubscribe1: 'The Free plan needs no credit card. Paid plans for 21+ members are available in Korea only.',
         billingPolicySubscribe2: 'You can cancel anytime.',
         billingPolicySubscribe3: 'After cancel, you can use the service until the current period ends.',
         billingPolicySubscribe4: 'Auto-renewal stops from the next billing date.',
@@ -3494,13 +3531,13 @@
         billingPolicyRefund4: 'Duplicate charges or system errors are fully refunded after review.',
         upgradeStripeMonthlyButton: 'Stripe Monthly',
         upgradeStripeYearlyButton: 'Stripe Yearly',
-        billingTossOpening: 'Opening Toss checkout...',
+        billingTossOpening: 'Paid plans are currently available in Korea only.',
         billingPaymentSuccess: 'Payment completed. Pro will be activated.',
         billingAlreadyActive: 'This Pro subscription still has time left. No new payment was started.',
         billingEntitlementNotActive: 'Pro was not activated. Check the subscription period.',
         billingPaymentFailed: 'Payment was canceled or failed.',
         billingNeedLoginAfterPay: 'Please sign in again after payment.',
-        billingTossReturnIncomplete: 'Missing Toss paymentKey/amount in the return URL. Try the test payment again.',
+        billingTossReturnIncomplete: 'Payment confirmation details were incomplete. International billing is not available yet.',
         planFreeName: 'Free',
         planProName: 'Pro',
         planUnlimitedMembers: 'Unlimited',
@@ -3510,7 +3547,7 @@
         planStatusActive: 'Subscribed',
         planStatusPastDue: 'Payment required',
         planStatusFree: 'Free plan',
-        billingCheckoutNotConfigured: 'Checkout endpoint is not set yet. After Edge Function setup, add checkoutEndpoint in js/billing-config.js. (Monthly {amount})',
+        billingCheckoutNotConfigured: 'Free up to 20 members needs no credit card. Plans for 21+ members are available in Korea only. International billing is coming soon.',
         memberLimitReached: 'Free plan member limit ({limit}) reached. Please upgrade to Pro.',
         billingLoadFailed: 'Could not load billing info. Make sure supabase/billing.sql was run.',
         billingNoTrial: 'N/A',
@@ -3712,6 +3749,9 @@
         dataSubtitle: 'Guardado en Supabase. Crea o restaura una copia de seguridad.',
         authTitle: 'Inicio de sesión del gimnasio',
         authLead: 'Inicia sesión con la cuenta del gimnasio. Los datos se separan por gimnasio.',
+        authFreeNote: 'Gratis sin límite de miembros hasta el 31 de diciembre de 2026; después, gratis hasta 20 miembros para siempre. No se requiere tarjeta.',
+        privacyLink: 'Privacidad',
+        termsLink: 'Términos',
         demoTryButton: 'Probar sin iniciar sesión',
         demoBanner: 'Demo · no se guarda nada',
         demoSignupButton: 'Regístrate y abre tu gimnasio',
@@ -4040,6 +4080,9 @@
         dataSubtitle: 'Данные в Supabase. Можно создать или восстановить резервную копию.',
         authTitle: 'Вход в зал',
         authLead: 'Войдите в аккаунт зала. Данные разделены по залам.',
+        authFreeNote: 'Бесплатно без лимита участников до 31 декабря 2026, затем бесплатно до 20 участников навсегда. Карта не нужна.',
+        privacyLink: 'Конфиденциальность',
+        termsLink: 'Условия',
         demoTryButton: 'Попробовать без входа',
         demoBanner: 'Демо · ничего не сохраняется',
         demoSignupButton: 'Зарегистрироваться и открыть зал',
@@ -4368,6 +4411,9 @@
         dataSubtitle: 'Supabase-д хадгална. Нөөц файл үүсгэж эсвэл сэргээнэ.',
         authTitle: 'Гимназийн нэвтрэлт',
         authLead: 'Гимназийн бүртгэлээр нэвтэрнэ. Өгөгдөл гимназиар тусгаарлагдана.',
+        authFreeNote: '2026 оны 12-р сарын 31 хүртэл гишүүний хязгааргүй үнэгүй. Дараа нь 20 гишүүн хүртэл үүрд үнэгүй. Карт шаардлагагүй.',
+        privacyLink: 'Нууцлал',
+        termsLink: 'Нөхцөл',
         demoTryButton: 'Нэвтрэхгүй турших',
         demoBanner: 'Туршилт · хадгалахгүй',
         demoSignupButton: 'Бүртгүүлж заалаа эхлүүлэх',
@@ -4696,6 +4742,9 @@
         dataSubtitle: '数据保存在 Supabase，可保存或恢复备份文件。',
         authTitle: '健身房登录',
         authLead: '使用健身房账号登录后，会员数据会按健身房隔离保存。',
+        authFreeNote: '2026年12月31日前不限会员人数免费。之后最多20名会员永久免费。无需信用卡。',
+        privacyLink: '隐私',
+        termsLink: '条款',
         demoTryButton: '免登录试用',
         demoBanner: '试用中 · 不会保存',
         demoSignupButton: '注册并开始我的健身房',
@@ -5024,6 +5073,9 @@
         dataSubtitle: 'Supabase में सेव; बैकअप फाइल सेव या रिस्टोर करें।',
         authTitle: 'जिम लॉगिन',
         authLead: 'जिम अकाउंट से लॉगिन करें। सदस्य डेटा जिम के अनुसार अलग रहता है।',
+        authFreeNote: '31 दिसंबर 2026 तक मुफ्त, सदस्य सीमा नहीं। उसके बाद 20 सदस्यों तक हमेशा मुफ्त। क्रेडिट कार्ड की ज़रूरत नहीं।',
+        privacyLink: 'गोपनीयता',
+        termsLink: 'शर्तें',
         demoTryButton: 'बिना लॉगिन आज़माएँ',
         demoBanner: 'डेमो · कुछ सहेजा नहीं जाता',
         demoSignupButton: 'साइन अप करें और अपना जिम शुरू करें',
@@ -5352,6 +5404,9 @@
         dataSubtitle: 'Enregistré sur Supabase. Sauvegardez ou restaurez avec un fichier de sauvegarde.',
         authTitle: 'Connexion salle',
         authLead: 'Connectez-vous avec le compte de la salle. Les données sont isolées par salle.',
+        authFreeNote: 'Gratuit sans limite de membres jusqu’au 31 décembre 2026, puis gratuit pour toujours jusqu’à 20 membres. Aucune carte requise.',
+        privacyLink: 'Confidentialité',
+        termsLink: 'Conditions',
         demoTryButton: 'Essayer sans connexion',
         demoBanner: 'Démo · rien n\'est enregistré',
         demoSignupButton: 'Créer un compte et ouvrir votre salle',
@@ -5625,6 +5680,7 @@
     let activeDashboardKey = '';
     let selectedCalendarDate = '';
     let authMode = 'login';
+    let authStateBound = false;
     let recoverySessionReady = false;
     let pendingSignedOutMessage = '';
     let hadAuthenticatedSession = false;
@@ -5769,6 +5825,14 @@
       if (!window.RememberLanguage.isSupportedLanguage(language)) return;
       currentLanguage = language;
       if (options.persist !== false) localStorage.setItem(LANGUAGE_KEY, language);
+      if (isDemoMode() && window.RememberDemo && typeof RememberDemo.reseed === 'function') {
+        const store = RememberDemo.reseed(language);
+        if (store) {
+          members = migrateMembers(store.fetchMembers());
+          const gymLabel = document.getElementById('gymNameLabel');
+          if (gymLabel) gymLabel.textContent = store.gym().name || t('gymFallbackName');
+        }
+      }
       applyTranslations();
       setAuthMode(authMode);
       refreshAll();
@@ -5874,7 +5938,8 @@
       RememberDemo.activate({
         db: window.SweatManagerDB,
         sentry: window.Sentry || null,
-        now: new Date()
+        now: new Date(),
+        language: currentLanguage
       });
       const banner = document.getElementById('demoBanner');
       if (banner) banner.hidden = false;
@@ -5893,6 +5958,10 @@
       const search = document.getElementById('searchInput');
       if (search) search.value = '';
       refreshAll();
+      if (window.SweatManagerDB && typeof SweatManagerDB.initClient === 'function' && !SweatManagerDB.isConfigured()) {
+        SweatManagerDB.initClient();
+      }
+      ensureAuthStateListener();
       setAuthMode(mode);
       showAuthGate('');
       if (mode === 'signup') {
@@ -5921,9 +5990,11 @@
       if (periodEl) periodEl.textContent = '-';
       if (noteEl) {
         noteEl.hidden = false;
-        noteEl.textContent = t('demoBillingDisabled');
+        noteEl.textContent = currentLanguage === 'en' ? t('billingNoteDefault') : t('demoBillingDisabled');
       }
-      if (subtitle) subtitle.textContent = t('demoBillingDisabled');
+      if (subtitle) {
+        subtitle.textContent = currentLanguage === 'en' ? t('authFreeNote') : t('demoBillingDisabled');
+      }
       if (subscribeButton) {
         subscribeButton.hidden = false;
         subscribeButton.disabled = true;
@@ -6441,7 +6512,90 @@
       showAuthGate(message);
     }
 
+    function hasStoredSupabaseSession() {
+      try {
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const key = localStorage.key(i) || '';
+          if (!/^sb-[a-z0-9]+-auth-token$/.test(key)) continue;
+          const raw = localStorage.getItem(key);
+          if (!raw || raw === 'null') continue;
+          const parsed = JSON.parse(raw);
+          const token = parsed && (
+            parsed.access_token ||
+            (parsed.currentSession && parsed.currentSession.access_token)
+          );
+          if (token) return true;
+        }
+      } catch (error) {
+        return true;
+      }
+      return false;
+    }
+
+    // A logged-out ?demo=1 visit must not construct the Supabase client.
+    // The client would refresh a session and call Supabase before demo mode
+    // can block the network. A stored session still goes through the real check.
+    function shouldOpenLoggedOutDemo() {
+      if (!window.RememberDemo || typeof RememberDemo.wantsDemo !== 'function') return false;
+      if (!RememberDemo.wantsDemo(window.location.search)) return false;
+      if (authMode === 'recovery' || isRecoveryRoute() || hasRecoveryUrlToken()) return false;
+      return hasStoredSupabaseSession() !== true;
+    }
+
+    function ensureAuthStateListener() {
+      if (authStateBound || !window.SweatManagerDB || typeof SweatManagerDB.onAuthStateChange !== 'function') return;
+      if (typeof SweatManagerDB.isConfigured === 'function' && !SweatManagerDB.isConfigured()) return;
+      authStateBound = true;
+      const suppressInitialSession = isBootstrapping !== true;
+      SweatManagerDB.onAuthStateChange(async (event, session) => {
+        if (suppressInitialSession && event === 'INITIAL_SESSION') return;
+        if (isDemoMode()) return;
+        if (event === 'PASSWORD_RECOVERY' && session?.user) {
+          recoverySessionReady = true;
+          settleLanguage(session.user, true);
+          setAuthMode('recovery');
+          cleanAuthUrl('/reset-password');
+          showAuthGate(t('authRecoveryReady'), 'success');
+          return;
+        }
+
+        if (isBootstrapping && event === 'INITIAL_SESSION') return;
+        if (authMode === 'recovery') return;
+        if (session?.user) {
+          hadAuthenticatedSession = true;
+          settleLanguage(session.user, true);
+          await handleSignedIn(session.user);
+        } else {
+          const announce = window.RememberLanguage.shouldAnnounceSignedOut({
+            event,
+            bootstrapping: isBootstrapping,
+            hadSession: hadAuthenticatedSession,
+            pendingMessage: pendingSignedOutMessage
+          });
+          if (!announce) {
+            if (isBootstrapping || authMode === 'recovery') return;
+            pendingSignedOutMessage = '';
+            await handleSignedOut('');
+            return;
+          }
+          const message = pendingSignedOutMessage || t('authSignedOut');
+          pendingSignedOutMessage = '';
+          hadAuthenticatedSession = false;
+          await handleSignedOut(message);
+        }
+      });
+    }
+
     async function initAuth() {
+      if (shouldOpenLoggedOutDemo()) {
+        const decision = RememberDemo.startupGate().finish({ wantsDemo: true });
+        syncDemoEntry();
+        if (decision.enterFromQuery) await enterDemoMode();
+        else showAuthGate();
+        isBootstrapping = false;
+        return;
+      }
+
       SweatManagerDB.initClient();
 
       if (!SweatManagerDB.isConfigured()) {
@@ -6506,42 +6660,7 @@
         showAuthGate(friendlyAuthError(error), 'error');
       }
 
-      SweatManagerDB.onAuthStateChange(async (event, session) => {
-        if (isDemoMode()) return;
-        if (event === 'PASSWORD_RECOVERY' && session?.user) {
-          recoverySessionReady = true;
-          settleLanguage(session.user, true);
-          setAuthMode('recovery');
-          cleanAuthUrl('/reset-password');
-          showAuthGate(t('authRecoveryReady'), 'success');
-          return;
-        }
-
-        if (isBootstrapping && event === 'INITIAL_SESSION') return;
-        if (authMode === 'recovery') return;
-        if (session?.user) {
-          hadAuthenticatedSession = true;
-          settleLanguage(session.user, true);
-          await handleSignedIn(session.user);
-        } else {
-          const announce = window.RememberLanguage.shouldAnnounceSignedOut({
-            event,
-            bootstrapping: isBootstrapping,
-            hadSession: hadAuthenticatedSession,
-            pendingMessage: pendingSignedOutMessage
-          });
-          if (!announce) {
-            if (isBootstrapping || authMode === 'recovery') return;
-            pendingSignedOutMessage = '';
-            await handleSignedOut('');
-            return;
-          }
-          const message = pendingSignedOutMessage || t('authSignedOut');
-          pendingSignedOutMessage = '';
-          hadAuthenticatedSession = false;
-          await handleSignedOut(message);
-        }
-      });
+      ensureAuthStateListener();
 
       isBootstrapping = false;
     }
