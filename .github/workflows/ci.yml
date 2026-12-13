@@ -67,7 +67,8 @@ jobs:
             supabase/functions/_shared/sanitize_provider_payload_test.ts \
             supabase/functions/_shared/sentry_privacy_test.ts \
             supabase/functions/_shared/toss_billing_idempotency_server_test.ts \
-            supabase/functions/confirm-billing-auth/claim_gate_test.ts
+            supabase/functions/confirm-billing-auth/claim_gate_test.ts \
+            supabase/functions/event-register/handler_test.ts
 
   node-checks:
     name: Node checks

@@ -1,0 +1,83 @@
+:root {
+  color-scheme: dark;
+  --blue: #2b5cff;
+  --text: #f4f6fb;
+  --muted: #b7c3d6;
+  --line: rgba(255, 255, 255, 0.12);
+  --danger: #ff8f8f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  color: var(--text);
+  background: #070b14;
+  line-height: 1.5;
+}
+
+main {
+  width: min(980px, 100%);
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+h1 { font-size: 1.6rem; margin: 0 0 8px; }
+h2 { font-size: 1.15rem; margin: 0 0 8px; }
+p { margin: 0 0 12px; }
+.muted { color: var(--muted); }
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 16px 0;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+label { display: block; font-weight: 650; margin: 12px 0 6px; }
+input, textarea, select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #0d1424;
+  color: var(--text);
+  font: inherit;
+}
+textarea { min-height: 96px; }
+
+.row { display: grid; gap: 12px; }
+@media (min-width: 720px) {
+  .row.two { grid-template-columns: 1fr 1fr; }
+}
+
+button, .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: var(--blue);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.actions button, .actions .button { width: auto; }
+
+.event-list, .reg-table { width: 100%; border-collapse: collapse; }
+.event-list td, .reg-table th, .reg-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+.reg-wrap { overflow-x: auto; }
+.status { color: var(--muted); min-height: 1.2em; }

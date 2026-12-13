@@ -1,7 +1,7 @@
 // CACHE_VERSION is the content hash of APP_SHELL.
 // scripts/sw-cache-version.test.mjs fails CI when those files change
 // and this constant is left unchanged, so a deploy cannot keep the old shell.
-const CACHE_VERSION = 'remember-28d7447ac30e55cc';
+const CACHE_VERSION = 'remember-fbe9f8dd0302013d';
 
 const APP_SHELL = [
   '/',
@@ -23,6 +23,7 @@ const APP_SHELL = [
   '/js/month-picker.js',
   '/js/acquisition.js',
   '/js/demo-data.js',
+  '/js/events-config.js',
   '/js/sentry-public-env.js',
   '/js/sentry-privacy.mjs',
   '/js/sentry.js'
@@ -57,12 +58,19 @@ function isSharePreviewPath(pathname) {
   return path === '/share' || path.startsWith('/share/');
 }
 
+// Public event notices are rendered per request. Do not answer /e/ from the
+// app shell or from a cached document.
+function isEventNoticePath(pathname) {
+  const path = String(pathname || '').toLowerCase();
+  return path === '/e' || path.startsWith('/e/');
+}
+
 function isNetworkFirstRequest(request, url) {
   if (request.mode === 'navigate') return true;
   const destination = request.destination;
   if (destination === 'document' || destination === 'script' || destination === 'style') return true;
   const path = url.pathname.toLowerCase();
-  if (APP_ROUTES.has(path) || path.startsWith('/js/')) return true;
+  if (APP_ROUTES.has(path) || path.startsWith('/js/') || path === '/events' || path.startsWith('/events/')) return true;
   return /\.(html|js|mjs|css)$/.test(path);
 }
 
@@ -84,6 +92,7 @@ function fetchStrategy(request) {
   const insightsPath = url.pathname.toLowerCase();
   if (insightsPath === '/_vercel/insights' || insightsPath.startsWith('/_vercel/insights/')) return 'bypass';
   if (isSharePreviewPath(url.pathname)) return 'bypass';
+  if (isEventNoticePath(url.pathname)) return 'bypass';
   if (isSensitiveRequest(url, request)) return 'bypass';
   if (isNetworkFirstRequest(request, url)) return 'network-first';
   return 'stale-while-revalidate';

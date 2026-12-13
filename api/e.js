@@ -1,0 +1,425 @@
+const CONSENT_VERSION = 'event-registration-2026-12-13';
+const NOTE_GUIDANCE = '알레르기·복용약·부상 등 건강 관련 사항은 입력하지 마시고, 담당자에게 직접 연락해 주세요.';
+const UNDER14_COPY = '참가자가 만 14세 미만인 경우, 본인이 법정대리인(보호자)임을 확인하고 신청합니다.';
+const PRIVACY_COPY = '수집 주체: 행사를 연 체육관 / 시스템 제공·처리 위탁: Re;Member / 보관 기간: 행사 종료 후 30일 자동 삭제(암호화 백업 포함 최대 약 60일)';
+const CANONICAL_ORIGIN = 'https://boxing-gym-manager.vercel.app';
+const OG_PATH = '/events/og-default.png';
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function safeJson(value) {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+}
+
+function htmlResult(status, body) {
+  return {
+    status,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'X-Robots-Tag': 'noindex, nofollow',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+    },
+    body,
+  };
+}
+
+function pageShell(title, main) {
+  return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>${escapeHtml(title)}</title>
+  ${main.head || ''}
+  <style>
+    :root { color-scheme: dark; --blue: #2B5CFF; --text: #f4f6fb; --muted: #b7c3d6; --line: rgba(255,255,255,.12); }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; color: var(--text); background: #070b14; line-height: 1.5; }
+    main { width: min(680px, 100%); margin: 0 auto; padding: 28px 18px 96px; }
+    h1 { font-size: 1.7rem; line-height: 1.3; margin: 0 0 8px; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .card { border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 16px 0; background: rgba(255,255,255,.03); }
+    label { display: block; font-weight: 600; margin: 12px 0 6px; }
+    input, textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: #0d1424; color: var(--text); font: inherit; }
+    textarea { min-height: 96px; resize: vertical; }
+    .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
+    .check input { width: auto; margin-top: 4px; flex: none; }
+    .check span { flex: 1; min-width: 0; }
+    button, .linkish { border: 0; border-radius: 999px; padding: 12px 16px; font: inherit; font-weight: 700; }
+    button { background: var(--blue); color: white; width: 100%; margin-top: 16px; }
+    .secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
+    .error { color: #ffb4b4; }
+    .hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+    .badge { position: fixed; left: 0; right: 0; bottom: 0; text-align: center; font-size: 12px; color: #8ea0bd; padding: 8px 12px 10px; background: rgba(7,11,20,.92); }
+    .desc { white-space: pre-wrap; }
+    a { color: #9db4ff; }
+  </style>
+</head>
+<body>
+  <main>${main.body}</main>
+  <p class="badge">Re;Member 행사 안내문(체험판)</p>
+  ${main.script || ''}
+</body>
+</html>`;
+}
+
+function renderClosed() {
+  return pageShell('행사 안내문', {
+    body: '<h1>행사 안내문을 사용할 수 없습니다</h1><p class="muted">이 페이지는 지금 열려 있지 않습니다.</p>',
+  });
+}
+
+function renderMissing() {
+  return pageShell('행사 안내문', {
+    body: '<h1>행사 안내문을 찾을 수 없습니다</h1><p class="muted">주소가 바뀌었거나 보관 기간이 끝나 삭제되었을 수 있습니다.</p>',
+  });
+}
+
+function requestSlug(request) {
+  const query = request && request.query;
+  if (query && typeof query.slug === 'string') return query.slug;
+  if (request && request.url) {
+    try {
+      return new URL(request.url, CANONICAL_ORIGIN).searchParams.get('slug') || '';
+    } catch {
+      return '';
+    }
+  }
+  return '';
+}
+
+function requestOrigin(request) {
+  const headers = (request && request.headers) || {};
+  const host = String(headers['x-forwarded-host'] || headers.host || '').split(',')[0].trim();
+  const proto = String(headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
+  if (!host || !/^[A-Za-z0-9.-]+(?::\d+)?$/.test(host)) return CANONICAL_ORIGIN;
+  if (proto !== 'https' && proto !== 'http') return CANONICAL_ORIGIN;
+  return `${proto}://${host}`;
+}
+
+function httpsOrigin(value) {
+  try {
+    const url = new URL(String(value || ''));
+    if (url.protocol !== 'https:') return '';
+    if (url.username || url.password) return '';
+    return url.origin;
+  } catch {
+    return '';
+  }
+}
+
+function formatWhen(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat('ko-KR', {
+    timeZone: 'Asia/Seoul',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(date);
+}
+
+function formatFee(amount) {
+  const number = Number(amount) || 0;
+  if (number <= 0) return '참가비 없음';
+  return `참가비 ${number.toLocaleString('ko-KR')}원`;
+}
+
+function publicView(event) {
+  return {
+    title: String(event.title || ''),
+    description: String(event.description || ''),
+    starts_at: event.starts_at || null,
+    ends_at: event.ends_at || null,
+    location: String(event.location || ''),
+    fee_amount: Number(event.fee_amount) || 0,
+    contact_phone: String(event.contact_phone || ''),
+    registration_deadline: event.registration_deadline || null,
+    max_participants: Number(event.max_participants) || 0,
+    status: event.status === 'closed' ? 'closed' : 'open',
+    registration_count: Number(event.registration_count) || 0,
+    registration_open: event.registration_open === true,
+  };
+}
+
+function clip(value, max) {
+  const text = String(value || '').replace(/\s+/g, ' ').trim();
+  if (text.length <= max) return text;
+  return `${text.slice(0, max - 1)}…`;
+}
+
+function renderEvent(event, options) {
+  const view = publicView(event);
+  const origin = options.origin || CANONICAL_ORIGIN;
+  const slug = options.slug;
+  const pageUrl = `${origin}/e/${slug}`;
+  const image = `${origin}${OG_PATH}`;
+  const description = clip(view.description, 160) || 'Re;Member 행사 안내문';
+  const when = formatWhen(view.starts_at);
+  const until = formatWhen(view.ends_at);
+  const deadline = formatWhen(view.registration_deadline);
+  const phoneDigits = view.contact_phone.replace(/\D/g, '');
+  const config = {
+    slug,
+    supabaseUrl: options.supabaseUrl || '',
+    anonKey: options.anonKey || '',
+    consentVersion: CONSENT_VERSION,
+    feeAmount: view.fee_amount,
+    registrationOpen: view.registration_open,
+  };
+  const facts = [
+    when ? `<p>일시 ${escapeHtml(when)}${until ? ` – ${escapeHtml(until)}` : ''}</p>` : '',
+    view.location ? `<p>장소 ${escapeHtml(view.location)}</p>` : '',
+    `<p>${escapeHtml(formatFee(view.fee_amount))}</p>`,
+    `<p>신청 ${escapeHtml(String(view.registration_count))} / ${escapeHtml(String(view.max_participants))}</p>`,
+    deadline ? `<p>신청 마감 ${escapeHtml(deadline)}</p>` : '',
+    view.contact_phone
+      ? `<p>문의 <a href="tel:${escapeHtml(phoneDigits)}">${escapeHtml(view.contact_phone)}</a></p>`
+      : '',
+  ].join('');
+  const form = view.registration_open
+    ? `<form id="registrationForm" class="card">
+        <h2>참가 신청</h2>
+        <label for="applicantName">신청자(보호자) 이름</label>
+        <input id="applicantName" name="applicant_name" required maxlength="40" autocomplete="name">
+        <label for="applicantPhone">신청자(보호자) 연락처</label>
+        <input id="applicantPhone" name="applicant_phone" required maxlength="20" inputmode="tel" autocomplete="tel">
+        <label class="check" for="sameAsApplicant"><input id="sameAsApplicant" type="checkbox"><span>참가자가 신청자(보호자)와 같습니다</span></label>
+        <label for="participantName">참가자 이름</label>
+        <input id="participantName" name="participant_name" required maxlength="40" autocomplete="name">
+        <label for="affiliation">소속 (선택)</label>
+        <input id="affiliation" name="affiliation" maxlength="80">
+        <label class="check" for="attending"><input id="attending" type="checkbox" checked><span>참석합니다</span></label>
+        <label for="note">특이사항 (선택)</label>
+        <textarea id="note" name="note" maxlength="500"></textarea>
+        <p class="muted">${escapeHtml(NOTE_GUIDANCE)}</p>
+        <label class="check" for="under14"><input id="under14" type="checkbox"><span>${escapeHtml(UNDER14_COPY)}</span></label>
+        <label class="check" for="consent"><input id="consent" type="checkbox" required><span>${escapeHtml(PRIVACY_COPY)} 수집 항목: 신청자(보호자) 이름, 신청자(보호자) 연락처, 참가자 이름, 소속, 참석 여부, 특이사항(건강 정보 제외), 만 14세 미만 법정대리인 확인, 입금 신고 여부. 목적: 행사 신청 접수, 참가자 확인, 참가비 입금 확인. <a href="/privacy">개인정보 처리방침</a></span></label>
+        <div class="hp" aria-hidden="true">
+          <label for="website">Website</label>
+          <input id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <p id="formError" class="error" hidden></p>
+        <button type="submit">신청하기</button>
+      </form>
+      <section id="registrationSuccess" class="card" hidden>
+        <h2>신청이 완료되었습니다</h2>
+        <p>입금 계좌</p>
+        <p id="bankAccount"></p>
+        <button type="button" id="copyAccount">복사</button>
+        ${view.fee_amount > 0 ? '<button type="button" id="reportFee" class="secondary">입금 신고</button>' : ''}
+      </section>`
+    : '<p class="card">신청이 마감되었습니다.</p>';
+
+  return pageShell(view.title || '행사 안내문', {
+    head: `<meta name="description" content="${escapeHtml(description)}">
+  <meta property="og:title" content="${escapeHtml(view.title || '행사 안내문')}">
+  <meta property="og:description" content="${escapeHtml(description)}">
+  <meta property="og:image" content="${escapeHtml(image)}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="${escapeHtml(pageUrl)}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(view.title || '행사 안내문')}">
+  <meta name="twitter:description" content="${escapeHtml(description)}">
+  <meta name="twitter:image" content="${escapeHtml(image)}">`,
+    body: `<h1>${escapeHtml(view.title)}</h1>
+      <div class="card"><div class="desc">${escapeHtml(view.description)}</div>${facts}</div>
+      ${form}`,
+    script: `<script>window.EVENT_PAGE = ${safeJson(config)};</script>
+<script>
+(function () {
+  var page = window.EVENT_PAGE || {};
+  var form = document.getElementById('registrationForm');
+  var success = document.getElementById('registrationSuccess');
+  var errorEl = document.getElementById('formError');
+  var pending = null;
+  function showError(message) {
+    if (!errorEl) return;
+    errorEl.hidden = false;
+    errorEl.textContent = message;
+  }
+  function showSuccess(payload) {
+    if (form) form.hidden = true;
+    if (success) success.hidden = false;
+    var account = document.getElementById('bankAccount');
+    if (account) account.textContent = payload && payload.bank_account ? payload.bank_account : '';
+  }
+  function send(body) {
+    if (!page.supabaseUrl || !page.anonKey) {
+      showError('신청 기능이 준비되지 않았습니다.');
+      return;
+    }
+    fetch(page.supabaseUrl + '/functions/v1/event-register', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        apikey: page.anonKey,
+        authorization: 'Bearer ' + page.anonKey
+      },
+      body: JSON.stringify(body)
+    }).then(function (response) {
+      return response.json().then(function (payload) {
+        return { ok: response.ok, payload: payload };
+      });
+    }).then(function (result) {
+      if (!result.ok || !result.payload || result.payload.ok !== true) {
+        showError('신청을 접수하지 못했습니다. 내용을 확인한 뒤 다시 시도해 주세요.');
+        return;
+      }
+      showSuccess(result.payload);
+    }).catch(function () {
+      showError('신청을 접수하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    });
+  }
+  if (form) {
+    var same = document.getElementById('sameAsApplicant');
+    if (same) {
+      same.addEventListener('change', function () {
+        if (!same.checked) return;
+        document.getElementById('participantName').value = document.getElementById('applicantName').value;
+      });
+    }
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (errorEl) errorEl.hidden = true;
+      if (same && same.checked) {
+        document.getElementById('participantName').value = document.getElementById('applicantName').value;
+      }
+      if (!document.getElementById('consent').checked) {
+        showError('개인정보 수집·이용에 동의해 주세요.');
+        return;
+      }
+      var idem = pending && pending.idempotency_key
+        ? pending.idempotency_key
+        : (window.crypto && crypto.randomUUID ? crypto.randomUUID() : ('idem' + Date.now()));
+      pending = {
+        slug: page.slug,
+        applicant_name: document.getElementById('applicantName').value,
+        applicant_phone: document.getElementById('applicantPhone').value,
+        participant_name: document.getElementById('participantName').value,
+        affiliation: document.getElementById('affiliation').value,
+        note: document.getElementById('note').value,
+        attending: document.getElementById('attending').checked,
+        is_under_14_guardian_confirmed: document.getElementById('under14').checked,
+        fee_paid_reported: false,
+        idempotency_key: idem,
+        consent: true,
+        consent_version: page.consentVersion,
+        website: document.getElementById('website').value
+      };
+      send(pending);
+    });
+  }
+  var copy = document.getElementById('copyAccount');
+  if (copy) {
+    copy.addEventListener('click', function () {
+      var text = (document.getElementById('bankAccount') || {}).textContent || '';
+      if (!text || !navigator.clipboard) return;
+      navigator.clipboard.writeText(text).catch(function () {});
+    });
+  }
+  var report = document.getElementById('reportFee');
+  if (report) {
+    report.addEventListener('click', function () {
+      if (!pending) return;
+      pending.fee_paid_reported = true;
+      send(pending);
+    });
+  }
+})();
+</script>`,
+  });
+}
+
+async function fetchPublicEvent(env, fetchImpl, slug) {
+  const base = httpsOrigin(env.SUPABASE_URL);
+  const anonKey = String(env.SUPABASE_ANON_KEY || '');
+  if (!base || !anonKey || anonKey === String(env.SUPABASE_SERVICE_ROLE_KEY || '')) {
+    return { unavailable: true };
+  }
+  const response = await fetchImpl(`${base}/rest/v1/rpc/get_public_event`, {
+    method: 'POST',
+    headers: {
+      apikey: anonKey,
+      authorization: `Bearer ${anonKey}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ p_slug: slug }),
+  });
+  if (!response || !response.ok) return { unavailable: true };
+  const payload = await response.json();
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return { missing: true };
+  return { event: payload };
+}
+
+async function handleEventPage(request, deps) {
+  const env = (deps && deps.env) || process.env;
+  if (env.EVENTS_ENABLED !== 'true') {
+    return htmlResult(503, renderClosed());
+  }
+
+  const method = String((request && request.method) || 'GET').toUpperCase();
+  if (method !== 'GET' && method !== 'HEAD') {
+    return htmlResult(405, renderClosed());
+  }
+
+  const slug = requestSlug(request || {});
+  if (!/^[a-f0-9]{10,64}$/.test(slug)) {
+    return htmlResult(404, renderMissing());
+  }
+
+  const fetchImpl = (deps && deps.fetch) || globalThis.fetch;
+  let loaded;
+  try {
+    loaded = await fetchPublicEvent(env, fetchImpl, slug);
+  } catch {
+    return htmlResult(503, renderClosed());
+  }
+  if (!loaded || loaded.unavailable) return htmlResult(503, renderClosed());
+  if (loaded.missing || !loaded.event) return htmlResult(404, renderMissing());
+
+  const anonKey = String(env.SUPABASE_ANON_KEY || '');
+  const body = renderEvent(loaded.event, {
+    slug,
+    origin: requestOrigin(request || {}),
+    supabaseUrl: httpsOrigin(env.SUPABASE_URL),
+    anonKey: anonKey === String(env.SUPABASE_SERVICE_ROLE_KEY || '') ? '' : anonKey,
+  });
+  return htmlResult(200, body);
+}
+
+async function vercelHandler(req, res) {
+  const result = await handleEventPage({
+    method: req.method,
+    url: req.url,
+    query: req.query,
+    headers: req.headers,
+  }, { env: process.env, fetch: globalThis.fetch });
+  res.statusCode = result.status;
+  for (const [key, value] of Object.entries(result.headers)) res.setHeader(key, value);
+  res.end(result.body);
+}
+
+module.exports = vercelHandler;
+module.exports.handleEventPage = handleEventPage;
+module.exports.NOTE_GUIDANCE = NOTE_GUIDANCE;
+module.exports.UNDER14_COPY = UNDER14_COPY;
+module.exports.PRIVACY_COPY = PRIVACY_COPY;
+module.exports.CONSENT_VERSION = CONSENT_VERSION;
