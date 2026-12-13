@@ -10,6 +10,7 @@ const THIRD_PARTY_HOSTS = new Set([
   'fonts.gstatic.com',
   'cdn.jsdelivr.net',
   'browser.sentry-cdn.com',
+  'challenges.cloudflare.com',
 ]);
 
 function shellFile(shellPath) {
@@ -240,6 +241,8 @@ test('manifest and in-app URLs stay relative or canonical', () => {
     'sw.js',
     'js/config.js',
     'js/billing-config.js',
+    'js/auth-config.js',
+    'js/auth-abuse.js',
     'js/billing.js',
     'js/supabase-service.js',
     'js/sentry.js',

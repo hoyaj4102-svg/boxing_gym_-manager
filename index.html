@@ -624,6 +624,10 @@
       opacity: .55;
     }
 
+    #authTurnstileField[hidden] {
+      display: none !important;
+    }
+
     .auth-message {
       margin-top: 12px;
       color: var(--text-muted);
@@ -2350,6 +2354,9 @@
         <div class="field recovery-only" hidden>
           <p class="lead" style="margin:0;" data-i18n="authRecoveryHelp">새 비밀번호를 입력해 주세요.</p>
         </div>
+        <div class="field" id="authTurnstileField" hidden>
+          <div id="authTurnstile"></div>
+        </div>
         <button type="submit" class="btn btn-primary" id="authSubmitButton" data-i18n="authSubmitLogin">로그인</button>
       </form>
       <div class="auth-demo" id="demoEntry" hidden>
@@ -2931,6 +2938,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./js/config.js"></script>
   <script src="./js/billing-config.js"></script>
+  <script src="./js/auth-config.js"></script>
+  <script src="./js/auth-abuse.js"></script>
   <script src="./js/password-policy.js"></script>
   <script src="./js/supabase-service.js"></script>
   <script src="./js/billing.js"></script>
@@ -3042,6 +3051,8 @@
         authResetSent: '비밀번호 재설정 링크를 이메일로 보냈습니다. 이메일을 확인해주세요.',
         authSignedOut: '로그아웃되었습니다.',
         authNeedFields: '필수 항목을 입력해 주세요.',
+        authSubmitThrottled: '요청이 너무 빠릅니다. {seconds}초 후 다시 시도해 주세요.',
+        authCaptchaRequired: '보안 확인을 완료해 주세요.',
         authInvalidEmail: '올바른 이메일 주소를 입력해 주세요.',
         authPasswordTooShort: '비밀번호는 10자 이상이어야 합니다.',
         authPasswordMismatch: '비밀번호가 일치하지 않습니다.',
@@ -3393,6 +3404,8 @@
         authResetSent: 'Password reset link sent. Please check your email.',
         authSignedOut: 'Signed out.',
         authNeedFields: 'Please fill in required fields.',
+        authSubmitThrottled: 'Too many attempts. Please wait {seconds}s and try again.',
+        authCaptchaRequired: 'Please complete the security check.',
         authInvalidEmail: 'Please enter a valid email address.',
         authPasswordTooShort: 'Password must be at least 10 characters.',
         authPasswordMismatch: 'Passwords do not match.',
@@ -3738,6 +3751,8 @@
         authResetSent: 'Correo de restablecimiento enviado.',
         authSignedOut: 'Sesión cerrada.',
         authNeedFields: 'Completa los campos obligatorios.',
+        authSubmitThrottled: 'Demasiados intentos. Espera {seconds}s y vuelve a intentarlo.',
+        authCaptchaRequired: 'Completa la verificación de seguridad.',
         authLoading: 'Cargando datos...',
         migrateConfirm: '¿Subir {count} miembros locales a Supabase?',
         migrateDone: 'Datos locales subidos a Supabase.',
@@ -4066,6 +4081,8 @@
         authResetSent: 'Письмо для сброса пароля отправлено.',
         authSignedOut: 'Вы вышли.',
         authNeedFields: 'Заполните обязательные поля.',
+        authSubmitThrottled: 'Слишком много попыток. Подождите {seconds} с и попробуйте снова.',
+        authCaptchaRequired: 'Пройдите проверку безопасности.',
         authLoading: 'Загрузка данных...',
         migrateConfirm: 'Загрузить {count} локальных клиентов в Supabase?',
         migrateDone: 'Локальные данные загружены в Supabase.',
@@ -4394,6 +4411,8 @@
         authResetSent: 'Нууц үг сэргээх и-мэйл илгээлээ.',
         authSignedOut: 'Гарлаа.',
         authNeedFields: 'Шаардлагатай талбаруудыг бөглөнө үү.',
+        authSubmitThrottled: 'Оролдлого хэт олон байна. {seconds} секунд хүлээгээд дахин оролдоно уу.',
+        authCaptchaRequired: 'Аюулгүй байдлын шалгалтыг дуусгана уу.',
         authLoading: 'Өгөгдөл ачаалж байна...',
         migrateConfirm: 'Локал гишүүн {count}-г Supabase руу байршуулах уу?',
         migrateDone: 'Локал өгөгдлийг Supabase руу байршууллаа.',
@@ -4722,6 +4741,8 @@
         authResetSent: '已发送密码重置邮件。',
         authSignedOut: '已退出。',
         authNeedFields: '请填写必填项。',
+        authSubmitThrottled: '尝试过于频繁。请等待 {seconds} 秒后再试。',
+        authCaptchaRequired: '请完成安全验证。',
         authLoading: '正在加载数据...',
         migrateConfirm: '将本地 {count} 名会员上传到 Supabase？',
         migrateDone: '本地数据已上传到 Supabase。',
@@ -5050,6 +5071,8 @@
         authResetSent: 'पासवर्ड रीसेट ईमेल भेज दिया गया।',
         authSignedOut: 'लॉग आउट हो गया।',
         authNeedFields: 'ज़रूरी फ़ील्ड भरें।',
+        authSubmitThrottled: 'बहुत अधिक प्रयास। {seconds} सेकंड रुककर फिर कोशिश करें।',
+        authCaptchaRequired: 'सुरक्षा जाँच पूरी करें।',
         authLoading: 'डेटा लोड हो रहा है...',
         migrateConfirm: '{count} लोकल सदस्यों को Supabase पर अपलोड करें?',
         migrateDone: 'लोकल डेटा Supabase पर अपलोड हो गया।',
@@ -5378,6 +5401,8 @@
         authResetSent: 'E-mail de réinitialisation envoyé.',
         authSignedOut: 'Déconnecté.',
         authNeedFields: 'Veuillez remplir les champs obligatoires.',
+        authSubmitThrottled: 'Trop de tentatives. Patientez {seconds} s, puis réessayez.',
+        authCaptchaRequired: 'Veuillez terminer la vérification de sécurité.',
         authLoading: 'Chargement des données...',
         migrateConfirm: 'Importer {count} membres locaux vers Supabase ?',
         migrateDone: 'Données locales importées vers Supabase.',
@@ -5625,6 +5650,9 @@
     let activeDashboardKey = '';
     let selectedCalendarDate = '';
     let authMode = 'login';
+    const authSubmitThrottle = window.RememberAuthAbuse
+      ? window.RememberAuthAbuse.createSubmitThrottle()
+      : null;
     let recoverySessionReady = false;
     let pendingSignedOutMessage = '';
     let hadAuthenticatedSession = false;
@@ -5994,6 +6022,9 @@
       console.error('Supabase auth error:', error);
       const message = String(error?.message || '').toLowerCase();
 
+      if (error?.code === 'authCaptchaRequired') {
+        return t('authCaptchaRequired');
+      }
       if (message.includes('failed to fetch') || message.includes('network')) {
         return t('authNetworkError');
       }
@@ -6043,7 +6074,7 @@
         confirmField.hidden = true;
         hint.textContent = '';
         hint.className = 'auth-field-hint';
-        submit.disabled = false;
+        submit.disabled = authSubmitLocked();
         return true;
       }
 
@@ -6061,7 +6092,7 @@
       const validation = getPasswordValidation();
       hint.textContent = validation.message;
       hint.className = 'auth-field-hint' + (validation.ok ? '' : ' error');
-      submit.disabled = !validation.ok;
+      submit.disabled = !validation.ok || authSubmitLocked();
       return validation.ok;
     }
 
@@ -6123,7 +6154,27 @@
       else submit.textContent = t('authSubmitLogin');
 
       syncAuthPasswordValidation();
+      syncAuthTurnstile();
       syncDemoEntry();
+    }
+
+    function authSubmitLocked(now = Date.now()) {
+      if (!authSubmitThrottle) return false;
+      return !authSubmitThrottle.status(now).allowed;
+    }
+
+    function syncAuthTurnstile() {
+      const field = document.getElementById('authTurnstileField');
+      const abuse = window.RememberAuthAbuse;
+      if (!field || !abuse) return;
+      const modeNeedsCaptcha = authMode === 'login' || authMode === 'signup' || authMode === 'reset';
+      const active = modeNeedsCaptcha && abuse.isEnabled(window.SWEAT_MANAGER_AUTH);
+      field.hidden = !active;
+      if (!active) return;
+      const mount = abuse.mountTurnstile(document.getElementById('authTurnstile'), window.SWEAT_MANAGER_AUTH);
+      if (mount && typeof mount.then === 'function') {
+        mount.catch(() => setAuthMessage(t('authCaptchaRequired'), 'error'));
+      }
     }
 
     function getInitialAuthMode() {
@@ -6554,6 +6605,25 @@
         return;
       }
 
+      if (authSubmitThrottle) {
+        const gate = authSubmitThrottle.begin(Date.now());
+        if (!gate.allowed) {
+          const blockedButton = document.getElementById('authSubmitButton');
+          if (blockedButton) blockedButton.disabled = true;
+          setAuthMessage(t('authSubmitThrottled', {
+            seconds: Math.max(1, Math.ceil(gate.retryAfterMs / 1000))
+          }), 'error');
+          window.setTimeout(() => syncAuthPasswordValidation(), gate.retryAfterMs);
+          return;
+        }
+      }
+
+      const submitButton = document.getElementById('authSubmitButton');
+      if (submitButton) submitButton.disabled = true;
+      const captchaToken = window.RememberAuthAbuse
+        ? window.RememberAuthAbuse.currentCaptchaToken()
+        : '';
+
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value;
       const passwordConfirm = document.getElementById('authPasswordConfirm').value;
@@ -6571,7 +6641,7 @@
             setAuthMessage(t('authInvalidEmail'), 'error');
             return;
           }
-          await SweatManagerDB.resetPassword(email, currentLanguage);
+          await SweatManagerDB.resetPassword(email, currentLanguage, captchaToken);
           setAuthMessage(t('authResetSent'), 'success');
           showToast(t('authResetSent'));
           return;
@@ -6637,7 +6707,8 @@
             ownerName,
             phone,
             locale: currentLanguage,
-            acquisition
+            acquisition,
+            captchaToken
           });
           if (window.RememberAcquisition && window.sessionStorage) {
             window.RememberAcquisition.clear(window.sessionStorage);
@@ -6647,7 +6718,7 @@
           return;
         }
 
-        await SweatManagerDB.signIn(email, password);
+        await SweatManagerDB.signIn(email, password, captchaToken);
         showToast(t('authLoginSuccess'));
       } catch (error) {
         const message = friendlyAuthError(
@@ -6658,6 +6729,19 @@
         );
         setAuthMessage(message, 'error');
         showToast(message, 'warning');
+      } finally {
+        if (window.RememberAuthAbuse) window.RememberAuthAbuse.resetTurnstile();
+        if (!authSubmitThrottle) {
+          syncAuthPasswordValidation();
+        } else {
+          const status = authSubmitThrottle.finish(Date.now());
+          if (!status.allowed) {
+            if (submitButton) submitButton.disabled = true;
+            window.setTimeout(() => syncAuthPasswordValidation(), status.retryAfterMs);
+          } else {
+            syncAuthPasswordValidation();
+          }
+        }
       }
     }
 

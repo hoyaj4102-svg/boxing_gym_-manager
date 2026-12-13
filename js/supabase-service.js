@@ -211,7 +211,23 @@
     return helper.forSignup(acquisition);
   }
 
-  async function signUp({ email, password, gymName, ownerName, phone, locale, acquisition }) {
+  function authConfig() {
+    return global.SWEAT_MANAGER_AUTH || {};
+  }
+
+  function passwordCaptcha(credentials, captchaToken) {
+    const abuse = global.RememberAuthAbuse;
+    if (!abuse || typeof abuse.withPasswordCaptcha !== 'function') return credentials;
+    return abuse.withPasswordCaptcha(credentials, captchaToken, authConfig());
+  }
+
+  function redirectCaptcha(options, captchaToken) {
+    const abuse = global.RememberAuthAbuse;
+    if (!abuse || typeof abuse.withRedirectCaptcha !== 'function') return options;
+    return abuse.withRedirectCaptcha(options, captchaToken, authConfig());
+  }
+
+  async function signUp({ email, password, gymName, ownerName, phone, locale, acquisition, captchaToken }) {
     if (!STATE.client) throw serviceError('serviceNotConfigured');
     assertNewPassword(password, email);
     const language = locale || 'ko';
@@ -226,22 +242,25 @@
     const source = signupAcquisition(acquisition);
     if (source) metadata.acquisition = source;
 
-    const { data, error } = await STATE.client.auth.signUp({
+    const request = passwordCaptcha({
       email,
       password,
       options: {
         emailRedirectTo: authRedirectTo('/login', language),
         data: metadata
       }
-    });
+    }, captchaToken);
+
+    const { data, error } = await STATE.client.auth.signUp(request);
 
     if (error) throw error;
     return data;
   }
 
-  async function signIn(email, password) {
+  async function signIn(email, password, captchaToken) {
     if (!STATE.client) throw serviceError('serviceNotConfigured');
-    const { data, error } = await STATE.client.auth.signInWithPassword({ email, password });
+    const credentials = passwordCaptcha({ email, password }, captchaToken);
+    const { data, error } = await STATE.client.auth.signInWithPassword(credentials);
     if (error) throw error;
     return data;
   }
@@ -256,10 +275,11 @@
     STATE.ready = false;
   }
 
-  async function resetPassword(email, locale) {
+  async function resetPassword(email, locale, captchaToken) {
     if (!STATE.client) throw serviceError('serviceNotConfigured');
     const redirectTo = authRedirectTo('/reset-password', locale || 'ko');
-    const { data, error } = await STATE.client.auth.resetPasswordForEmail(email, { redirectTo });
+    const options = redirectCaptcha({ redirectTo }, captchaToken);
+    const { data, error } = await STATE.client.auth.resetPasswordForEmail(email, options);
     if (error) throw error;
     return data;
   }

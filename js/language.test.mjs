@@ -249,7 +249,7 @@ test('the page wires the selector, redirects, and account locale update', () => 
   assert.match(page, /navigator\.languages/);
   assert.match(page, /RememberLanguage\.cleanAuthPath/);
   assert.match(page, /locale:\s*currentLanguage/);
-  assert.match(page, /resetPassword\(email,\s*currentLanguage\)/);
+  assert.match(page, /resetPassword\(email,\s*currentLanguage(?:,\s*captchaToken)?\)/);
   assert.match(page, /syncAccount:\s*true/);
   assert.match(service, /emailRedirectTo/);
   assert.match(service, /locale/);
