@@ -122,3 +122,15 @@ button, .button {
 }
 .reg-wrap { overflow-x: auto; }
 .status { color: var(--muted); min-height: 1.2em; }
+.share-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #1a2438;
+  color: #f4f6fb;
+  border: 1px solid #2a3852;
+}

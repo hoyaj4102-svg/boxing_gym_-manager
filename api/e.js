@@ -166,6 +166,7 @@ function renderDemo(done) {
         <p>${escapeHtml(sample.when)}</p>
         <p>장소 ${escapeHtml(sample.location)}</p>
         <p>${escapeHtml(sample.fee)}</p>
+        <p>${escapeHtml(eventDemo.capacityLine(sample.signedUp, sample.capacity))}</p>
         <p>문의 ${escapeHtml(sample.phone)}</p>
       </div>
       ${form}
@@ -298,7 +299,7 @@ function renderEvent(event, options) {
     when ? `<p>일시 ${escapeHtml(when)}${until ? ` – ${escapeHtml(until)}` : ''}</p>` : '',
     view.location ? `<p>장소 ${escapeHtml(view.location)}</p>` : '',
     `<p>${escapeHtml(formatFee(view.fee_amount))}</p>`,
-    `<p>신청 ${escapeHtml(String(view.registration_count))} / ${escapeHtml(String(view.max_participants))}</p>`,
+    `<p>${escapeHtml(eventDemo.capacityLine(view.registration_count, view.max_participants))}</p>`,
     deadline ? `<p>신청 마감 ${escapeHtml(deadline)}</p>` : '',
     view.contact_phone
       ? `<p>문의 <a href="tel:${escapeHtml(phoneDigits)}">${escapeHtml(view.contact_phone)}</a></p>`

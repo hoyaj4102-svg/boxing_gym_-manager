@@ -26,7 +26,7 @@
     byId('eventLocation').value = sample.location;
     byId('eventDeadline').value = '';
     byId('eventFee').value = '';
-    byId('eventCapacity').value = '';
+    byId('eventCapacity').value = String(sample.capacity);
     byId('eventAccount').value = sample.bankLine;
     byId('eventContact').value = sample.phone;
     byId('eventSave').disabled = true;
@@ -40,6 +40,9 @@
     list.textContent = '';
     var title = document.createElement('p');
     title.textContent = sample.title + ' · ' + sample.gym;
+    var capacity = document.createElement('p');
+    capacity.id = 'eventsDemoCapacity';
+    capacity.textContent = demoApi.capacityLine(sample.signedUp, sample.capacity);
     var close = document.createElement('button');
     close.type = 'button';
     close.disabled = true;
@@ -49,11 +52,31 @@
     remove.disabled = true;
     remove.textContent = '삭제';
     list.appendChild(title);
+    list.appendChild(capacity);
     list.appendChild(close);
     list.appendChild(remove);
 
     var registrations = byId('registrationPanel');
     if (registrations) registrations.hidden = true;
+
+    var shareButton = byId('eventsDemoShare');
+    if (shareButton) {
+      shareButton.addEventListener('click', function () {
+        demoApi.shareMemberLink({
+          origin: location.origin,
+          hostname: location.hostname,
+          title: sample.title,
+          share: navigator.share ? function (payload) { return navigator.share(payload); } : null,
+          clipboard: navigator.clipboard
+        }).then(function (result) {
+          if (result !== 'copied') return;
+          var toast = byId('eventsShareToast');
+          if (!toast) return;
+          toast.hidden = false;
+          toast.textContent = '링크를 복사했어요';
+        });
+      });
+    }
   }
 
   if (window.RememberEventDemo && window.RememberEventDemo.allows(location.hostname, location.search)) {
