@@ -27,6 +27,7 @@ h1 { font-size: 1.6rem; margin: 0 0 8px; }
 h2 { font-size: 1.15rem; margin: 0 0 8px; }
 p { margin: 0 0 12px; }
 .muted { color: var(--muted); }
+.demo-banner { margin: 0 0 16px; padding: 10px 12px; border-radius: 12px; background: #3a2a00; color: #ffd56a; font-weight: 700; }
 
 .panel {
   border: 1px solid var(--line);

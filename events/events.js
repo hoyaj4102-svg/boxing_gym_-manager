@@ -4,6 +4,90 @@
   var app = document.getElementById('eventsApp');
   var feature = window.REMEMBER_EVENTS || { eventsEnabled: false };
 
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  function mountCoachDemo() {
+    var demoApi = window.RememberEventDemo;
+    var sample = demoApi.sample;
+    if (disabledPanel) disabledPanel.hidden = true;
+    if (gate) gate.hidden = true;
+    if (app) app.hidden = false;
+    var banner = byId('eventsDemoBanner');
+    if (banner) banner.hidden = false;
+    byId('eventFormTitle').textContent = '행사 만들기';
+    byId('eventTitle').value = sample.title;
+    byId('eventDescription').value = sample.description;
+    byId('eventStarts').value = sample.when;
+    byId('eventEnds').value = '';
+    byId('eventLocation').value = sample.location;
+    byId('eventDeadline').value = '';
+    byId('eventFee').value = '';
+    byId('eventCapacity').value = '';
+    byId('eventAccount').value = sample.bankLine;
+    byId('eventContact').value = sample.phone;
+    byId('eventSave').disabled = true;
+    byId('eventReset').disabled = true;
+    byId('exportCsv').disabled = true;
+    byId('eventForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      byId('eventStatus').textContent = '미리보기에서는 저장하지 않습니다.';
+    });
+
+    var list = byId('eventList');
+    list.textContent = '';
+    var title = document.createElement('p');
+    title.textContent = sample.title + ' · ' + sample.gym;
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.disabled = true;
+    close.textContent = '마감';
+    var remove = document.createElement('button');
+    remove.type = 'button';
+    remove.disabled = true;
+    remove.textContent = '삭제';
+    list.appendChild(title);
+    list.appendChild(close);
+    list.appendChild(remove);
+
+    byId('registrationPanel').hidden = false;
+    byId('registrationTitle').textContent = sample.title + ' 신청 목록';
+    var body = byId('registrationRows');
+    body.textContent = '';
+    var row = document.createElement('tr');
+    ['holder', 'phone', 'holder'].forEach(function (key) {
+      var cell = document.createElement('td');
+      cell.textContent = sample[key];
+      row.appendChild(cell);
+    });
+    ['예시 소속', '예시 메모', ''].forEach(function (text) {
+      var cell = document.createElement('td');
+      cell.textContent = text;
+      row.appendChild(cell);
+    });
+    var confirmCell = document.createElement('td');
+    var confirm = document.createElement('button');
+    confirm.type = 'button';
+    confirm.disabled = true;
+    confirm.textContent = '확인';
+    confirmCell.appendChild(confirm);
+    row.appendChild(confirmCell);
+    var deleteCell = document.createElement('td');
+    var deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.disabled = true;
+    deleteButton.textContent = '삭제';
+    deleteCell.appendChild(deleteButton);
+    row.appendChild(deleteCell);
+    body.appendChild(row);
+  }
+
+  if (window.RememberEventDemo && window.RememberEventDemo.allows(location.hostname, location.search)) {
+    mountCoachDemo();
+    return;
+  }
+
   if (feature.eventsEnabled !== true) {
     if (disabledPanel) disabledPanel.hidden = false;
     return;
@@ -11,26 +95,16 @@
   if (disabledPanel) disabledPanel.hidden = true;
 
   var supaConfig = window.SWEAT_MANAGER_SUPABASE || {};
-  if (!window.supabase || !supaConfig.url || !supaConfig.anonKey) {
+  if (!supaConfig.url || !supaConfig.anonKey) {
     if (gate) gate.hidden = false;
     return;
   }
 
-  var client = window.supabase.createClient(supaConfig.url, supaConfig.anonKey, {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: false
-    }
-  });
+  var client = null;
 
   var editingId = '';
   var registrations = [];
   var activeEventId = '';
-
-  function byId(id) {
-    return document.getElementById(id);
-  }
 
   function setStatus(message) {
     byId('eventStatus').textContent = message || '';
@@ -294,16 +368,36 @@
     URL.revokeObjectURL(url);
   }
 
-  client.auth.getSession().then(function (result) {
-    var session = result.data && result.data.session;
-    if (!session) {
-      gate.hidden = false;
+  function whenSupabaseReady(callback) {
+    if (window.supabase && window.supabase.createClient) {
+      callback();
       return;
     }
-    app.hidden = false;
-    byId('eventForm').addEventListener('submit', saveEvent);
-    byId('eventReset').addEventListener('click', function () { fillForm(null); });
-    byId('exportCsv').addEventListener('click', exportCsv);
-    loadEvents();
+    var script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    script.onload = callback;
+    document.head.appendChild(script);
+  }
+
+  whenSupabaseReady(function () {
+    client = window.supabase.createClient(supaConfig.url, supaConfig.anonKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false
+      }
+    });
+    client.auth.getSession().then(function (result) {
+      var session = result.data && result.data.session;
+      if (!session) {
+        gate.hidden = false;
+        return;
+      }
+      app.hidden = false;
+      byId('eventForm').addEventListener('submit', saveEvent);
+      byId('eventReset').addEventListener('click', function () { fillForm(null); });
+      byId('exportCsv').addEventListener('click', exportCsv);
+      loadEvents();
+    });
   });
 })();
