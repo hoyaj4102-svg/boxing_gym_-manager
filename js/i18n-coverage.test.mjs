@@ -170,8 +170,16 @@ test('signup consent strings exist in every language', () => {
   }
   assert.equal(dictionaries.ko.privacyPolicyLink, '개인정보처리방침');
   assert.equal(dictionaries.ko.termsLink, '이용약관');
-  assert.match(dictionaries.ko.consentTransferSummary, /GitHub/);
-  assert.match(dictionaries.ko.consentTransferSummary, /30일/);
+  assert.match(dictionaries.ko.consentPrivacySummary, /삭제 요청 시까지/);
+  assert.match(dictionaries.ko.consentPrivacySummary, /거부하면 계정을 만들 수 없습니다/);
+  assert.match(dictionaries.ko.consentTransferSummary, /Google Fonts/);
+  assert.match(dictionaries.ko.consentTransferSummary, /jsDelivr/);
+  assert.match(dictionaries.ko.consentTransferSummary, /백업 가동 확인 후 표기/);
+  assert.match(dictionaries.ko.consentTransferSummary, /국외 이전/);
+  assert.equal(dictionaries.ko.consentTransferSummary.includes('자동 삭제됩니다.'), false);
+  assert.match(dictionaries.en.consentTransferSummary, /Google Fonts/);
+  assert.match(dictionaries.en.consentTransferSummary, /jsDelivr/);
+  assert.match(dictionaries.en.consentPrivacySummary, /until you request deletion/);
   assert.match(dictionaries.en.consentTransferSummary, /GitHub/);
   assert.match(dictionaries.en.consentTermsLabel, /Terms of Service/);
   assert.match(page, /id="consentTerms"/);

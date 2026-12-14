@@ -33,6 +33,13 @@ test('business details stay in one placeholder config', () => {
   assert.equal(config.contact, '[연락처]');
   assert.equal(config.privacyOfficer, '[개인정보 보호책임자 성명·연락처]');
   assert.equal(config.effectiveDate, '[시행일]');
+  assert.equal(config.policyVersion, 'privacy-[시행일]');
+  assert.equal(config.supabaseCopyRetention, '[Supabase 사본 보관기간]');
+  assert.equal(config.vercelAnalyticsNotice, '[Vercel Web Analytics 안내]');
+  assert.equal(
+    config.backupNotice,
+    '[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]'
+  );
   assert.equal(config.transfers.github.country, '[이전 국가]');
   assert.equal(config.transfers.github.timing, '[이전 시기]');
   assert.equal(Object.hasOwn(config, 'backupRetention'), false);
@@ -65,11 +72,26 @@ test('the privacy policy covers the PIPA items and the GitHub backup', () => {
   ]) {
     assert.match(privacy, new RegExp(heading));
   }
-  assert.match(privacy, /id="retention"[\s\S]*암호화된 데이터베이스 백업[\s\S]*GitHub[\s\S]*30일/);
-  assert.match(privacy, /id="destruction"[\s\S]*암호화하여 국외에 있는 비공개 백업 저장소\(GitHub\)[\s\S]*30일/);
-  assert.match(privacy, /id="safeguards"[\s\S]*암호화하여 국외에 있는 비공개 GitHub 저장소[\s\S]*30일/);
-  assert.match(privacy, /id="trustees"[\s\S]*GitHub, Inc\./);
-  assert.match(privacy, /id="transfer-github"[\s\S]*최대 30일 후 자동 삭제/);
+  const notice = config.backupNotice;
+  for (const id of ['retention', 'destruction', 'trustees', 'cross-border', 'safeguards']) {
+    const section = privacy.slice(privacy.indexOf(`id="${id}"`));
+    assert.ok(section.includes(notice), id);
+  }
+  assert.equal(privacy.includes('그 사본은 최대 30일이 지나면 자동으로 삭제됩니다'), false);
+  assert.equal(privacy.includes('스키마에는 Stripe'), false);
+  assert.match(privacy, /회원과 관장 계정은 기간이 지나도 자동으로 지우는 기능이 없습니다/);
+  assert.match(privacy, /\[Supabase 사본 보관기간\]/);
+  assert.match(privacy, /Vercel Web Analytics/);
+  assert.match(privacy, /\[Vercel Web Analytics 안내\]/);
+  assert.match(privacy, /행사 신청\(기능을 사용하는 경우\)/);
+  assert.match(privacy, /행사 신청 정보는 행사 종료 후 30일이 지나면 자동으로 삭제합니다/);
+  assert.match(privacy, /건강 관련 사항은 입력하지 말고 주최 측에 직접 알려 주세요/);
+  assert.match(privacy, /행사 입금 계좌는 신청을 마친 화면에만 표시합니다/);
+  assert.match(privacy, /행사를 연 체육관이 신청 정보의 수집 주체입니다/);
+  assert.match(terms, /회원 정보의 개인정보처리자는/);
+  assert.equal(terms.includes('회원 이름의 개인정보처리자는'), false);
+  assert.equal(privacy.includes('fonts.googleapis.com'), false);
+  assert.equal(terms.includes('fonts.googleapis.com'), false);
   assert.match(privacy, /제3자 제공[\s\S]*제공하지 않습니다/);
   assert.equal(/eyJ[A-Za-z0-9_-]{10,}/.test(privacy), false);
   assert.equal(/supabase\.co\//.test(privacy), false);

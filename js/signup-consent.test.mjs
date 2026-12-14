@@ -44,6 +44,8 @@ test('recorded consent is only the flags, time, and policy version', () => {
     policy_version: 'draft'
   });
   assert.equal(Object.hasOwn(recorded, 'email'), false);
+  const fallback = JSON.parse(JSON.stringify(consent.consentMetadata(accepted, '2026-12-11T00:00:00.000Z', '')));
+  assert.equal(fallback.policy_version, 'privacy-[시행일]');
 });
 
 test('demo entry does not wait for signup consent', () => {
@@ -57,6 +59,12 @@ test('demo entry does not wait for signup consent', () => {
   assert.equal(page.includes('demoEnterButton') && page.includes('consentTerms'), true);
   const demoButton = page.slice(page.indexOf('id="demoEnterButton"') - 80, page.indexOf('id="demoEnterButton"') + 80);
   assert.equal(demoButton.includes('consent'), false);
+  assert.match(page, /function clearSignupConsents\(\)/);
+  assert.match(page, /if \(previousMode !== mode\) clearSignupConsents\(\)/);
+  const submitStart = page.indexOf('async function submitAuthForm');
+  const submitEnd = page.indexOf('async function handleSignOut');
+  const submit = page.slice(submitStart, submitEnd);
+  assert.match(submit, /catch \(error\) \{\s*if \(authMode === 'signup'\) \{\s*clearSignupConsents\(\)/);
 });
 
 test('signup stores consent metadata and omits it when consent is incomplete', async () => {
