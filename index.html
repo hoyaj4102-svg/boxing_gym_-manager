@@ -7341,6 +7341,7 @@
         showToast(t('demoBillingDisabled'), 'warning');
         return;
       }
+      if (billingSummary?.complimentaryPro) return;
       // Paid checkout and resume-auto-renew are not offered in the app.
       return;
     }
