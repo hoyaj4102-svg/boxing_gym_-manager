@@ -58,7 +58,7 @@ function pageShell(title, main) {
     :root { color-scheme: dark; --blue: #2B5CFF; --text: #f4f6fb; --muted: #9aa6bd; --line: #2a3852; }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; color: var(--text); line-height: 1.5; background: radial-gradient(circle at 18% 0%, rgba(43, 92, 255, .22), transparent 30rem), linear-gradient(180deg, #070b14 0%, #0b1220 42%, #060910 100%); }
-    main { width: min(680px, 100%); margin: 0 auto; padding: 28px 18px 96px; }
+    main { width: min(680px, 100%); margin: 0 auto; padding: 28px 18px 20px; }
     .page-head { margin-bottom: 8px; }
     .brand-wordmark { display: inline-flex; align-items: baseline; margin: 0; font-family: Sora, "Noto Sans KR", sans-serif; font-size: 1.35rem; font-weight: 800; letter-spacing: -.06em; line-height: 1; }
     .brand-semi { color: var(--blue); margin: 0 .02em; }
@@ -81,9 +81,10 @@ function pageShell(title, main) {
     .secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
     .error { color: #ffb4b4; }
     .hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
-    .badge { position: fixed; left: 0; right: 0; bottom: 0; text-align: center; font-size: 12px; color: #8ea0bd; padding: 8px 12px 10px; background: rgba(7,11,20,.92); }
+    .badge { position: static; width: min(680px, 100%); margin: 8px auto 0; text-align: center; font-size: 12px; line-height: 1.4; color: #8ea0bd; padding: 12px 18px calc(16px + env(safe-area-inset-bottom, 0px)); }
     .demo-banner { margin: 0 0 16px; padding: 10px 12px; border-radius: 12px; background: #3a2a00; color: #ffd56a; font-weight: 700; }
-    .desc { white-space: pre-wrap; }
+    .desc { white-space: pre-wrap; margin: 0; }
+    .desc:not(:empty) { margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
     a { color: #9db4ff; }
   </style>
 </head>
