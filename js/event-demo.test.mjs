@@ -85,6 +85,10 @@ test('the coach preview fills a fake form and does not call the network', () => 
   assert.equal(preview.elements.eventAccount.value, '예시은행 000-0000-0000 (예시)');
   assert.equal(preview.elements.eventSave.disabled, true);
   assert.equal(preview.elements.eventReset.disabled, true);
+  assert.equal(preview.elements.eventCapacity.value, '30');
+  const capacity = preview.elements.eventList.children.find((child) => child.textContent.indexOf('정원') === 0);
+  assert.equal(capacity.textContent, '정원 30명 중 12명 신청');
+  assert.equal(typeof preview.elements.eventsDemoShare.addEventListener, 'function');
   assert.equal(preview.elements.registrationPanel.hidden, true);
   assert.equal(preview.elements.registrationRows, undefined);
   const buttons = preview.elements.eventList.children.filter((child) => child.tag === 'button');
@@ -147,7 +151,45 @@ test('the event demo page links back to the app demo and the public preview', ()
   assert.match(html, /대시보드로 돌아가기/);
   assert.match(html, /id="eventsDemoPreview"[^>]*href="\/e\/demo\?demo=1"/);
   assert.match(html, /회원에게 보낼 링크 미리보기/);
+  assert.match(html, /id="eventsDemoShare"/);
+  assert.match(html, /카톡 등으로 공유/);
   assert.match(html, /class="brand-wordmark"/);
+});
+
+test('capacity wording counts signups and says the event is full at the cap', () => {
+  assert.equal(demo.capacityLine(12, 30), '정원 30명 중 12명 신청');
+  assert.equal(demo.capacityLine(0, 30), '정원 30명 중 0명 신청');
+  assert.equal(demo.capacityLine(30, 30), '정원 마감');
+  assert.equal(demo.capacityLine(31, 30), '정원 마감');
+});
+
+test('the share helper uses the preview notice link and copies when share is unavailable', async () => {
+  const origin = `https://${PREVIEW}`;
+  assert.equal(demo.memberDemoLink(origin, PREVIEW), `${origin}/e/demo?demo=1`);
+  assert.equal(demo.memberDemoLink('https://boxing-gym-manager.vercel.app', 'boxing-gym-manager.vercel.app'), '');
+  assert.equal(demo.memberDemoLink('https://remember-gym.vercel.app', PREVIEW), '');
+  assert.equal(demo.memberDemoLink('https://remembergym.com', 'remembergym.com'), '');
+  let shared = null;
+  assert.equal(await demo.shareMemberLink({
+    origin,
+    hostname: PREVIEW,
+    title: '예시 행사',
+    share(payload) { shared = payload; },
+  }), 'shared');
+  assert.equal(shared.url, `${origin}/e/demo?demo=1`);
+  assert.equal(shared.title, '예시 행사');
+  let copied = '';
+  assert.equal(await demo.shareMemberLink({
+    origin,
+    hostname: PREVIEW,
+    clipboard: { writeText(value) { copied = value; } },
+  }), 'copied');
+  assert.equal(copied, `${origin}/e/demo?demo=1`);
+  assert.equal(await demo.shareMemberLink({
+    origin: 'https://boxing-gym-manager.vercel.app',
+    hostname: 'boxing-gym-manager.vercel.app',
+    share() { throw new Error('must not share a production link'); },
+  }), 'refused');
 });
 
 test('demo is requested only by the exact demo=1 flag on a preview host', () => {

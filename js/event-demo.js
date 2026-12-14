@@ -22,8 +22,55 @@
     account: '000-0000-0000 (예시)',
     holder: '홍길동(예시)',
     phone: '000-0000-0000 (예시)',
-    bankLine: '예시은행 000-0000-0000 (예시)'
+    bankLine: '예시은행 000-0000-0000 (예시)',
+    capacity: 30,
+    signedUp: 12
   };
+
+  function capacityLine(count, max) {
+    var signed = Number(count);
+    var cap = Number(max);
+    if (!isFinite(signed) || signed < 0) signed = 0;
+    if (!isFinite(cap) || cap < 1) return '';
+    signed = Math.floor(signed);
+    cap = Math.floor(cap);
+    if (signed >= cap) return '정원 마감';
+    return '정원 ' + cap + '명 중 ' + signed + '명 신청';
+  }
+
+  function memberDemoLink(origin, hostname) {
+    if (!isPreviewDemoHostname(hostname)) return '';
+    var base = String(origin || '').replace(/\/$/, '');
+    if (!base || base.indexOf('://') === -1) return '';
+    try {
+      var parsed = new URL(base);
+      if (!isPreviewDemoHostname(parsed.hostname)) return '';
+      return parsed.origin + '/e/demo?demo=1';
+    } catch (error) {
+      return '';
+    }
+  }
+
+  function shareMemberLink(options) {
+    var settings = options || {};
+    var link = memberDemoLink(settings.origin, settings.hostname);
+    if (!link) return Promise.resolve('refused');
+    var payload = { title: settings.title || '', url: link };
+    if (typeof settings.share === 'function') {
+      return Promise.resolve(settings.share(payload)).then(function () {
+        return 'shared';
+      }, function () {
+        return 'cancelled';
+      });
+    }
+    var clipboard = settings.clipboard;
+    if (clipboard && typeof clipboard.writeText === 'function') {
+      return Promise.resolve(clipboard.writeText(link)).then(function () {
+        return 'copied';
+      });
+    }
+    return Promise.resolve('unavailable');
+  }
 
   function hostnameOf(value) {
     var raw = String(value || '').split(',')[0].trim().toLowerCase();
@@ -91,6 +138,9 @@
     isPreviewDemoHostname: isPreviewDemoHostname,
     isPreviewDemoHost: isPreviewDemoHost,
     queryFlag: queryFlag,
-    allows: allows
+    allows: allows,
+    capacityLine: capacityLine,
+    memberDemoLink: memberDemoLink,
+    shareMemberLink: shareMemberLink
   };
 });

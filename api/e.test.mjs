@@ -69,6 +69,8 @@ test('preview demo renders fake screens without a network call', async () => {
   assert.match(notice.body, /예시 복싱짐/);
   assert.match(notice.body, /예시 행사/);
   assert.match(notice.body, /참가 신청/);
+  assert.match(notice.body, /정원 30명 중 12명 신청/);
+  assert.match(done.body, /정원 30명 중 12명 신청/);
   assert.equal(notice.body.includes('fetch('), false);
   assert.equal(notice.body.includes('supabase'), false);
   assert.equal(done.status, 200);
@@ -166,6 +168,8 @@ test('the public notice escapes text, sets preview tags, and hides the bank acco
   assert.equal(result.body.includes('gym-secret'), false);
   assert.equal(result.body.includes('김신청'), false);
   assert.match(result.body, /참가비 30,000원/);
+  assert.match(result.body, /정원 500명 중 2명 신청/);
+  assert.equal(result.body.includes('신청 2 / 500'), false);
   assert.match(result.body, /Re;Member 행사 안내문\(체험판\)/);
   assert.match(result.body, new RegExp(escapeHtml(page.NOTE_GUIDANCE).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.match(result.body, new RegExp(escapeHtml(page.UNDER14_COPY).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
@@ -193,6 +197,33 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+test('a full event says the capacity is closed', async () => {
+  const result = await page.handleEventPage({
+    method: 'GET',
+    query: { slug: SLUG },
+    headers: { host: 'boxing-gym-manager.vercel.app', 'x-forwarded-proto': 'https' },
+  }, {
+    env: enabledEnv(),
+    fetch: async () => ({
+      ok: true,
+      json: async () => ({
+        slug: SLUG,
+        title: '정원 확인',
+        description: '',
+        starts_at: '2026-12-20T01:00:00.000Z',
+        fee_amount: 0,
+        max_participants: 30,
+        status: 'open',
+        registration_count: 30,
+        registration_open: false,
+      }),
+    }),
+  });
+  assert.match(result.body, /정원 마감/);
+  assert.equal(result.body.includes('정원 30명 중 30명 신청'), false);
+  assert.match(result.body, /신청이 마감되었습니다/);
+});
 
 test('the consent version is one label aligned with the privacy policy draft', () => {
   const pageSource = readFileSync(new URL('./e.js', import.meta.url), 'utf8');
