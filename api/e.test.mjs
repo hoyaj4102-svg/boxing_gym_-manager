@@ -72,6 +72,9 @@ test('preview demo renders fake screens without a network call', async () => {
   assert.match(notice.body, /정원 30명 중 12명 신청/);
   assert.match(notice.body, /aria-valuenow="40"/);
   assert.match(notice.body, /width:40%/);
+  assert.match(notice.body, /\.desc:not\(:empty\) \{ margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var\(--line\); \}/);
+  assert.match(notice.body, /safe-area-inset-bottom/);
+  assert.equal(/\.badge \{[^}]*position:\s*fixed/.test(notice.body), false);
   assert.match(done.body, /정원 30명 중 12명 신청/);
   assert.equal(notice.body.includes('fetch('), false);
   assert.equal(notice.body.includes('supabase'), false);
@@ -173,6 +176,8 @@ test('the public notice escapes text, sets preview tags, and hides the bank acco
   assert.match(result.body, /정원 500명 중 2명 신청/);
   assert.equal(result.body.includes('신청 2 / 500'), false);
   assert.match(result.body, /Re;Member 행사 안내문\(체험판\)/);
+  assert.match(result.body, /\.desc:not\(:empty\) \{ margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var\(--line\); \}/);
+  assert.equal(/\.badge \{[^}]*position:\s*fixed/.test(result.body), false);
   assert.match(result.body, new RegExp(escapeHtml(page.NOTE_GUIDANCE).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.match(result.body, new RegExp(escapeHtml(page.UNDER14_COPY).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.match(result.body, new RegExp(escapeHtml(page.PRIVACY_COPY).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
