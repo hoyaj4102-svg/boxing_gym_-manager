@@ -55,10 +55,12 @@ function pageShell(title, main) {
   <title>${escapeHtml(title)}</title>
   ${main.head || ''}
   <style>
-    :root { color-scheme: dark; --blue: #2B5CFF; --text: #f4f6fb; --muted: #b7c3d6; --line: rgba(255,255,255,.12); }
+    :root { color-scheme: dark; --blue: #2B5CFF; --text: #f4f6fb; --muted: #9aa6bd; --line: #2a3852; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; color: var(--text); background: #070b14; line-height: 1.5; }
+    body { margin: 0; min-height: 100vh; font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; color: var(--text); line-height: 1.5; background: radial-gradient(circle at 18% 0%, rgba(43, 92, 255, .22), transparent 30rem), linear-gradient(180deg, #070b14 0%, #0b1220 42%, #060910 100%); }
     main { width: min(680px, 100%); margin: 0 auto; padding: 28px 18px 96px; }
+    .brand-wordmark { display: inline-flex; align-items: baseline; margin: 0 0 12px; font-family: Sora, "Noto Sans KR", sans-serif; font-size: clamp(2rem, 8vw, 2.8rem); font-weight: 800; letter-spacing: -.06em; line-height: 1; }
+    .brand-semi { color: var(--blue); margin: 0 .02em; }
     h1 { font-size: 1.7rem; line-height: 1.3; margin: 0 0 8px; }
     p { margin: 0 0 12px; }
     .muted { color: var(--muted); }
@@ -81,7 +83,7 @@ function pageShell(title, main) {
   </style>
 </head>
 <body>
-  <main>${main.body}</main>
+  <main><p class="brand-wordmark" aria-label="re;member">re<span class="brand-semi">;</span>member</p>${main.body}</main>
   <p class="badge">Re;Member 행사 안내문(체험판)</p>
   ${main.script || ''}
 </body>

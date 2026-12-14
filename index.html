@@ -2437,6 +2437,11 @@
         <div class="label" data-i18n="memberListTitle">회원 목록</div>
         <div class="hint" data-i18n="memberListHint">검색 및 상세</div>
       </article>
+      <article class="stat-card action" id="eventsDashboardCard" data-dashboard-key="events" role="button" tabindex="0" hidden>
+        <div class="value">문</div>
+        <div class="label">행사 안내·신청</div>
+        <div class="hint">미리보기</div>
+      </article>
     </section>
 
     <section class="panel dashboard-contact-panel" id="dashboardContactPanel" hidden>
@@ -2955,6 +2960,7 @@
   <script src="./js/month-picker.js"></script>
   <script src="./js/acquisition.js"></script>
   <script src="./js/demo-data.js"></script>
+  <script src="./js/event-demo.js"></script>
   <script src="./js/events-config.js"></script>
   <script>
     const STORAGE_KEY = 'boxing_gym_members'; // legacy local-only migration source
@@ -7254,6 +7260,13 @@
     }
 
     function selectDashboardList(key) {
+      if (key === 'events') {
+        if (window.RememberEventDemo && window.RememberEventDemo.allows(location.hostname, location.search)) {
+          location.assign('/events/?demo=1');
+        }
+        return;
+      }
+
       if (key === 'register') {
         showDeferredPanel('registerPanel', 'name');
         activeDashboardKey = '';

@@ -5,9 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>행사 안내문 · re;member</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="stylesheet" href="/events/events.css">
 </head>
 <body>
+  <div class="app">
+  <header id="eventsAppHeader" hidden>
+    <div class="brand-lockup">
+      <p class="brand-wordmark" aria-label="re;member"><span class="brand-re">re</span><span class="brand-semi">;</span><span class="brand-member">member</span></p>
+      <p class="brand-tagline">재등록 관리에 특화된 가장 간단한 회비관리앱</p>
+    </div>
+    <div class="header-actions">
+      <a class="ghost" id="eventsDemoBack" href="/?demo=1">대시보드로 돌아가기</a>
+      <a class="button" id="eventsDemoPreview" href="/e/demo?demo=1">회원에게 보낼 링크 미리보기</a>
+    </div>
+  </header>
   <main>
     <p id="eventsDemoBanner" class="demo-banner" hidden>미리보기 · 가짜 데이터</p>
     <h1>행사 안내문</h1>
@@ -100,6 +115,7 @@
       </div>
     </section>
   </main>
+  </div>
   <script src="/js/config.js"></script>
   <script src="/js/events-config.js"></script>
   <script src="/js/event-demo.js"></script>
