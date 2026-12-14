@@ -37,16 +37,22 @@
     return false;
   }
 
-  // New gyms do not get a paid checkout. Gyms that already pay, are past due,
-  // or can resume a subscription keep those controls.
-  function hidesNewCheckout(summary) {
-    if (!summary) return true;
-    if (summary.complimentaryPro) return true;
-    if (summary.canCancel || summary.canResume) return false;
-    if (summary.subscriptionStatus === 'past_due') return false;
-    if (summary.hasPro && (summary.subscriptionStatus === 'active' || summary.subscriptionStatus === 'canceled')) return false;
-    if (summary.billingProvider) return false;
-    return true;
+  // No gym can start a paid plan or turn auto-renew back on from the app.
+  function showsOwnerSubscribe() {
+    return false;
+  }
+
+  function showsOwnerResume() {
+    return false;
+  }
+
+  // Cancel stays only for a subscription that is still set to auto-renew.
+  function showsOwnerCancel(summary) {
+    if (!summary || summary.complimentaryPro) return false;
+    return summary.autoRenew === true
+      && summary.canCancel === true
+      && summary.hasPro === true
+      && summary.subscriptionStatus === 'active';
   }
 
   function getBillingConfig() {
@@ -523,7 +529,9 @@
     getBillingConfig,
     formatKrw,
     freeMemberPromoActive,
-    hidesNewCheckout,
+    showsOwnerSubscribe,
+    showsOwnerResume,
+    showsOwnerCancel,
     effectiveFreeMemberLimit,
     billingSubtitleText,
     clientBlocksMemberInsert,

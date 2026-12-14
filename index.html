@@ -2806,7 +2806,7 @@
               </div>
             </div>
             <div class="billing-actions">
-              <button type="button" class="btn btn-primary" id="subscribeButton" data-i18n="subscribeButton">구독</button>
+              <button type="button" class="btn btn-primary" id="subscribeButton" data-i18n="subscribeButton" hidden>구독</button>
               <button type="button" class="btn btn-ghost" id="openCancelPanelButton" data-i18n="openCancelPanelButton">해지</button>
             </div>
             <div class="billing-cancel-panel" id="billingCancelPanel" hidden>
@@ -6226,10 +6226,8 @@
         subtitle.textContent = currentLanguage === 'en' ? t('authFreeNote') : t('demoBillingDisabled');
       }
       if (subscribeButton) {
-        subscribeButton.hidden = false;
+        subscribeButton.hidden = true;
         subscribeButton.disabled = true;
-        subscribeButton.classList.add('is-demo-locked');
-        subscribeButton.textContent = t('demoBillingDisabled');
       }
       if (openCancelButton) openCancelButton.hidden = true;
       if (cancelPanel) cancelPanel.hidden = true;
@@ -7095,7 +7093,7 @@
         if (noteEl) noteEl.hidden = false;
         if (subscribeButton) {
           subscribeButton.disabled = true;
-          subscribeButton.hidden = false;
+          subscribeButton.hidden = true;
         }
         if (openCancelButton) openCancelButton.hidden = true;
         if (cancelPanel) cancelPanel.hidden = true;
@@ -7104,7 +7102,6 @@
 
       try {
         billingSummary = await SweatManagerBilling.fetchBillingSummary(SweatManagerDB);
-        const billingActions = SweatManagerBilling.actionState(billingSummary);
         planEl.textContent = billingSummary.hasPro ? t('planProName') : t('planFreeName');
         statusEl.textContent = SweatManagerBilling.statusLabel(billingSummary, t);
         usageEl.textContent = SweatManagerBilling.limitLabel(billingSummary, t);
@@ -7134,18 +7131,11 @@
           billingSummary.currentPeriodEnd;
 
         if (subscribeButton) {
-          subscribeButton.textContent = billingActions.canResume
-            ? t('resumeSubscriptionButton')
-            : t('subscribeButton');
-          subscribeButton.disabled = Boolean(billingActions.isSubscribedAuto);
-          subscribeButton.hidden = Boolean(
-            SweatManagerBilling.hidesNewCheckout
-            && SweatManagerBilling.hidesNewCheckout(billingSummary)
-            && !billingActions.canResume
-          );
+          subscribeButton.disabled = true;
+          subscribeButton.hidden = true;
         }
         if (openCancelButton) {
-          openCancelButton.hidden = !billingActions.canCancel;
+          openCancelButton.hidden = !SweatManagerBilling.showsOwnerCancel(billingSummary);
         }
 
         if (cancelPanelStatus) {
@@ -7155,19 +7145,12 @@
           cancelPanelPeriod.textContent = periodDate ? formatDateTime(periodDate) : t('billingNoTrial');
         }
         if (confirmCancelButton) {
-          confirmCancelButton.disabled = !billingActions.canCancel;
+          confirmCancelButton.disabled = !SweatManagerBilling.showsOwnerCancel(billingSummary);
         }
 
         if (isCancelPending) {
           noteEl.textContent = t('cancelPendingNote', {
             date: formatDateTime(billingSummary.currentPeriodEnd)
-          });
-        } else if (SweatManagerBilling.hidesNewCheckout && SweatManagerBilling.hidesNewCheckout(billingSummary)) {
-          noteEl.textContent = t('billingNoteDefault');
-        } else if (!SweatManagerBilling.getBillingConfig().startBillingAuthEndpoint &&
-            !SweatManagerBilling.getBillingConfig().checkoutEndpoint) {
-          noteEl.textContent = t('billingCheckoutNotConfigured', {
-            amount: SweatManagerBilling.formatKrw(SweatManagerBilling.PLANS.pro.priceKrwMonthly)
           });
         } else {
           noteEl.textContent = t('billingNoteDefault');
@@ -7345,44 +7328,8 @@
         showToast(t('demoBillingDisabled'), 'warning');
         return;
       }
-      if (!requireAuth()) return;
-      if (billingSummary?.complimentaryPro) return;
-      if (isSubscribing) return;
-      const subscribeButton = document.getElementById('subscribeButton');
-      isSubscribing = true;
-      if (subscribeButton) {
-        subscribeButton.disabled = true;
-        subscribeButton.textContent = t('billingTossOpening');
-      }
-      try {
-        if (billingSummary?.canResume) {
-          if (!confirm(t('resumeSubscriptionConfirm'))) return;
-          await SweatManagerBilling.resumeSubscription(SweatManagerDB);
-          showToast(t('resumeSubscriptionDone'));
-          await refreshBillingSummary();
-          return;
-        }
-
-        const result = await SweatManagerBilling.startSubscribe();
-        if (result?.mode === 'manual') {
-          showToast(t('billingCheckoutNotConfigured', {
-            amount: SweatManagerBilling.formatKrw(result.amountKrw || SweatManagerBilling.PLANS.pro.priceKrwMonthly)
-          }), 'warning');
-        } else if (result?.mode === 'toss_billing_auth' || result?.mode === 'toss_widget') {
-          showToast(t('billingTossOpening'));
-        }
-      } catch (error) {
-        showToast(error.message || String(error), 'warning');
-      } finally {
-        isSubscribing = false;
-        if (subscribeButton) {
-          const billingActions = SweatManagerBilling.actionState(billingSummary);
-          subscribeButton.textContent = billingActions.canResume
-            ? t('resumeSubscriptionButton')
-            : t('subscribeButton');
-          subscribeButton.disabled = Boolean(billingActions.isSubscribedAuto);
-        }
-      }
+      // Paid checkout and resume-auto-renew are not offered in the app.
+      return;
     }
 
     async function handleUpgrade(interval, provider) {

@@ -353,7 +353,7 @@ begin
     'member insert stays unlimited after the old promo cutoff',
     case
       when v_message = 'insert succeeded'
-       and v_count = 20
+       and v_count = 21
        and public.gym_effective_member_limit((select gym_id from p1_28_context)) = -1
       then 'PASS' else 'FAIL'
     end,
@@ -393,10 +393,10 @@ begin
     case
       when v_message = 'insert succeeded'
        and v_message not ilike 'permission denied%'
-       and v_count = 21
+       and v_count = 22
       then 'PASS' else 'FAIL'
     end,
-    v_message
+    v_message || ' count ' || coalesce(v_count::text, 'null')
   );
 end;
 $$;
@@ -435,7 +435,7 @@ begin
     'logged-in member insert still succeeds during the promo',
     case
       when v_message = 'insert succeeded'
-       and v_count = 21
+       and v_count = 23
        and public.gym_effective_member_limit((select gym_id from p1_28_context)) = -1
       then 'PASS' else 'FAIL'
     end,

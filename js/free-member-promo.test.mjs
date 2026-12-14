@@ -28,25 +28,30 @@ test('free gyms are unlimited on every date and the client does not block an ins
   assert.equal(service.includes('clientBlocksMemberInsert'), true);
 });
 
-test('a new free gym hides checkout and an existing subscription does not', () => {
-  assert.equal(billing.hidesNewCheckout({
-    hasPro: false,
-    subscriptionStatus: 'expired',
-    canCancel: false,
-    canResume: false
-  }), true);
-  assert.equal(billing.hidesNewCheckout({
+test('the app never offers subscribe or resume, and cancel only for live auto-renew', () => {
+  assert.equal(billing.showsOwnerSubscribe(), false);
+  assert.equal(billing.showsOwnerResume(), false);
+  assert.equal(billing.showsOwnerCancel({
     hasPro: true,
     subscriptionStatus: 'active',
     canCancel: true,
-    canResume: false,
-    autoRenew: true
+    canResume: true,
+    autoRenew: true,
+    complimentaryPro: false
+  }), true);
+  assert.equal(billing.showsOwnerCancel({
+    hasPro: true,
+    subscriptionStatus: 'canceled',
+    canCancel: false,
+    canResume: true,
+    autoRenew: false
   }), false);
-  assert.equal(billing.hidesNewCheckout({
+  assert.equal(billing.showsOwnerCancel({
     hasPro: false,
     subscriptionStatus: 'past_due',
     canCancel: false,
-    canResume: false
+    canResume: false,
+    autoRenew: false
   }), false);
   assert.equal(billing.limitLabel({
     hasPro: false,
@@ -75,5 +80,6 @@ test('Korean and English free copy does not state a member cap or an end date', 
   }
   assert.match(ko, /지금은 회원 수 제한 없이 무료입니다/);
   assert.match(en, /Currently free, with no member limit/);
-  assert.match(html, /hidesNewCheckout/);
+  assert.match(html, /showsOwnerCancel/);
+  assert.equal(html.includes('resumeSubscription('), false);
 });
