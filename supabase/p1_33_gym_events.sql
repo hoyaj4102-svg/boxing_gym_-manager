@@ -132,6 +132,9 @@ create table if not exists public.gym_event_registrations (
     char_length(idempotency_key) between 8 and 80
     and idempotency_key ~ '^[A-Za-z0-9_-]+$'
   ),
+  -- Keep this literal aligned with api/e.js and event-register CONSENT_VERSION.
+  -- When the privacy policy takes effect, change it to that policy's version.
+  -- The draft policy uses privacy-[시행일] until the effective date is set.
   constraint gym_event_registrations_consent_version check (
     consent_version = 'event-registration-2026-12-13'
   ),
@@ -433,6 +436,7 @@ declare
   v_count integer;
   v_id uuid;
 begin
+  -- Same label as api/e.js CONSENT_VERSION. Align it with the privacy policy version when that policy takes effect.
   if p_consent_version is distinct from 'event-registration-2026-12-13' then
     raise exception 'CONSENT_REQUIRED' using errcode = '22023';
   end if;

@@ -1,7 +1,16 @@
+// Keep this single label aligned with supabase/functions/event-register/handler.ts
+// and the consent_version check in supabase/p1_33_gym_events.sql.
+// When the privacy policy takes effect, change it to that policy's version.
+// The draft policy uses privacy-[시행일] until the effective date is set.
 const CONSENT_VERSION = 'event-registration-2026-12-13';
 const NOTE_GUIDANCE = '알레르기·복용약·부상 등 건강 관련 사항은 입력하지 마시고, 담당자에게 직접 연락해 주세요.';
 const UNDER14_COPY = '참가자가 만 14세 미만인 경우, 본인이 법정대리인(보호자)임을 확인하고 신청합니다.';
-const PRIVACY_COPY = '수집 주체: 행사를 연 체육관 / 시스템 제공·처리 위탁: Re;Member / 보관 기간: 행사 종료 후 30일 자동 삭제(암호화 백업 포함 최대 약 60일)';
+const CONSENT_ROLES = '수집 주체: 행사를 연 체육관 / 시스템 제공·처리 위탁: Re;Member';
+const CONSENT_RETENTION = '보관 기간: 행사 종료 후 30일 자동 삭제 [암호화 백업 운영 시: 삭제된 정보가 백업에 최대 30일 더 남을 수 있음 — 백업 가동 확인 후 표기]';
+const CONSENT_OVERSEAS = '신청 정보는 국외 클라우드(Supabase·Vercel 등)에 저장·처리됩니다. 이전 국가·시기·방법·보유기간은 개인정보처리방침의 \'국외 이전\'에서 확인할 수 있습니다.';
+const CONSENT_REFUSAL = '동의를 거부할 수 있으나, 거부하면 신청할 수 없습니다.';
+const CONSENT_FIELDS = '수집 항목: 신청자(보호자) 이름, 신청자(보호자) 연락처, 참가자 이름, 소속, 참석 여부, 특이사항(건강 정보 제외), 만 14세 미만 법정대리인 확인, 입금 신고 여부. 목적: 행사 신청 접수, 참가자 확인, 참가비 입금 확인.';
+const PRIVACY_COPY = [CONSENT_ROLES, CONSENT_RETENTION, CONSENT_OVERSEAS, CONSENT_REFUSAL, CONSENT_FIELDS].join(' ');
 const CANONICAL_ORIGIN = 'https://boxing-gym-manager.vercel.app';
 const OG_PATH = '/events/og-default.png';
 
@@ -208,7 +217,7 @@ function renderEvent(event, options) {
         <textarea id="note" name="note" maxlength="500"></textarea>
         <p class="muted">${escapeHtml(NOTE_GUIDANCE)}</p>
         <label class="check" for="under14"><input id="under14" type="checkbox"><span>${escapeHtml(UNDER14_COPY)}</span></label>
-        <label class="check" for="consent"><input id="consent" type="checkbox" required><span>${escapeHtml(PRIVACY_COPY)} 수집 항목: 신청자(보호자) 이름, 신청자(보호자) 연락처, 참가자 이름, 소속, 참석 여부, 특이사항(건강 정보 제외), 만 14세 미만 법정대리인 확인, 입금 신고 여부. 목적: 행사 신청 접수, 참가자 확인, 참가비 입금 확인. <a href="/privacy">개인정보 처리방침</a></span></label>
+        <label class="check" for="consent"><input id="consent" type="checkbox" required><span>${escapeHtml(PRIVACY_COPY)} <a href="/privacy">개인정보 처리방침</a></span></label>
         <div class="hp" aria-hidden="true">
           <label for="website">Website</label>
           <input id="website" name="website" tabindex="-1" autocomplete="off">
@@ -422,4 +431,8 @@ module.exports.handleEventPage = handleEventPage;
 module.exports.NOTE_GUIDANCE = NOTE_GUIDANCE;
 module.exports.UNDER14_COPY = UNDER14_COPY;
 module.exports.PRIVACY_COPY = PRIVACY_COPY;
+module.exports.CONSENT_ROLES = CONSENT_ROLES;
+module.exports.CONSENT_RETENTION = CONSENT_RETENTION;
+module.exports.CONSENT_OVERSEAS = CONSENT_OVERSEAS;
+module.exports.CONSENT_REFUSAL = CONSENT_REFUSAL;
 module.exports.CONSENT_VERSION = CONSENT_VERSION;
