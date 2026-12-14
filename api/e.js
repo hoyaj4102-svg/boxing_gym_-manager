@@ -13,6 +13,7 @@ const CONSENT_FIELDS = '수집 항목: 신청자(보호자) 이름, 신청자(�
 const PRIVACY_COPY = [CONSENT_ROLES, CONSENT_RETENTION, CONSENT_OVERSEAS, CONSENT_REFUSAL, CONSENT_FIELDS].join(' ');
 const CANONICAL_ORIGIN = 'https://boxing-gym-manager.vercel.app';
 const OG_PATH = '/events/og-default.png';
+const eventDemo = require('../js/event-demo.js');
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -74,6 +75,7 @@ function pageShell(title, main) {
     .error { color: #ffb4b4; }
     .hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
     .badge { position: fixed; left: 0; right: 0; bottom: 0; text-align: center; font-size: 12px; color: #8ea0bd; padding: 8px 12px 10px; background: rgba(7,11,20,.92); }
+    .demo-banner { margin: 0 0 16px; padding: 10px 12px; border-radius: 12px; background: #3a2a00; color: #ffd56a; font-weight: 700; }
     .desc { white-space: pre-wrap; }
     a { color: #9db4ff; }
   </style>
@@ -95,6 +97,106 @@ function renderClosed() {
 function renderMissing() {
   return pageShell('행사 안내문', {
     body: '<h1>행사 안내문을 찾을 수 없습니다</h1><p class="muted">주소가 바뀌었거나 보관 기간이 끝나 삭제되었을 수 있습니다.</p>',
+  });
+}
+
+function queryValue(request, key) {
+  const query = request && request.query;
+  const fromQuery = query ? query[key] : undefined;
+  if (typeof fromQuery === 'string') return fromQuery;
+  if (request && request.url) {
+    try {
+      return new URL(request.url, CANONICAL_ORIGIN).searchParams.get(key) || '';
+    } catch {
+      return '';
+    }
+  }
+  return '';
+}
+
+function requestHost(request) {
+  const headers = (request && request.headers) || {};
+  return {
+    forwarded: headers['x-forwarded-host'] || headers['X-Forwarded-Host'] || '',
+    host: headers.host || headers.Host || '',
+  };
+}
+
+function isPublicDemoRequest(request) {
+  const slug = requestSlug(request);
+  if (slug !== 'demo') return false;
+  if (queryValue(request, 'demo') !== '1') return false;
+  const names = requestHost(request);
+  return eventDemo.isPreviewDemoHost(names.forwarded, names.host);
+}
+
+function renderDemo(done) {
+  const sample = eventDemo.sample;
+  const successHidden = done ? '' : ' hidden';
+  const form = done
+    ? ''
+    : `<form id="registrationForm" class="card">
+        <h2>참가 신청</h2>
+        <label for="applicantName">신청자(보호자) 이름</label>
+        <input id="applicantName" name="applicant_name" required maxlength="40" autocomplete="off" value="${escapeHtml(sample.holder)}">
+        <label for="applicantPhone">신청자(보호자) 연락처</label>
+        <input id="applicantPhone" name="applicant_phone" required maxlength="40" inputmode="tel" autocomplete="off" value="${escapeHtml(sample.phone)}">
+        <label class="check" for="sameAsApplicant"><input id="sameAsApplicant" type="checkbox" checked><span>참가자가 신청자(보호자)와 같습니다</span></label>
+        <label for="participantName">참가자 이름</label>
+        <input id="participantName" name="participant_name" required maxlength="40" autocomplete="off" value="${escapeHtml(sample.holder)}">
+        <label for="affiliation">소속 (선택)</label>
+        <input id="affiliation" name="affiliation" maxlength="80" autocomplete="off" value="예시 소속">
+        <label class="check" for="attending"><input id="attending" type="checkbox" checked><span>참석합니다</span></label>
+        <label for="note">특이사항 (선택)</label>
+        <textarea id="note" name="note" maxlength="500">예시 메모</textarea>
+        <p class="muted">${escapeHtml(NOTE_GUIDANCE)}</p>
+        <label class="check" for="under14"><input id="under14" type="checkbox"><span>${escapeHtml(UNDER14_COPY)}</span></label>
+        <label class="check" for="consent"><input id="consent" type="checkbox" required checked><span>${escapeHtml(PRIVACY_COPY)} <a href="/privacy">개인정보 처리방침</a></span></label>
+        <p id="formError" class="error" hidden></p>
+        <button type="submit">신청하기</button>
+      </form>`;
+  return pageShell(sample.title, {
+    body: `<p class="demo-banner">${escapeHtml(sample.banner)}</p>
+      <p class="muted">${escapeHtml(sample.gym)}</p>
+      <h1>${escapeHtml(sample.title)}</h1>
+      <div class="card">
+        <div class="desc">${escapeHtml(sample.description)}</div>
+        <p>${escapeHtml(sample.when)}</p>
+        <p>장소 ${escapeHtml(sample.location)}</p>
+        <p>${escapeHtml(sample.fee)}</p>
+        <p>문의 ${escapeHtml(sample.phone)}</p>
+      </div>
+      ${form}
+      <section id="registrationSuccess" class="card"${successHidden}>
+        <h2>신청이 완료되었습니다</h2>
+        <p>${escapeHtml(sample.bank)}</p>
+        <p>입금 계좌</p>
+        <p id="bankAccount">${escapeHtml(sample.account)}</p>
+        <p>예금주 ${escapeHtml(sample.holder)}</p>
+        <button type="button" id="copyAccount">복사</button>
+      </section>`,
+    script: `<script>
+(function () {
+  var form = document.getElementById('registrationForm');
+  var success = document.getElementById('registrationSuccess');
+  if (form && success) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      form.hidden = true;
+      success.hidden = false;
+    });
+  }
+  var copy = document.getElementById('copyAccount');
+  if (copy) {
+    copy.addEventListener('click', function () {
+      var account = document.getElementById('bankAccount');
+      var text = account ? account.textContent : '';
+      if (!text || !navigator.clipboard || !navigator.clipboard.writeText) return;
+      navigator.clipboard.writeText(text);
+    });
+  }
+})();
+</script>`,
   });
 }
 
@@ -380,6 +482,9 @@ async function fetchPublicEvent(env, fetchImpl, slug) {
 
 async function handleEventPage(request, deps) {
   const env = (deps && deps.env) || process.env;
+  if (isPublicDemoRequest(request || {})) {
+    return htmlResult(200, renderDemo(queryValue(request || {}, 'done') === '1'));
+  }
   if (env.EVENTS_ENABLED !== 'true') {
     return htmlResult(503, renderClosed());
   }

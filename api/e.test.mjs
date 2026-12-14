@@ -39,6 +39,65 @@ test('the feature switch closes the page before any database call', async () => 
   assert.equal(result.body.includes(ACCOUNT), false);
 });
 
+const PREVIEW_HOST = 'boxing-gym-manager-git-cursor-de-2ee628-hoyaj4102-svgs-projects.vercel.app';
+
+function previewRequest(query, host) {
+  return {
+    method: 'GET',
+    query,
+    headers: { host: host || PREVIEW_HOST, 'x-forwarded-host': host || PREVIEW_HOST },
+  };
+}
+
+test('preview demo renders fake screens without a network call', async () => {
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    throw new Error('demo must not call the network');
+  };
+  const notice = await page.handleEventPage(previewRequest({ slug: 'demo', demo: '1' }), {
+    env: { EVENTS_ENABLED: 'false' },
+    fetch: fetchImpl,
+  });
+  const done = await page.handleEventPage(previewRequest({ slug: 'demo', demo: '1', done: '1' }), {
+    env: { EVENTS_ENABLED: 'false' },
+    fetch: fetchImpl,
+  });
+  assert.equal(calls, 0);
+  assert.equal(notice.status, 200);
+  assert.match(notice.body, /미리보기 · 가짜 데이터/);
+  assert.match(notice.body, /예시 복싱짐/);
+  assert.match(notice.body, /예시 행사/);
+  assert.match(notice.body, /참가 신청/);
+  assert.equal(notice.body.includes('fetch('), false);
+  assert.equal(notice.body.includes('supabase'), false);
+  assert.equal(done.status, 200);
+  assert.match(done.body, /예시은행/);
+  assert.match(done.body, /000-0000-0000 \(예시\)/);
+  assert.match(done.body, /홍길동\(예시\)/);
+  assert.match(done.body, /id="copyAccount"/);
+  assert.equal(done.body.includes('fetch('), false);
+  assert.equal(done.body.includes('<form'), false);
+});
+
+test('demo is ignored on production hosts and the switch stays closed', async () => {
+  const hosts = ['boxing-gym-manager.vercel.app', 'remember-gym.vercel.app', 'remembergym.com', 'localhost'];
+  for (const host of hosts) {
+    let calls = 0;
+    const result = await page.handleEventPage(previewRequest({ slug: 'demo', demo: '1', done: '1' }, host), {
+      env: { EVENTS_ENABLED: 'false', SUPABASE_URL: 'https://example.supabase.co', SUPABASE_ANON_KEY: 'anon-key' },
+      fetch: async () => {
+        calls += 1;
+        throw new Error('production demo must not call the network');
+      },
+    });
+    assert.equal(calls, 0, host);
+    assert.equal(result.status, 503, host);
+    assert.match(result.body, /행사 안내문을 사용할 수 없습니다/);
+    assert.equal(result.body.includes('예시은행'), false, host);
+  }
+});
+
 test('a hostile slug is not rendered and does not call the database', async () => {
   let calls = 0;
   const result = await page.handleEventPage({
