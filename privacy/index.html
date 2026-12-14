@@ -9,9 +9,6 @@
   <meta name="robots" content="index,follow">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/app-icon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/legal.css">
 </head>
 <body>
@@ -24,7 +21,7 @@
     <div data-lang-panel="ko">
     <h1>개인정보처리방침</h1>
     <p class="lead">re;member(리멤버)는 체육관 운영자를 위한 회원·재등록·출석 관리 앱입니다. 이 방침은 개인정보 보호법 제30조에 따라 개인정보를 어떻게 처리하는지 알립니다.</p>
-    <p class="lead">현재 버전은 <span data-legal="policyVersion">draft</span>입니다.<span data-legal-omit="effectiveDate"> 시행일 <span data-legal="effectiveDate">[시행일]</span>.</span></p>
+    <p class="lead" data-legal-omit="policyVersion,effectiveDate">현재 버전은 <span data-legal="policyVersion">privacy-[시행일]</span>입니다. 시행일 <span data-legal="effectiveDate">[시행일]</span>.</p>
     <nav class="nav-links" aria-label="법적 고지">
       <a href="/terms">이용약관</a>
       <a href="/">로그인으로 돌아가기</a>
@@ -39,6 +36,8 @@
         <li>화면 언어 저장과 가입 경로 파악</li>
         <li>오류 진단, 보안, 문의 대응</li>
       </ul>
+      <h3>행사 신청(기능을 사용하는 경우)</h3>
+      <p>행사 신청 기능을 켠 체육관에 한해, 행사 신청을 받고 주최 체육관이 참가자를 확인하도록 처리합니다. 이 기능이 꺼져 있으면 신청 정보는 수집하지 않습니다.</p>
       <p>체험 모드(<code>?demo=1</code>)는 샘플 화면만 보여 줍니다. 그 데이터는 계정에 저장하지 않으며, 가입 동의를 요구하지 않습니다.</p>
     </section>
 
@@ -57,6 +56,9 @@
       <p>회원은 이 앱에 가입하지 않습니다. 관장이 입력하는 항목은 이름, 연락처, 주소, 등록일, 만기일, PT 총 횟수와 남은 횟수, 메모, 최근 방문일, 누적 방문 수, 출석 날짜와 그날 사용한 PT 횟수입니다.</p>
       <p>회원 카드번호, 주민등록번호, 위치정보는 입력 항목이 아닙니다. 메모에 관장이 직접 적은 내용은 그대로 저장됩니다.</p>
       <p>구독 결제는 관장의 앱 이용료입니다. 회원 이름, 연락처, 주소는 결제 회사로 보내지 않습니다. 결제 요청에는 관장 이메일, 체육관 이름, 결제 금액, 주문 정보가 포함될 수 있습니다.</p>
+      <h3>행사 신청(기능을 사용하는 경우)</h3>
+      <p>기능을 사용하는 경우에만 다음을 저장합니다. 신청자 이름, 신청자 연락처, 참가자 이름, 만 14세 미만 보호자 확인, 특이사항. 특이사항에는 건강 정보를 넣지 않습니다.</p>
+      <p>건강 관련 사항은 입력하지 말고 주최 측에 직접 알려 주세요. 행사 입금 계좌는 신청을 마친 화면에만 표시합니다.</p>
     </section>
 
     <section id="retention">
@@ -64,8 +66,11 @@
       <ul>
         <li>회원 정보와 출석 기록: 관장이 앱에서 그 회원을 삭제할 때까지. 삭제하면 회원 행과 연결된 출석 기록이 함께 삭제됩니다.</li>
         <li>관장 계정, 체육관, 구독 정보: 삭제를 요청할 때까지. 앱 안에는 계정 삭제 버튼이 없습니다.</li>
+        <li>회원과 관장 계정은 기간이 지나도 자동으로 지우는 기능이 없습니다.</li>
+        <li>계정 삭제 요청 시 Supabase 데이터베이스의 해당 계정·체육관·회원·출석·결제 기록을 삭제합니다.<span data-legal-omit="supabaseCopyRetention"> 데이터베이스 제공자(Supabase)가 자체 보관하는 사본이 있으면 <span data-legal="supabaseCopyRetention">[Supabase 사본 보관기간]</span> 뒤 삭제됩니다.</span></li>
         <li data-legal-omit="paymentRetention">결제 기록: <span data-legal="paymentRetention">[결제 기록 보유기간]</span></li>
-        <li>암호화된 데이터베이스 백업: 국외에 있는 비공개 백업 저장소(GitHub)에 최대 30일 보관하고, 그 뒤 자동으로 삭제합니다. 관장이 기기에 받아 둔 백업 파일은 이 기간과 별개로 그 기기에 남습니다.</li>
+        <li>행사 신청(기능을 사용하는 경우): 행사 신청 정보는 행사 종료 후 30일이 지나면 자동으로 삭제합니다.</li>
+        <li><span data-legal-omit="backupNotice">암호화 백업: <span data-legal="backupNotice">[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]</span></span> 관장이 기기에 받아 둔 백업 파일은 그 기기에 남습니다.</li>
         <li>가입 경로 값: 가입 요청을 보낸 뒤 그 브라우저의 sessionStorage에서 지웁니다. 계정에 연결된 정제된 값만 남습니다.</li>
         <li>체험 데이터: 서버에 저장하지 않습니다.</li>
       </ul>
@@ -74,8 +79,8 @@
     <section id="destruction">
       <h2>4. 파기 절차·방법</h2>
       <p>관장이 회원을 삭제하면 데이터베이스에서 해당 회원과 출석 기록을 바로 지웁니다. 휴지통은 없습니다. 관장이 받아 둔 백업 파일은 그 기기에 남습니다.</p>
-      <p>계정 삭제는 앱에서 처리하지 않습니다. <span data-legal="contact">Hoyaj4102@gmail.com</span>로 요청하면 운영자가 인증 계정, 체육관, 회원, 출석, 결제 기록을 삭제합니다. 회원과 계정을 기간이 지나면 자동으로 지우는 기능은 없습니다.</p>
-      <p>데이터베이스 백업은 암호화하여 국외에 있는 비공개 백업 저장소(GitHub)에 둡니다. 그 사본은 최대 30일이 지나면 자동으로 삭제됩니다.</p>
+      <p>계정 삭제는 앱에서 처리하지 않습니다. <span data-legal="contact">Hoyaj4102@gmail.com</span>로 요청하면 운영자가 인증 계정, 체육관, 회원, 출석, 결제 기록을 삭제합니다. 회원과 관장 계정은 기간이 지나도 자동으로 지우는 기능이 없습니다. 행사 신청 정보는, 그 기능을 사용하는 경우, 행사 종료 후 30일이 지나면 자동으로 삭제합니다.</p>
+      <p data-legal-omit="backupNotice"><span data-legal="backupNotice">[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]</span></p>
       <p>전자 파일은 복구하기 어려운 방법으로 삭제합니다. 이 앱은 개인정보를 종이로 출력하지 않습니다.<span data-legal-omit="paymentRetention"> 법령상 남겨야 하는 결제 기록이 있으면 <span data-legal="paymentRetention">[결제 기록 보유기간]</span> 동안 나눈 뒤 지웁니다.</span></p>
     </section>
 
@@ -83,6 +88,8 @@
       <h2>5. 제3자 제공</h2>
       <p>개인정보를 팔거나 광고를 위해 제3자에게 제공하지 않습니다. 아래 처리 위탁과 다릅니다. 법령에 따른 요청이 있으면 그 범위에서 제공할 수 있습니다.</p>
       <p>회원 정보를 입력한 관장은 그 정보의 개인정보처리자입니다. 관장에게 회원 정보를 다시 보여 주는 것은 제3자 제공이 아닙니다.</p>
+      <h3>행사 신청(기능을 사용하는 경우)</h3>
+      <p>행사를 연 체육관이 신청 정보의 수집 주체입니다. Re;Member는 신청을 받고 저장하는 시스템을 제공하며, 그 처리 위탁을 받습니다.</p>
     </section>
 
     <section id="trustees">
@@ -90,25 +97,25 @@
       <p>서비스 제공을 위해 다음 업체에 처리를 맡깁니다. 맡은 범위를 벗어나 광고에 쓰지 않습니다.<span data-legal-omit="businessName"> 확인 주체: <span data-legal="businessName">[사업자 상호]</span>.</span></p>
       <ul>
         <li>Supabase, Inc.: 회원가입, 로그인, 데이터베이스 보관</li>
-        <li>Vercel Inc.: 웹 호스팅, 웹 분석</li>
+        <li>Vercel Inc.: 웹 호스팅, Vercel Web Analytics</li>
         <li>Functional Software, Inc. (Sentry): 오류와 성능 진단</li>
         <li>Google LLC: 화면 글꼴 제공</li>
         <li>jsDelivr: 앱 라이브러리 파일 전송</li>
         <li>토스페이먼츠(Toss Payments): 관장 구독 결제와 빌링키 처리</li>
-        <li>GitHub, Inc.: 암호화된 데이터베이스 백업을 국외의 비공개 저장소에 보관. 최대 30일 후 자동 삭제</li>
+        <li data-legal-omit="backupNotice">GitHub, Inc. (백업을 운영하는 경우): <span data-legal="backupNotice">[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]</span></li>
       </ul>
-      <p>스키마에는 Stripe 결제 선택지가 있습니다. 현재 클라이언트 설정은 토스페이먼츠만 쓰며 Stripe 키는 비어 있습니다. Stripe로는 개인정보를 보내지 않습니다.</p>
     </section>
 
     <section id="cross-border">
       <h2>7. 국외 이전</h2>
-      <p>개인정보 보호법 제28조의8에 따른 국외 이전입니다. 서버가 있는 나라, 이전 시기, 방법, 보유 기간 중 확인되지 않은 값은 대괄호로 남깁니다. 암호화된 데이터베이스 백업은 국외의 비공개 GitHub 저장소에 최대 30일 보관한 뒤 자동으로 삭제합니다. 가입 화면의 필수 동의 후에 이전합니다. 거부하면 계정을 만들 수 없습니다.</p>
+      <p>개인정보 보호법 제28조의8에 따른 국외 이전입니다. 가입 화면의 필수 동의 후에 이전합니다. 거부하면 계정을 만들 수 없습니다. 행사 신청 기능을 사용하는 경우, 신청자 이름·연락처, 참가자 이름, 만 14세 미만 보호자 확인, 특이사항(건강 정보 제외)도 Supabase 이전 항목에 포함됩니다.</p>
+      <p data-legal-omit="backupNotice"><span data-legal="backupNotice">[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]</span></p>
 
       <article class="transfer">
         <h3>Supabase, Inc.</h3>
         <dl>
           <div class="row" data-legal-omit="transfers.supabase.country"><dt>이전 국가</dt><dd><span data-legal="transfers.supabase.country">[이전 국가]</span></dd></div>
-          <div class="row"><dt>이전 항목</dt><dd>관장 계정, 회원 이름·연락처·주소·메모·등록·출석, 구독·결제 기록, 가입 경로</dd></div>
+          <div class="row"><dt>이전 항목</dt><dd>관장 계정, 회원 이름·연락처·주소·메모·등록·출석, 구독·결제 기록, 가입 경로. 행사 신청 기능을 사용하는 경우 신청자 이름·연락처, 참가자 이름, 만 14세 미만 보호자 확인, 특이사항(건강 정보 제외)도 포함됩니다.</dd></div>
           <div class="row" data-legal-omit="transfers.supabase.timing"><dt>이전 시기</dt><dd><span data-legal="transfers.supabase.timing">[이전 시기]</span></dd></div>
           <div class="row" data-legal-omit="transfers.supabase.method"><dt>이전 방법</dt><dd><span data-legal="transfers.supabase.method">[이전 방법]</span></dd></div>
           <div class="row" data-legal-omit="transfers.supabase.retention"><dt>보유 기간</dt><dd><span data-legal="transfers.supabase.retention">[보유기간]</span></dd></div>
@@ -116,13 +123,14 @@
       </article>
 
       <article class="transfer" id="transfer-github">
-        <h3>GitHub, Inc.</h3>
+        <h3>GitHub, Inc. (백업을 운영하는 경우)</h3>
+        <p data-legal-omit="backupNotice"><span data-legal="backupNotice">[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]</span></p>
         <dl>
           <div class="row"><dt>이전 국가</dt><dd>국외<span data-legal-omit="transfers.github.country"> (<span data-legal="transfers.github.country">[이전 국가]</span>)</span></dd></div>
-          <div class="row"><dt>이전 항목</dt><dd>암호화된 데이터베이스 백업. 관장 계정, 회원 이름·연락처·주소·출석, 구독·결제 기록이 포함될 수 있습니다.</dd></div>
+          <div class="row"><dt>이전 항목</dt><dd>가동이 확인된 뒤의 암호화된 데이터베이스 백업. 그 전에는 이전하지 않습니다.</dd></div>
           <div class="row" data-legal-omit="transfers.github.timing"><dt>이전 시기</dt><dd><span data-legal="transfers.github.timing">[이전 시기]</span></dd></div>
-          <div class="row"><dt>이전 방법</dt><dd>암호화된 백업 파일을 비공개 저장소에 보관</dd></div>
-          <div class="row"><dt>보유 기간</dt><dd>최대 30일 후 자동 삭제</dd></div>
+          <div class="row" data-legal-omit="backupNotice"><dt>이전 방법</dt><dd><span data-legal="backupNotice">[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]</span></dd></div>
+          <div class="row" data-legal-omit="backupNotice"><dt>보유 기간</dt><dd><span data-legal="backupNotice">[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]</span></dd></div>
         </dl>
       </article>
 
@@ -152,7 +160,7 @@
         <h3>Google LLC</h3>
         <dl>
           <div class="row" data-legal-omit="transfers.googleFonts.country"><dt>이전 국가</dt><dd><span data-legal="transfers.googleFonts.country">[이전 국가]</span></dd></div>
-          <div class="row"><dt>이전 항목</dt><dd>글꼴 파일을 받을 때의 IP 주소 등 접속 정보</dd></div>
+          <div class="row"><dt>이전 항목</dt><dd>앱 화면에서 글꼴 파일을 받을 때의 IP 주소 등 접속 정보. 개인정보처리방침과 이용약관 페이지는 이 글꼴 서버에 접속하지 않습니다.</dd></div>
           <div class="row" data-legal-omit="transfers.googleFonts.timing"><dt>이전 시기</dt><dd><span data-legal="transfers.googleFonts.timing">[이전 시기]</span></dd></div>
           <div class="row" data-legal-omit="transfers.googleFonts.method"><dt>이전 방법</dt><dd><span data-legal="transfers.googleFonts.method">[이전 방법]</span></dd></div>
           <div class="row" data-legal-omit="transfers.googleFonts.retention"><dt>보유 기간</dt><dd><span data-legal="transfers.googleFonts.retention">[보유기간]</span></dd></div>
@@ -202,7 +210,7 @@
         <li>빌링키는 브라우저에 공개되지 않는 비공개 저장소에 둡니다. 결제 응답에 섞인 민감한 값은 저장 전에 가립니다.</li>
         <li>오류 보고에서 이메일, 전화번호, 비밀번호, 카드번호, 결제 키를 가립니다. 세션 재생 기록은 켜지 않습니다.</li>
         <li>서비스 워커는 인증과 결제 응답을 캐시에 넣지 않습니다.</li>
-        <li>데이터베이스 백업은 암호화하여 국외에 있는 비공개 GitHub 저장소에 보관하고, 최대 30일이 지나면 자동으로 삭제합니다.</li>
+        <li data-legal-omit="backupNotice"><span data-legal="backupNotice">[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]</span></li>
       </ul>
     </section>
 
@@ -216,6 +224,7 @@
     <section id="storage">
       <h2>11. 쿠키와 로컬저장소</h2>
       <p>이 앱 코드는 쿠키를 심지 않습니다. 광고 쿠키도 쓰지 않습니다. 호스팅 업체가 접속 처리를 위해 쿠키를 둘 수는 있습니다.</p>
+      <p>방문 통계를 위해 Vercel Web Analytics를 사용합니다. 광고 목적의 추적 쿠키는 사용하지 않습니다.<span data-legal-omit="vercelAnalyticsNotice"> 수집 항목과 보관 기간은 <span data-legal="vercelAnalyticsNotice">[Vercel Web Analytics 안내]</span>.</span></p>
       <ul>
         <li>localStorage <code>boxing_gym_language</code>: 선택한 화면 언어</li>
         <li>localStorage <code>remember_install_guide_dismissed</code>: 설치 안내를 닫았는지</li>
@@ -230,7 +239,7 @@
 
     <section id="changes">
       <h2>12. 변경 고지</h2>
-      <p>이 방침을 바꾸면 이 페이지에 바뀐 내용을 올립니다.<span data-legal-omit="effectiveDate"> 시행일은 <span data-legal="effectiveDate">[시행일]</span>로 표시합니다.</span><span data-legal-omit="changeNotice"> 고지 방법은 <span data-legal="changeNotice">[변경 고지 방법]</span>입니다.</span> 현재 버전은 <span data-legal="policyVersion">draft</span>입니다.</p>
+      <p>이 방침을 바꾸면 이 페이지에 바뀐 내용을 올립니다.<span data-legal-omit="effectiveDate"> 시행일은 <span data-legal="effectiveDate">[시행일]</span>로 표시합니다.</span><span data-legal-omit="changeNotice"> 고지 방법은 <span data-legal="changeNotice">[변경 고지 방법]</span>입니다.</span><span data-legal-omit="policyVersion"> 현재 버전은 <span data-legal="policyVersion">privacy-[시행일]</span>입니다.</span></p>
     </section>
 
     <section id="business">
@@ -254,7 +263,7 @@
     </div>
     <div data-lang-panel="en" hidden lang="en">
       <h1>Privacy Policy</h1>
-      <p class="lead">re;member is a member, renewal, and attendance app for gym owners. This draft explains how personal information is handled. Version <span data-legal="policyVersion">draft</span>.<span data-legal-omit="effectiveDate"> Effective date <span data-legal="effectiveDate">[시행일]</span>.</span></p>
+      <p class="lead">re;member is a member, renewal, and attendance app for gym owners. This policy explains how personal information is handled.<span data-legal-omit="policyVersion"> Version <span data-legal="policyVersion">privacy-[시행일]</span>.</span><span data-legal-omit="effectiveDate"> Effective date <span data-legal="effectiveDate">[시행일]</span>.</span></p>
       <nav class="nav-links" aria-label="Legal">
         <a href="/terms?lang=en">Terms of Service</a>
         <a href="/?lang=en">Back to login</a>
@@ -269,6 +278,8 @@
           <li>Save the display language and the signup source</li>
           <li>Diagnose errors, keep the service secure, and answer questions</li>
         </ul>
+        <h3>Event signup (only if that feature is used)</h3>
+        <p>Only a gym that turns on event signup collects applications so that gym can see who is coming. If the feature is off, application details are not collected.</p>
         <p>Demo mode (<code>?demo=1</code>) shows sample data in the browser only. It is not saved to an account and does not ask for signup consent.</p>
       </section>
 
@@ -278,6 +289,9 @@
         <p>The gym owner account email and password are stored for sign-in (the password itself is handled by the authentication provider), along with gym name, representative name, gym phone, display language, sanitized signup source (utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer domain, and landing path — not the raw URL, an IP, or a device fingerprint), subscription status, and payment records. A billing key, if any, stays in a private store that the browser data API cannot read.</p>
         <h3>Member records entered by the gym owner</h3>
         <p>Members do not create accounts. The gym owner may enter a name, phone, address, registration and expiry dates, PT counts, notes, and attendance. Card numbers, national ID numbers, and location tracking are not fields in the app. Member names, phones, and addresses are not sent to the payment company. A payment request may include the owner email, gym name, amount, and order information.</p>
+        <h3>Event signup (only if that feature is used)</h3>
+        <p>Only when the feature is used, the app stores the applicant name, applicant phone, participant name, a guardian confirmation for a child under 14, and a note. The note is not for health information.</p>
+        <p>Do not enter health details here. Tell the host directly. A payment account for the event is shown only on the screen after the application is sent.</p>
       </section>
 
       <section>
@@ -285,8 +299,11 @@
         <ul>
           <li>Member and attendance records: until the gym owner deletes that member. Deleting a member also deletes the linked attendance.</li>
           <li>The gym-owner account, gym, and subscription: until a deletion request. The app has no in-app account-delete button.</li>
+          <li>Member records and the gym-owner account are not deleted automatically after a period of time.</li>
+          <li>A deletion request removes that account, gym, members, attendance, and payment records from the Supabase database.<span data-legal-omit="supabaseCopyRetention"> Any copy the database provider keeps is deleted after <span data-legal="supabaseCopyRetention">[Supabase 사본 보관기간]</span>.</span></li>
           <li data-legal-omit="paymentRetention">Payment records: <span data-legal="paymentRetention">[결제 기록 보유기간]</span></li>
-          <li>Encrypted database backups: kept up to 30 days in a private backup store abroad (GitHub), then deleted automatically. A backup file the owner downloaded stays on that device.</li>
+          <li>Event signup (only if that feature is used): application details are deleted automatically 30 days after the event ends.</li>
+          <li><span data-legal-omit="backupNotice">Encrypted backup: <span data-legal="backupNotice">[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]</span></span> A backup file the owner downloaded stays on that device.</li>
           <li>Signup-source values: removed from that browser’s sessionStorage after signup. Only the sanitized values linked to the account remain.</li>
           <li>Demo data: not stored on the server.</li>
         </ul>
@@ -294,13 +311,15 @@
 
       <section>
         <h2>4. Deletion</h2>
-        <p>Deleting a member removes that member and attendance from the database immediately. There is no trash. A deletion request for the account goes to <span data-legal="contact">Hoyaj4102@gmail.com</span>. The operator then deletes the auth account, gym, members, attendance, and payment records. Nothing is auto-deleted on a timer except the encrypted backups.</p>
-        <p>Database backups are encrypted and kept in a private backup store abroad (GitHub). Those copies are deleted automatically after at most 30 days.</p>
+        <p>Deleting a member removes that member and attendance from the database immediately. There is no trash. A deletion request for the account goes to <span data-legal="contact">Hoyaj4102@gmail.com</span>. The operator then deletes the auth account, gym, members, attendance, and payment records. Member records and the gym-owner account are not deleted automatically after a period of time. Event applications, when that feature is used, are deleted automatically 30 days after the event ends.</p>
+        <p data-legal-omit="backupNotice"><span data-legal="backupNotice">[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]</span></p>
       </section>
 
       <section>
         <h2>5. Sharing with third parties</h2>
         <p>Personal information is not sold and is not given to a third party for advertising. A request required by law can be answered within that request. Showing a gym owner their own member records is not third-party sharing. The gym owner who entered member records is the controller of those records.</p>
+        <h3>Event signup (only if that feature is used)</h3>
+        <p>The gym that runs the event is the controller of the application. Re;Member provides the system that receives and stores it, and processes it as that gym’s processor.</p>
       </section>
 
       <section>
@@ -308,37 +327,38 @@
         <p>Each processor below is limited to the listed job and does not use the data for advertising.<span data-legal-omit="businessName"> Confirmed by <span data-legal="businessName">[사업자 상호]</span>.</span></p>
         <ul>
           <li>Supabase, Inc.: signup, sign-in, and database storage</li>
-          <li>Vercel Inc.: website hosting and web analytics</li>
+          <li>Vercel Inc.: website hosting and Vercel Web Analytics</li>
           <li>Functional Software, Inc. (Sentry): error and performance diagnostics. IP addresses are scrubbed, and emails, phone numbers, passwords, and payment keys are removed before an event is stored.</li>
           <li>Google LLC: fonts</li>
           <li>jsDelivr: delivery of app library files</li>
-          <li>Toss Payments: the gym owner’s subscription payment and billing key. Currently available for Korea-paid plans. No credit card is required for the Free plan.</li>
-          <li>GitHub, Inc.: encrypted database backups in a private repository abroad, deleted automatically after at most 30 days</li>
+          <li>Toss Payments: the gym owner’s subscription payment and billing key.</li>
+          <li data-legal-omit="backupNotice">GitHub, Inc. (only if backups are operated): <span data-legal="backupNotice">[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]</span></li>
         </ul>
-        <p>The schema has a Stripe option. The current client uses Toss Payments only, and the Stripe key is empty. Personal information is not sent to Stripe.</p>
       </section>
 
       <section data-anchor="cross-border">
         <h2>7. Cross-border transfer</h2>
-        <p>Transfers follow the Korean Personal Information Protection Act. Country, timing, method, and retention that are not confirmed stay in brackets. Encrypted database backups stay up to 30 days in a private GitHub repository abroad, then are deleted automatically. Transfer happens after the required signup consent. Refusing that consent means an account cannot be created.</p>
+        <p>Transfers follow the Korean Personal Information Protection Act. Transfer happens after the required signup consent. Refusing that consent means an account cannot be created. If event signup is used, the applicant name and phone, participant name, guardian confirmation for a child under 14, and the note (not health information) are included in the Supabase transfer.</p>
+        <p data-legal-omit="backupNotice"><span data-legal="backupNotice">[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]</span></p>
         <article class="transfer">
           <h3>Supabase, Inc.</h3>
           <dl>
             <div class="row" data-legal-omit="transfers.supabase.country"><dt>Country</dt><dd><span data-legal="transfers.supabase.country">[이전 국가]</span></dd></div>
-            <div class="row"><dt>Items</dt><dd>Gym-owner account, member name, phone, address, notes, registration, attendance, subscription and payment records, signup source</dd></div>
+            <div class="row"><dt>Items</dt><dd>Gym-owner account, member name, phone, address, notes, registration, attendance, subscription and payment records, signup source. If event signup is used, this also includes the applicant name and phone, participant name, guardian confirmation for a child under 14, and the note (not health information).</dd></div>
             <div class="row" data-legal-omit="transfers.supabase.timing"><dt>Timing</dt><dd><span data-legal="transfers.supabase.timing">[이전 시기]</span></dd></div>
             <div class="row" data-legal-omit="transfers.supabase.method"><dt>Method</dt><dd><span data-legal="transfers.supabase.method">[이전 방법]</span></dd></div>
             <div class="row" data-legal-omit="transfers.supabase.retention"><dt>Retention</dt><dd><span data-legal="transfers.supabase.retention">[보유기간]</span></dd></div>
           </dl>
         </article>
         <article class="transfer">
-          <h3>GitHub, Inc.</h3>
+          <h3>GitHub, Inc. (only if backups are operated)</h3>
+          <p data-legal-omit="backupNotice"><span data-legal="backupNotice">[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]</span></p>
           <dl>
             <div class="row"><dt>Country</dt><dd>Abroad<span data-legal-omit="transfers.github.country"> (<span data-legal="transfers.github.country">[이전 국가]</span>)</span></dd></div>
-            <div class="row"><dt>Items</dt><dd>Encrypted database backup, which can include the gym-owner account, member name, phone, address, attendance, and subscription or payment records</dd></div>
+            <div class="row"><dt>Items</dt><dd>An encrypted database backup only after that operation is confirmed. Nothing is transferred before then.</dd></div>
             <div class="row" data-legal-omit="transfers.github.timing"><dt>Timing</dt><dd><span data-legal="transfers.github.timing">[이전 시기]</span></dd></div>
-            <div class="row"><dt>Method</dt><dd>Encrypted backup file kept in a private repository</dd></div>
-            <div class="row"><dt>Retention</dt><dd>Deleted automatically after at most 30 days</dd></div>
+            <div class="row" data-legal-omit="backupNotice"><dt>Method</dt><dd><span data-legal="backupNotice">[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]</span></dd></div>
+            <div class="row" data-legal-omit="backupNotice"><dt>Retention</dt><dd><span data-legal="backupNotice">[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]</span></dd></div>
           </dl>
         </article>
         <article class="transfer">
@@ -365,7 +385,7 @@
           <h3>Google LLC</h3>
           <dl>
             <div class="row" data-legal-omit="transfers.googleFonts.country"><dt>Country</dt><dd><span data-legal="transfers.googleFonts.country">[이전 국가]</span></dd></div>
-            <div class="row"><dt>Items</dt><dd>Connection details such as an IP address when a font file is loaded</dd></div>
+            <div class="row"><dt>Items</dt><dd>Connection details such as an IP address when the app loads a font file. The privacy policy and terms pages do not contact this font server.</dd></div>
             <div class="row" data-legal-omit="transfers.googleFonts.timing"><dt>Timing</dt><dd><span data-legal="transfers.googleFonts.timing">[이전 시기]</span></dd></div>
             <div class="row" data-legal-omit="transfers.googleFonts.method"><dt>Method</dt><dd><span data-legal="transfers.googleFonts.method">[이전 방법]</span></dd></div>
             <div class="row" data-legal-omit="transfers.googleFonts.retention"><dt>Retention</dt><dd><span data-legal="transfers.googleFonts.retention">[보유기간]</span></dd></div>
@@ -412,7 +432,7 @@
           <li>Billing keys stay in a private store that is not exposed to the browser.</li>
           <li>Error reports mask email, phone, password, card number, and payment keys. Session replay is off. IP addresses are scrubbed.</li>
           <li>The service worker does not cache authentication or payment responses.</li>
-          <li>Database backups are encrypted, kept in a private GitHub repository abroad, and deleted automatically after at most 30 days.</li>
+          <li data-legal-omit="backupNotice"><span data-legal="backupNotice">[암호화 백업 운영 시: 국외 비공개 저장소(GitHub)에 최대 30일 보관 후 자동 삭제 — 백업 가동 확인 후 표기]</span></li>
         </ul>
       </section>
 
@@ -426,6 +446,7 @@
       <section>
         <h2>11. Cookies and local storage</h2>
         <p>This app’s own code does not set an advertising cookie. The host may set a cookie to serve the page.</p>
+        <p>Vercel Web Analytics is used for visit statistics. It is not an advertising cookie.<span data-legal-omit="vercelAnalyticsNotice"> What is collected and how long it is kept: <span data-legal="vercelAnalyticsNotice">[Vercel Web Analytics 안내]</span>.</span></p>
         <ul>
           <li>localStorage <code>boxing_gym_language</code>: chosen display language</li>
           <li>localStorage <code>remember_install_guide_dismissed</code>: whether the install guide was dismissed</li>
@@ -438,7 +459,7 @@
 
       <section>
         <h2>12. Changes</h2>
-        <p>Updates to this policy are posted on this page.<span data-legal-omit="effectiveDate"> The effective date is <span data-legal="effectiveDate">[시행일]</span>.</span><span data-legal-omit="changeNotice"> How a change is announced: <span data-legal="changeNotice">[변경 고지 방법]</span>.</span> The current version is <span data-legal="policyVersion">draft</span>.</p>
+        <p>Updates to this policy are posted on this page.<span data-legal-omit="effectiveDate"> The effective date is <span data-legal="effectiveDate">[시행일]</span>.</span><span data-legal-omit="changeNotice"> How a change is announced: <span data-legal="changeNotice">[변경 고지 방법]</span>.</span><span data-legal-omit="policyVersion"> The current version is <span data-legal="policyVersion">privacy-[시행일]</span>.</span></p>
       </section>
 
       <section>

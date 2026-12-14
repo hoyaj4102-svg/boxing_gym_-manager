@@ -45,7 +45,13 @@ test('privacy and terms drafts use placeholders and cover the service', () => {
   assert.match(privacy, /Vercel/);
   assert.match(privacy, /Sentry/);
   assert.match(privacy, /IP/);
-  assert.match(privacy, /30 day/i);
+  assert.match(privacy, /30 days after the event ends/i);
+  assert.match(privacy, /event signup/i);
+  assert.match(privacy, /Vercel Web Analytics/);
+  assert.match(privacy, /supabaseCopyRetention/);
+  assert.match(privacy, /backupNotice/);
+  assert.equal(privacy.includes('deleted automatically after at most 30 days'), false);
+  assert.equal(privacy.includes('kept up to 30 days'), false);
   assert.match(privacy, /encrypted/i);
   assert.match(privacy, /no credit card/i);
   assert.match(privacy, /delet/i);

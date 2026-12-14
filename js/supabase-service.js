@@ -225,7 +225,8 @@
     // Sanitized attribution only. The helper drops raw queries and contact fields.
     const source = signupAcquisition(acquisition);
     if (source) metadata.acquisition = source;
-    // Consent flags and a timestamp only. Not used for authorization.
+    // Consent flags, timestamp, and policy version only. Not used for authorization.
+    // A server-side consent record needs a separate approved migration.
     const helper = global.RememberConsent;
     const recorded = helper && typeof helper.consentMetadata === 'function'
       ? helper.consentMetadata(consent, consent && consent.accepted_at, consent && consent.policy_version)

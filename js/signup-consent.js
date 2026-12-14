@@ -21,10 +21,13 @@
   }
 
   // Auth user metadata only. No email, phone, or other contact fields.
+  // A server-side consent record needs a separate approved migration.
+  const DEFAULT_POLICY_VERSION = 'privacy-[시행일]';
+
   function consentMetadata(consent, nowIso, policyVersion) {
     if (!consentComplete(consent)) return null;
     const acceptedAt = typeof nowIso === 'string' ? nowIso : '';
-    const version = typeof policyVersion === 'string' && policyVersion ? policyVersion : 'draft';
+    const version = typeof policyVersion === 'string' && policyVersion ? policyVersion : DEFAULT_POLICY_VERSION;
     return {
       terms: true,
       privacy: true,
