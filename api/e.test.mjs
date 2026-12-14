@@ -70,6 +70,8 @@ test('preview demo renders fake screens without a network call', async () => {
   assert.match(notice.body, /예시 행사/);
   assert.match(notice.body, /참가 신청/);
   assert.match(notice.body, /정원 30명 중 12명 신청/);
+  assert.match(notice.body, /aria-valuenow="40"/);
+  assert.match(notice.body, /width:40%/);
   assert.match(done.body, /정원 30명 중 12명 신청/);
   assert.equal(notice.body.includes('fetch('), false);
   assert.equal(notice.body.includes('supabase'), false);

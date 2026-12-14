@@ -36,25 +36,29 @@
       byId('eventStatus').textContent = '미리보기에서는 저장하지 않습니다.';
     });
 
-    var list = byId('eventList');
-    list.textContent = '';
-    var title = document.createElement('p');
-    title.textContent = sample.title + ' · ' + sample.gym;
-    var capacity = document.createElement('p');
-    capacity.id = 'eventsDemoCapacity';
-    capacity.textContent = demoApi.capacityLine(sample.signedUp, sample.capacity);
-    var close = document.createElement('button');
-    close.type = 'button';
-    close.disabled = true;
-    close.textContent = '마감';
-    var remove = document.createElement('button');
-    remove.type = 'button';
-    remove.disabled = true;
-    remove.textContent = '삭제';
-    list.appendChild(title);
-    list.appendChild(capacity);
-    list.appendChild(close);
-    list.appendChild(remove);
+    var note = byId('eventsOwnerNote');
+    if (note) note.hidden = true;
+    var heading = byId('eventsPageHeading');
+    if (heading) heading.hidden = true;
+    var listPanel = byId('eventListPanel');
+    if (listPanel) listPanel.hidden = true;
+    var summary = byId('eventsDemoSummary');
+    if (summary) summary.hidden = false;
+    var actions = byId('eventsDemoActions');
+    if (actions) actions.hidden = false;
+    var status = demoApi.capacityStatus(sample.signedUp, sample.capacity);
+    byId('eventsDemoGym').textContent = sample.gym;
+    byId('eventsDemoTitle').textContent = sample.title;
+    byId('eventsDemoWhen').textContent = sample.when;
+    byId('eventsDemoPlace').textContent = '장소 ' + sample.location;
+    byId('eventsDemoCapacity').textContent = status.text;
+    var track = byId('eventsDemoCapacityTrack');
+    var bar = byId('eventsDemoCapacityBar');
+    if (track) {
+      track.setAttribute('aria-valuenow', String(status.percent));
+      track.className = status.full ? 'capacity-track full' : 'capacity-track';
+    }
+    if (bar) bar.style.width = status.percent + '%';
 
     var registrations = byId('registrationPanel');
     if (registrations) registrations.hidden = true;

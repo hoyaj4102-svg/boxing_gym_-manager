@@ -13,20 +13,13 @@
 </head>
 <body>
   <div class="app">
-  <header id="eventsAppHeader" hidden>
-    <div class="brand-lockup">
-      <p class="brand-wordmark" aria-label="re;member"><span class="brand-re">re</span><span class="brand-semi">;</span><span class="brand-member">member</span></p>
-      <p class="brand-tagline">재등록 관리에 특화된 가장 간단한 회비관리앱</p>
-    </div>
-    <div class="header-actions">
-      <a class="ghost" id="eventsDemoBack" href="/?demo=1">대시보드로 돌아가기</a>
-      <a class="button" id="eventsDemoPreview" href="/e/demo?demo=1">회원에게 보낼 링크 미리보기</a>
-      <button type="button" class="button" id="eventsDemoShare">카톡 등으로 공유</button>
-    </div>
+  <header id="eventsAppHeader" class="demo-header" hidden>
+    <a class="back-link" id="eventsDemoBack" href="/?demo=1">‹ 대시보드</a>
+    <p class="page-title">행사 안내</p>
   </header>
   <main>
     <p id="eventsDemoBanner" class="demo-banner" hidden>미리보기 · 가짜 데이터</p>
-    <h1>행사 안내문</h1>
+    <h1 id="eventsPageHeading">행사 안내문</h1>
     <section id="eventsDisabled" class="panel">
       <h2>기능이 닫혀 있습니다</h2>
       <p class="muted">행사 안내문 기능은 아직 열리지 않았습니다.</p>
@@ -37,7 +30,21 @@
       <p><a class="button" href="/login">로그인</a></p>
     </section>
     <section id="eventsApp" hidden>
-      <p class="muted">만든 안내문의 공개 주소는 <code>/e/…</code> 입니다. 계좌번호는 신청이 완료된 화면에만 표시되고, 안내문에는 나오지 않습니다.</p>
+      <p class="muted" id="eventsOwnerNote">만든 안내문의 공개 주소는 <code>/e/…</code> 입니다. 계좌번호는 신청이 완료된 화면에만 표시되고, 안내문에는 나오지 않습니다.</p>
+      <article id="eventsDemoSummary" class="event-card" hidden>
+        <p class="eyebrow" id="eventsDemoGym"></p>
+        <h2 id="eventsDemoTitle"></h2>
+        <p id="eventsDemoWhen"></p>
+        <p id="eventsDemoPlace"></p>
+        <p id="eventsDemoCapacity" class="capacity-label"></p>
+        <div id="eventsDemoCapacityTrack" class="capacity-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="eventsDemoCapacityBar"></span>
+        </div>
+      </article>
+      <div id="eventsDemoActions" class="stack-actions" hidden>
+        <button type="button" class="button" id="eventsDemoShare">카톡 등으로 공유</button>
+        <a class="button secondary" id="eventsDemoPreview" href="/e/demo?demo=1">회원 화면 미리보기</a>
+      </div>
       <div class="panel">
         <h2 id="eventFormTitle">행사 만들기</h2>
         <form id="eventForm">
@@ -87,7 +94,7 @@
           <p id="eventStatus" class="status"></p>
         </form>
       </div>
-      <div class="panel">
+      <div class="panel" id="eventListPanel">
         <h2>내 행사</h2>
         <div id="eventList"></div>
       </div>

@@ -27,15 +27,24 @@
     signedUp: 12
   };
 
-  function capacityLine(count, max) {
+  function capacityStatus(count, max) {
     var signed = Number(count);
     var cap = Number(max);
     if (!isFinite(signed) || signed < 0) signed = 0;
-    if (!isFinite(cap) || cap < 1) return '';
+    if (!isFinite(cap) || cap < 1) return { text: '', percent: 0, full: false };
     signed = Math.floor(signed);
     cap = Math.floor(cap);
-    if (signed >= cap) return '정원 마감';
-    return '정원 ' + cap + '명 중 ' + signed + '명 신청';
+    var full = signed >= cap;
+    var percent = full ? 100 : Math.round((signed / cap) * 100);
+    return {
+      text: full ? '정원 마감' : ('정원 ' + cap + '명 중 ' + signed + '명 신청'),
+      percent: percent,
+      full: full
+    };
+  }
+
+  function capacityLine(count, max) {
+    return capacityStatus(count, max).text;
   }
 
   function memberDemoLink(origin, hostname) {
@@ -139,6 +148,7 @@
     isPreviewDemoHost: isPreviewDemoHost,
     queryFlag: queryFlag,
     allows: allows,
+    capacityStatus: capacityStatus,
     capacityLine: capacityLine,
     memberDemoLink: memberDemoLink,
     shareMemberLink: shareMemberLink
