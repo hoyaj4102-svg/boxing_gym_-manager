@@ -31,7 +31,6 @@
     byId('eventContact').value = sample.phone;
     byId('eventSave').disabled = true;
     byId('eventReset').disabled = true;
-    byId('exportCsv').disabled = true;
     byId('eventForm').addEventListener('submit', function (event) {
       event.preventDefault();
       byId('eventStatus').textContent = '미리보기에서는 저장하지 않습니다.';
@@ -53,36 +52,8 @@
     list.appendChild(close);
     list.appendChild(remove);
 
-    byId('registrationPanel').hidden = false;
-    byId('registrationTitle').textContent = sample.title + ' 신청 목록';
-    var body = byId('registrationRows');
-    body.textContent = '';
-    var row = document.createElement('tr');
-    ['holder', 'phone', 'holder'].forEach(function (key) {
-      var cell = document.createElement('td');
-      cell.textContent = sample[key];
-      row.appendChild(cell);
-    });
-    ['예시 소속', '예시 메모', ''].forEach(function (text) {
-      var cell = document.createElement('td');
-      cell.textContent = text;
-      row.appendChild(cell);
-    });
-    var confirmCell = document.createElement('td');
-    var confirm = document.createElement('button');
-    confirm.type = 'button';
-    confirm.disabled = true;
-    confirm.textContent = '확인';
-    confirmCell.appendChild(confirm);
-    row.appendChild(confirmCell);
-    var deleteCell = document.createElement('td');
-    var deleteButton = document.createElement('button');
-    deleteButton.type = 'button';
-    deleteButton.disabled = true;
-    deleteButton.textContent = '삭제';
-    deleteCell.appendChild(deleteButton);
-    row.appendChild(deleteCell);
-    body.appendChild(row);
+    var registrations = byId('registrationPanel');
+    if (registrations) registrations.hidden = true;
   }
 
   if (window.RememberEventDemo && window.RememberEventDemo.allows(location.hostname, location.search)) {
