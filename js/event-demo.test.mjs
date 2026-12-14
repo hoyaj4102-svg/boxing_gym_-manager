@@ -85,12 +85,11 @@ test('the coach preview fills a fake form and does not call the network', () => 
   assert.equal(preview.elements.eventAccount.value, '예시은행 000-0000-0000 (예시)');
   assert.equal(preview.elements.eventSave.disabled, true);
   assert.equal(preview.elements.eventReset.disabled, true);
-  assert.equal(preview.elements.exportCsv.disabled, true);
+  assert.equal(preview.elements.registrationPanel.hidden, true);
+  assert.equal(preview.elements.registrationRows, undefined);
   const buttons = preview.elements.eventList.children.filter((child) => child.tag === 'button');
   assert.equal(buttons.length, 2);
   assert.equal(buttons.every((button) => button.disabled), true);
-  const confirm = preview.elements.registrationRows.children[0].children.find((cell) => cell.children && cell.children[0] && cell.children[0].textContent === '확인');
-  assert.equal(confirm.children[0].disabled, true);
 
   const production = bootCoach('boxing-gym-manager.vercel.app', '?demo=1');
   assert.equal(production.fetches, 0);
