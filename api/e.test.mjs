@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import test from 'node:test';
 
@@ -107,13 +108,44 @@ test('the public notice escapes text, sets preview tags, and hides the bank acco
   assert.equal(result.body.includes('김신청'), false);
   assert.match(result.body, /참가비 30,000원/);
   assert.match(result.body, /Re;Member 행사 안내문\(체험판\)/);
-  assert.match(result.body, new RegExp(page.NOTE_GUIDANCE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(result.body, new RegExp(page.UNDER14_COPY.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(result.body, new RegExp(page.PRIVACY_COPY.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(result.body, new RegExp(escapeHtml(page.NOTE_GUIDANCE).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(result.body, new RegExp(escapeHtml(page.UNDER14_COPY).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(result.body, new RegExp(escapeHtml(page.PRIVACY_COPY).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(result.body, new RegExp(escapeHtml(page.CONSENT_ROLES).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(result.body, new RegExp(escapeHtml(page.CONSENT_RETENTION).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(result.body, new RegExp(escapeHtml(page.CONSENT_OVERSEAS).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(result.body, new RegExp(escapeHtml(page.CONSENT_REFUSAL).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.equal(result.body.includes('최대 약 60일'), false);
+  assert.equal(result.body.includes('암호화 백업 포함'), false);
+  assert.match(result.body, /백업 가동 확인 후 표기/);
   assert.match(result.body, /href="\/privacy"/);
   assert.match(result.body, /id="copyAccount"/);
   assert.match(result.body, /id="reportFee"/);
   assert.match(result.body, /신청자\(보호자\) 이름/);
   assert.match(result.body, /참가자 이름/);
   assert.equal(result.body.includes('service-role-key'), false);
+});
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+test('the consent version is one label aligned with the privacy policy draft', () => {
+  const pageSource = readFileSync(new URL('./e.js', import.meta.url), 'utf8');
+  const handlerSource = readFileSync(new URL('../supabase/functions/event-register/handler.ts', import.meta.url), 'utf8');
+  const sqlSource = readFileSync(new URL('../supabase/p1_33_gym_events.sql', import.meta.url), 'utf8');
+  assert.equal(page.CONSENT_VERSION, 'event-registration-2026-12-13');
+  assert.equal(pageSource.match(/event-registration-2026-12-13/g).length, 1);
+  assert.equal(handlerSource.match(/event-registration-2026-12-13/g).length, 1);
+  assert.match(pageSource, /privacy-\[시행일\]/);
+  assert.match(handlerSource, /privacy-\[시행일\]/);
+  assert.match(sqlSource, /privacy-\[시행일\]/);
+  assert.match(page.CONSENT_RETENTION, /백업 가동 확인 후 표기/);
+  assert.equal(page.CONSENT_OVERSEAS.includes('국외 이전'), true);
+  assert.equal(page.CONSENT_REFUSAL.includes('거부하면 신청할 수 없습니다'), true);
 });
