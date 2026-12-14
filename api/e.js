@@ -59,9 +59,15 @@ function pageShell(title, main) {
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; color: var(--text); line-height: 1.5; background: radial-gradient(circle at 18% 0%, rgba(43, 92, 255, .22), transparent 30rem), linear-gradient(180deg, #070b14 0%, #0b1220 42%, #060910 100%); }
     main { width: min(680px, 100%); margin: 0 auto; padding: 28px 18px 96px; }
-    .brand-wordmark { display: inline-flex; align-items: baseline; margin: 0 0 12px; font-family: Sora, "Noto Sans KR", sans-serif; font-size: clamp(2rem, 8vw, 2.8rem); font-weight: 800; letter-spacing: -.06em; line-height: 1; }
+    .page-head { margin-bottom: 8px; }
+    .brand-wordmark { display: inline-flex; align-items: baseline; margin: 0; font-family: Sora, "Noto Sans KR", sans-serif; font-size: 1.35rem; font-weight: 800; letter-spacing: -.06em; line-height: 1; }
     .brand-semi { color: var(--blue); margin: 0 .02em; }
-    h1 { font-size: 1.7rem; line-height: 1.3; margin: 0 0 8px; }
+    h1 { font-size: 1.45rem; line-height: 1.3; margin: 0 0 8px; }
+    .capacity-label { margin: 14px 0 8px; font-weight: 700; }
+    .capacity-track { height: 8px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; margin: 0 0 12px; }
+    .capacity-track > span { display: block; height: 100%; background: var(--blue); border-radius: inherit; }
+    .capacity-track.full > span { background: #f43f5e; }
+    button { background: var(--blue); color: white; width: 100%; height: 48px; margin-top: 8px; border-radius: 14px; }
     p { margin: 0 0 12px; }
     .muted { color: var(--muted); }
     .card { border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 16px 0; background: rgba(255,255,255,.03); }
@@ -71,8 +77,7 @@ function pageShell(title, main) {
     .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
     .check input { width: auto; margin-top: 4px; flex: none; }
     .check span { flex: 1; min-width: 0; }
-    button, .linkish { border: 0; border-radius: 999px; padding: 12px 16px; font: inherit; font-weight: 700; }
-    button { background: var(--blue); color: white; width: 100%; margin-top: 16px; }
+    button, .linkish { border: 0; padding: 12px 16px; font: inherit; font-weight: 700; }
     .secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
     .error { color: #ffb4b4; }
     .hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
@@ -83,7 +88,10 @@ function pageShell(title, main) {
   </style>
 </head>
 <body>
-  <main><p class="brand-wordmark" aria-label="re;member">re<span class="brand-semi">;</span>member</p>${main.body}</main>
+  <main>
+    <header class="page-head"><p class="brand-wordmark" aria-label="re;member">re<span class="brand-semi">;</span>member</p></header>
+    ${main.body}
+  </main>
   <p class="badge">Re;Member 행사 안내문(체험판)</p>
   ${main.script || ''}
 </body>
@@ -132,6 +140,13 @@ function isPublicDemoRequest(request) {
   return eventDemo.isPreviewDemoHost(names.forwarded, names.host);
 }
 
+function capacityBlock(count, max) {
+  const status = eventDemo.capacityStatus(count, max);
+  if (!status.text) return '';
+  const fullClass = status.full ? ' full' : '';
+  return `<p class="capacity-label">${escapeHtml(status.text)}</p><div class="capacity-track${fullClass}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${status.percent}" aria-label="${escapeHtml(status.text)}"><span style="width:${status.percent}%"></span></div>`;
+}
+
 function renderDemo(done) {
   const sample = eventDemo.sample;
   const successHidden = done ? '' : ' hidden';
@@ -166,7 +181,7 @@ function renderDemo(done) {
         <p>${escapeHtml(sample.when)}</p>
         <p>장소 ${escapeHtml(sample.location)}</p>
         <p>${escapeHtml(sample.fee)}</p>
-        <p>${escapeHtml(eventDemo.capacityLine(sample.signedUp, sample.capacity))}</p>
+        ${capacityBlock(sample.signedUp, sample.capacity)}
         <p>문의 ${escapeHtml(sample.phone)}</p>
       </div>
       ${form}
@@ -299,7 +314,7 @@ function renderEvent(event, options) {
     when ? `<p>일시 ${escapeHtml(when)}${until ? ` – ${escapeHtml(until)}` : ''}</p>` : '',
     view.location ? `<p>장소 ${escapeHtml(view.location)}</p>` : '',
     `<p>${escapeHtml(formatFee(view.fee_amount))}</p>`,
-    `<p>${escapeHtml(eventDemo.capacityLine(view.registration_count, view.max_participants))}</p>`,
+    capacityBlock(view.registration_count, view.max_participants),
     deadline ? `<p>신청 마감 ${escapeHtml(deadline)}</p>` : '',
     view.contact_phone
       ? `<p>문의 <a href="tel:${escapeHtml(phoneDigits)}">${escapeHtml(view.contact_phone)}</a></p>`

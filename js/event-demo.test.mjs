@@ -37,12 +37,15 @@ function bootCoach(hostname, search) {
       value: '',
       textContent: '',
       type: '',
+      className: '',
+      style: { width: '' },
       children: [],
       appendChild(child) {
         this.children.push(child);
         return child;
       },
       addEventListener() {},
+      setAttribute(name, value) { this[name] = value; },
     };
   }
   const sandbox = {
@@ -50,7 +53,7 @@ function bootCoach(hostname, search) {
       getElementById(id) {
         if (!elements[id]) {
           const el = make(id);
-          if (id === 'eventsApp' || id === 'eventsGate' || id === 'eventsDemoBanner' || id === 'registrationPanel' || id === 'eventsAppHeader') {
+          if (id === 'eventsApp' || id === 'eventsGate' || id === 'eventsDemoBanner' || id === 'registrationPanel' || id === 'eventsAppHeader' || id === 'eventsDemoSummary' || id === 'eventsDemoActions') {
             el.hidden = true;
           }
           elements[id] = el;
@@ -86,14 +89,15 @@ test('the coach preview fills a fake form and does not call the network', () => 
   assert.equal(preview.elements.eventSave.disabled, true);
   assert.equal(preview.elements.eventReset.disabled, true);
   assert.equal(preview.elements.eventCapacity.value, '30');
-  const capacity = preview.elements.eventList.children.find((child) => child.textContent.indexOf('정원') === 0);
-  assert.equal(capacity.textContent, '정원 30명 중 12명 신청');
+  assert.equal(preview.elements.eventsDemoSummary.hidden, false);
+  assert.equal(preview.elements.eventsDemoActions.hidden, false);
+  assert.equal(preview.elements.eventsDemoCapacity.textContent, '정원 30명 중 12명 신청');
+  assert.equal(preview.elements.eventsDemoCapacityBar.style.width, '40%');
+  assert.equal(preview.elements.eventListPanel.hidden, true);
   assert.equal(typeof preview.elements.eventsDemoShare.addEventListener, 'function');
   assert.equal(preview.elements.registrationPanel.hidden, true);
   assert.equal(preview.elements.registrationRows, undefined);
-  const buttons = preview.elements.eventList.children.filter((child) => child.tag === 'button');
-  assert.equal(buttons.length, 2);
-  assert.equal(buttons.every((button) => button.disabled), true);
+  assert.equal(preview.elements.eventList, undefined);
 
   const production = bootCoach('boxing-gym-manager.vercel.app', '?demo=1');
   assert.equal(production.fetches, 0);
@@ -148,15 +152,19 @@ test('the dashboard event card is visible only in the preview demo', () => {
 test('the event demo page links back to the app demo and the public preview', () => {
   const html = readFileSync('events/index.html', 'utf8');
   assert.match(html, /id="eventsDemoBack"[^>]*href="\/\?demo=1"/);
-  assert.match(html, /대시보드로 돌아가기/);
+  assert.match(html, /‹ 대시보드/);
+  assert.match(html, /class="back-link"/);
   assert.match(html, /id="eventsDemoPreview"[^>]*href="\/e\/demo\?demo=1"/);
-  assert.match(html, /회원에게 보낼 링크 미리보기/);
+  assert.match(html, /회원 화면 미리보기/);
   assert.match(html, /id="eventsDemoShare"/);
   assert.match(html, /카톡 등으로 공유/);
-  assert.match(html, /class="brand-wordmark"/);
+  assert.match(html, /class="page-title"/);
+  assert.match(html, /행사 안내/);
 });
 
 test('capacity wording counts signups and says the event is full at the cap', () => {
+  assert.equal(demo.capacityStatus(12, 30).percent, 40);
+  assert.equal(demo.capacityStatus(30, 30).full, true);
   assert.equal(demo.capacityLine(12, 30), '정원 30명 중 12명 신청');
   assert.equal(demo.capacityLine(0, 30), '정원 30명 중 0명 신청');
   assert.equal(demo.capacityLine(30, 30), '정원 마감');
