@@ -5,12 +5,16 @@
 const CONSENT_VERSION = 'event-registration-2026-12-13';
 const NOTE_GUIDANCE = '알레르기·복용약·부상 등 건강 관련 사항은 입력하지 마시고, 담당자에게 직접 연락해 주세요.';
 const UNDER14_COPY = '참가자가 만 14세 미만인 경우, 본인이 법정대리인(보호자)임을 확인하고 신청합니다.';
-const CONSENT_ROLES = '수집 주체: 행사를 연 체육관 / 시스템 제공·처리 위탁: Re;Member';
-const CONSENT_RETENTION = '보관 기간: 행사 종료 후 30일 자동 삭제 [암호화 백업 운영 시: 삭제된 정보가 백업에 최대 30일 더 남을 수 있음 — 백업 가동 확인 후 표기]';
+const CONSENT_LABEL = '개인정보 수집·이용에 동의합니다 (필수)';
+const CONSENT_ROLES = '행사를 연 체육관 / 시스템 제공·처리 위탁: Re;Member';
+const CONSENT_FIELDS = '신청자(보호자) 이름, 신청자(보호자) 연락처, 참가자 이름, 소속, 참석 여부, 특이사항(건강 정보 제외), 만 14세 미만 법정대리인 확인, 입금 신고 여부';
+const CONSENT_PURPOSE = '행사 신청 접수, 참가자 확인, 참가비 입금 확인';
+const CONSENT_RETENTION = '행사 종료 후 30일 자동 삭제';
+// TODO(#102): append CONSENT_BACKUP_NOTE to 보관 기간 only after encrypted backup is confirmed running. Do not state it as fact before then.
+const CONSENT_BACKUP_NOTE = '[암호화 백업 운영 시: 삭제된 정보가 백업에 최대 30일 더 남을 수 있음 — 백업 가동 확인 후 표기]';
+const SHOW_BACKUP_RETENTION = false;
 const CONSENT_OVERSEAS = '신청 정보는 국외 클라우드(Supabase·Vercel 등)에 저장·처리됩니다. 이전 국가·시기·방법·보유기간은 개인정보처리방침의 \'국외 이전\'에서 확인할 수 있습니다.';
 const CONSENT_REFUSAL = '동의를 거부할 수 있으나, 거부하면 신청할 수 없습니다.';
-const CONSENT_FIELDS = '수집 항목: 신청자(보호자) 이름, 신청자(보호자) 연락처, 참가자 이름, 소속, 참석 여부, 특이사항(건강 정보 제외), 만 14세 미만 법정대리인 확인, 입금 신고 여부. 목적: 행사 신청 접수, 참가자 확인, 참가비 입금 확인.';
-const PRIVACY_COPY = [CONSENT_ROLES, CONSENT_RETENTION, CONSENT_OVERSEAS, CONSENT_REFUSAL, CONSENT_FIELDS].join(' ');
 const CANONICAL_ORIGIN = 'https://boxing-gym-manager.vercel.app';
 const OG_PATH = '/events/og-default.png';
 const eventDemo = require('../js/event-demo.js');
@@ -77,6 +81,11 @@ function pageShell(title, main) {
     .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
     .check input { width: auto; margin-top: 4px; flex: none; }
     .check span { flex: 1; min-width: 0; }
+    .consent { margin-top: 14px; }
+    .consent-facts { margin: 10px 0 0 28px; }
+    .consent-item { margin: 0 0 8px; font-size: .8rem; line-height: 1.55; color: var(--muted); }
+    .consent-item strong { font-weight: 700; color: var(--text); }
+    .consent-policy { margin: 0; font-size: .8rem; }
     button, .linkish { border: 0; padding: 12px 16px; font: inherit; font-weight: 700; }
     .secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
     .error { color: #ffb4b4; }
@@ -148,6 +157,21 @@ function capacityBlock(count, max) {
   return `<p class="capacity-label">${escapeHtml(status.text)}</p><div class="capacity-track${fullClass}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${status.percent}" aria-label="${escapeHtml(status.text)}"><span style="width:${status.percent}%"></span></div>`;
 }
 
+function consentBlock(options) {
+  const checked = options && options.checked ? ' checked' : '';
+  const retention = SHOW_BACKUP_RETENTION ? `${CONSENT_RETENTION} ${CONSENT_BACKUP_NOTE}` : CONSENT_RETENTION;
+  const items = [
+    ['수집 주체', CONSENT_ROLES],
+    ['수집 항목', CONSENT_FIELDS],
+    ['목적', CONSENT_PURPOSE],
+    ['보관 기간', retention],
+    ['국외 저장', CONSENT_OVERSEAS],
+    ['거부 권리', CONSENT_REFUSAL],
+  ];
+  const facts = items.map(([label, value]) => `<p class="consent-item"><strong>${escapeHtml(label)}</strong> ${escapeHtml(value)}</p>`).join('');
+  return `<div class="consent"><label class="check" for="consent"><input id="consent" type="checkbox" required${checked} aria-describedby="consentFacts"><span>${escapeHtml(CONSENT_LABEL)}</span></label><div class="consent-facts" id="consentFacts">${facts}<p class="consent-policy"><a href="/privacy">개인정보 처리방침</a></p></div></div>`;
+}
+
 function renderDemo(done) {
   const sample = eventDemo.sample;
   const successHidden = done ? '' : ' hidden';
@@ -169,7 +193,7 @@ function renderDemo(done) {
         <textarea id="note" name="note" maxlength="500">예시 메모</textarea>
         <p class="muted">${escapeHtml(NOTE_GUIDANCE)}</p>
         <label class="check" for="under14"><input id="under14" type="checkbox"><span>${escapeHtml(UNDER14_COPY)}</span></label>
-        <label class="check" for="consent"><input id="consent" type="checkbox" required checked><span>${escapeHtml(PRIVACY_COPY)} <a href="/privacy">개인정보 처리방침</a></span></label>
+        ${consentBlock({ checked: true })}
         <p id="formError" class="error" hidden></p>
         <button type="submit">신청하기</button>
       </form>`;
@@ -338,7 +362,7 @@ function renderEvent(event, options) {
         <textarea id="note" name="note" maxlength="500"></textarea>
         <p class="muted">${escapeHtml(NOTE_GUIDANCE)}</p>
         <label class="check" for="under14"><input id="under14" type="checkbox"><span>${escapeHtml(UNDER14_COPY)}</span></label>
-        <label class="check" for="consent"><input id="consent" type="checkbox" required><span>${escapeHtml(PRIVACY_COPY)} <a href="/privacy">개인정보 처리방침</a></span></label>
+        ${consentBlock()}
         <div class="hp" aria-hidden="true">
           <label for="website">Website</label>
           <input id="website" name="website" tabindex="-1" autocomplete="off">
@@ -554,9 +578,13 @@ module.exports = vercelHandler;
 module.exports.handleEventPage = handleEventPage;
 module.exports.NOTE_GUIDANCE = NOTE_GUIDANCE;
 module.exports.UNDER14_COPY = UNDER14_COPY;
-module.exports.PRIVACY_COPY = PRIVACY_COPY;
+module.exports.CONSENT_LABEL = CONSENT_LABEL;
 module.exports.CONSENT_ROLES = CONSENT_ROLES;
+module.exports.CONSENT_FIELDS = CONSENT_FIELDS;
+module.exports.CONSENT_PURPOSE = CONSENT_PURPOSE;
 module.exports.CONSENT_RETENTION = CONSENT_RETENTION;
+module.exports.CONSENT_BACKUP_NOTE = CONSENT_BACKUP_NOTE;
+module.exports.SHOW_BACKUP_RETENTION = SHOW_BACKUP_RETENTION;
 module.exports.CONSENT_OVERSEAS = CONSENT_OVERSEAS;
 module.exports.CONSENT_REFUSAL = CONSENT_REFUSAL;
 module.exports.CONSENT_VERSION = CONSENT_VERSION;
