@@ -8,7 +8,7 @@
     representative: '[대표자]',
     businessRegistrationNumber: '[사업자등록번호]',
     address: '[주소]',
-    contact: '[연락처]',
+    contact: 'Hoyaj4102@gmail.com',
     privacyOfficer: '[개인정보 보호책임자 성명·연락처]',
     effectiveDate: '[시행일]',
     policyVersion: 'draft',

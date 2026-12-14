@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const SHARE_HOST = 'https://remember-gym.vercel.app';
 const OG_IMAGE = `${SHARE_HOST}/share/og-en.png`;
 const OG_URL = `${SHARE_HOST}/share`;
-const DESCRIPTION = 'Try the 10-second demo — no signup, no credit card. Free gym member and attendance tracker through Dec 31, 2026, then free forever up to 20 members.';
+const DESCRIPTION = 'Try the 10-second demo — no signup, no credit card. A free gym member and attendance tracker.';
 const TITLE = 're;member — Free gym member &amp; attendance tracker';
 
 const shareHtml = readFileSync('share/index.html', 'utf8');

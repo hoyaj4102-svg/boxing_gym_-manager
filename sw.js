@@ -1,7 +1,7 @@
 // CACHE_VERSION is the content hash of APP_SHELL.
 // scripts/sw-cache-version.test.mjs fails CI when those files change
 // and this constant is left unchanged, so a deploy cannot keep the old shell.
-const CACHE_VERSION = 'remember-a48f38e5fac495e0';
+const CACHE_VERSION = 'remember-fc875a51a06717c7';
 
 const APP_SHELL = [
   '/',

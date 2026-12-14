@@ -30,12 +30,46 @@ test('business details stay in one placeholder config', () => {
   assert.equal(config.representative, '[대표자]');
   assert.equal(config.businessRegistrationNumber, '[사업자등록번호]');
   assert.equal(config.address, '[주소]');
-  assert.equal(config.contact, '[연락처]');
+  assert.equal(config.contact, 'Hoyaj4102@gmail.com');
   assert.equal(config.privacyOfficer, '[개인정보 보호책임자 성명·연락처]');
   assert.equal(config.effectiveDate, '[시행일]');
   assert.equal(config.transfers.github.country, '[이전 국가]');
   assert.equal(config.transfers.github.timing, '[이전 시기]');
   assert.equal(Object.hasOwn(config, 'backupRetention'), false);
+});
+
+function loadRender() {
+  const context = { document: undefined };
+  vm.runInNewContext(readFileSync('js/legal-render.js', 'utf8'), vm.createContext(context), {
+    filename: 'js/legal-render.js'
+  });
+  context.REMEMBER_LEGAL = config;
+  return context.RememberLegalRender;
+}
+
+function visibleText(html, source) {
+  const rendered = loadRender().renderMarkup(html, source || config);
+  return rendered
+    .replace(/<script[\s\S]*?<\/script>/g, ' ')
+    .replace(/<style[\s\S]*?<\/style>/g, ' ')
+    .replace(/<[^>]+>/g, ' ');
+}
+
+test('rendered legal pages hide placeholders and show the contact email', () => {
+  const render = loadRender();
+  for (const [file, html] of [['privacy/index.html', privacy], ['terms/index.html', terms]]) {
+    const text = visibleText(html);
+    assert.equal(/\[[^\[\]]+\]/.test(text), false, file);
+    assert.equal(text.includes('Hoyaj4102@gmail.com'), true, file);
+    assert.equal((text.match(/Hoyaj4102@gmail.com/g) || []).length >= 1, true, file);
+  }
+  const sample = '<p data-legal-omit="businessName">Name <span data-legal="businessName">[사업자 상호]</span></p>';
+  const hidden = render.renderMarkup(sample, config);
+  assert.equal(hidden.includes('['), false);
+  assert.equal(hidden.includes('사업자'), false);
+  const filled = render.renderMarkup(sample, { ...config, businessName: 'Filled Value' });
+  assert.equal(filled.includes('Filled Value'), true);
+  assert.equal(filled.includes('['), false);
 });
 
 test('static legal text matches the config placeholders', () => {

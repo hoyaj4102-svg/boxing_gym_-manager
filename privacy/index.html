@@ -24,7 +24,7 @@
     <div data-lang-panel="ko">
     <h1>개인정보처리방침</h1>
     <p class="lead">re;member(리멤버)는 체육관 운영자를 위한 회원·재등록·출석 관리 앱입니다. 이 방침은 개인정보 보호법 제30조에 따라 개인정보를 어떻게 처리하는지 알립니다.</p>
-    <p class="lead">대괄호로 적은 값은 아직 확정되지 않은 자리입니다. 시행일 <span data-legal="effectiveDate">[시행일]</span>, 버전 <span data-legal="policyVersion">draft</span>.</p>
+    <p class="lead">현재 버전은 <span data-legal="policyVersion">draft</span>입니다.<span data-legal-omit="effectiveDate"> 시행일 <span data-legal="effectiveDate">[시행일]</span>.</span></p>
     <nav class="nav-links" aria-label="법적 고지">
       <a href="/terms">이용약관</a>
       <a href="/">로그인으로 돌아가기</a>
@@ -64,7 +64,7 @@
       <ul>
         <li>회원 정보와 출석 기록: 관장이 앱에서 그 회원을 삭제할 때까지. 삭제하면 회원 행과 연결된 출석 기록이 함께 삭제됩니다.</li>
         <li>관장 계정, 체육관, 구독 정보: 삭제를 요청할 때까지. 앱 안에는 계정 삭제 버튼이 없습니다.</li>
-        <li>결제 기록: <span data-legal="paymentRetention">[결제 기록 보유기간]</span></li>
+        <li data-legal-omit="paymentRetention">결제 기록: <span data-legal="paymentRetention">[결제 기록 보유기간]</span></li>
         <li>암호화된 데이터베이스 백업: 국외에 있는 비공개 백업 저장소(GitHub)에 최대 30일 보관하고, 그 뒤 자동으로 삭제합니다. 관장이 기기에 받아 둔 백업 파일은 이 기간과 별개로 그 기기에 남습니다.</li>
         <li>가입 경로 값: 가입 요청을 보낸 뒤 그 브라우저의 sessionStorage에서 지웁니다. 계정에 연결된 정제된 값만 남습니다.</li>
         <li>체험 데이터: 서버에 저장하지 않습니다.</li>
@@ -74,9 +74,9 @@
     <section id="destruction">
       <h2>4. 파기 절차·방법</h2>
       <p>관장이 회원을 삭제하면 데이터베이스에서 해당 회원과 출석 기록을 바로 지웁니다. 휴지통은 없습니다. 관장이 받아 둔 백업 파일은 그 기기에 남습니다.</p>
-      <p>계정 삭제는 앱에서 처리하지 않습니다. <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span>로 요청하면 운영자가 인증 계정, 체육관, 회원, 출석, 결제 기록을 삭제합니다. 회원과 계정을 기간이 지나면 자동으로 지우는 기능은 없습니다.</p>
+      <p>계정 삭제는 앱에서 처리하지 않습니다. <span data-legal="contact">Hoyaj4102@gmail.com</span>로 요청하면 운영자가 인증 계정, 체육관, 회원, 출석, 결제 기록을 삭제합니다. 회원과 계정을 기간이 지나면 자동으로 지우는 기능은 없습니다.</p>
       <p>데이터베이스 백업은 암호화하여 국외에 있는 비공개 백업 저장소(GitHub)에 둡니다. 그 사본은 최대 30일이 지나면 자동으로 삭제됩니다.</p>
-      <p>전자 파일은 복구하기 어려운 방법으로 삭제합니다. 이 앱은 개인정보를 종이로 출력하지 않습니다. 법령상 남겨야 하는 결제 기록이 있으면 <span data-legal="paymentRetention">[결제 기록 보유기간]</span> 동안 나눈 뒤 지웁니다.</p>
+      <p>전자 파일은 복구하기 어려운 방법으로 삭제합니다. 이 앱은 개인정보를 종이로 출력하지 않습니다.<span data-legal-omit="paymentRetention"> 법령상 남겨야 하는 결제 기록이 있으면 <span data-legal="paymentRetention">[결제 기록 보유기간]</span> 동안 나눈 뒤 지웁니다.</span></p>
     </section>
 
     <section id="third-parties">
@@ -87,7 +87,7 @@
 
     <section id="trustees">
       <h2>6. 처리 위탁</h2>
-      <p>서비스 제공을 위해 다음 업체에 처리를 맡깁니다. 맡은 범위를 벗어나 광고에 쓰지 않도록 계약을 두는 일은 <span data-legal="businessName">[사업자 상호]</span>가 확인해야 합니다.</p>
+      <p>서비스 제공을 위해 다음 업체에 처리를 맡깁니다. 맡은 범위를 벗어나 광고에 쓰지 않습니다.<span data-legal-omit="businessName"> 확인 주체: <span data-legal="businessName">[사업자 상호]</span>.</span></p>
       <ul>
         <li>Supabase, Inc.: 회원가입, 로그인, 데이터베이스 보관</li>
         <li>Vercel Inc.: 웹 호스팅, 웹 분석</li>
@@ -107,20 +107,20 @@
       <article class="transfer">
         <h3>Supabase, Inc.</h3>
         <dl>
-          <div class="row"><dt>이전 국가</dt><dd><span data-legal="transfers.supabase.country">[이전 국가]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.supabase.country"><dt>이전 국가</dt><dd><span data-legal="transfers.supabase.country">[이전 국가]</span></dd></div>
           <div class="row"><dt>이전 항목</dt><dd>관장 계정, 회원 이름·연락처·주소·메모·등록·출석, 구독·결제 기록, 가입 경로</dd></div>
-          <div class="row"><dt>이전 시기</dt><dd><span data-legal="transfers.supabase.timing">[이전 시기]</span></dd></div>
-          <div class="row"><dt>이전 방법</dt><dd><span data-legal="transfers.supabase.method">[이전 방법]</span></dd></div>
-          <div class="row"><dt>보유 기간</dt><dd><span data-legal="transfers.supabase.retention">[보유기간]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.supabase.timing"><dt>이전 시기</dt><dd><span data-legal="transfers.supabase.timing">[이전 시기]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.supabase.method"><dt>이전 방법</dt><dd><span data-legal="transfers.supabase.method">[이전 방법]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.supabase.retention"><dt>보유 기간</dt><dd><span data-legal="transfers.supabase.retention">[보유기간]</span></dd></div>
         </dl>
       </article>
 
       <article class="transfer" id="transfer-github">
         <h3>GitHub, Inc.</h3>
         <dl>
-          <div class="row"><dt>이전 국가</dt><dd>국외 (<span data-legal="transfers.github.country">[이전 국가]</span>)</dd></div>
+          <div class="row"><dt>이전 국가</dt><dd>국외<span data-legal-omit="transfers.github.country"> (<span data-legal="transfers.github.country">[이전 국가]</span>)</span></dd></div>
           <div class="row"><dt>이전 항목</dt><dd>암호화된 데이터베이스 백업. 관장 계정, 회원 이름·연락처·주소·출석, 구독·결제 기록이 포함될 수 있습니다.</dd></div>
-          <div class="row"><dt>이전 시기</dt><dd><span data-legal="transfers.github.timing">[이전 시기]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.github.timing"><dt>이전 시기</dt><dd><span data-legal="transfers.github.timing">[이전 시기]</span></dd></div>
           <div class="row"><dt>이전 방법</dt><dd>암호화된 백업 파일을 비공개 저장소에 보관</dd></div>
           <div class="row"><dt>보유 기간</dt><dd>최대 30일 후 자동 삭제</dd></div>
         </dl>
@@ -129,55 +129,55 @@
       <article class="transfer">
         <h3>Vercel Inc.</h3>
         <dl>
-          <div class="row"><dt>이전 국가</dt><dd><span data-legal="transfers.vercel.country">[이전 국가]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.vercel.country"><dt>이전 국가</dt><dd><span data-legal="transfers.vercel.country">[이전 국가]</span></dd></div>
           <div class="row"><dt>이전 항목</dt><dd>페이지를 열 때의 접속 정보. 방문 페이지, 참조 주소, 브라우저 정보, IP 주소가 포함될 수 있습니다. 회원 데이터베이스는 이 업체로 옮기지 않습니다.</dd></div>
-          <div class="row"><dt>이전 시기</dt><dd><span data-legal="transfers.vercel.timing">[이전 시기]</span></dd></div>
-          <div class="row"><dt>이전 방법</dt><dd><span data-legal="transfers.vercel.method">[이전 방법]</span></dd></div>
-          <div class="row"><dt>보유 기간</dt><dd><span data-legal="transfers.vercel.retention">[보유기간]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.vercel.timing"><dt>이전 시기</dt><dd><span data-legal="transfers.vercel.timing">[이전 시기]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.vercel.method"><dt>이전 방법</dt><dd><span data-legal="transfers.vercel.method">[이전 방법]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.vercel.retention"><dt>보유 기간</dt><dd><span data-legal="transfers.vercel.retention">[보유기간]</span></dd></div>
         </dl>
       </article>
 
       <article class="transfer">
         <h3>Functional Software, Inc. (Sentry)</h3>
         <dl>
-          <div class="row"><dt>이전 국가</dt><dd><span data-legal="transfers.sentry.country">[이전 국가]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.sentry.country"><dt>이전 국가</dt><dd><span data-legal="transfers.sentry.country">[이전 국가]</span></dd></div>
           <div class="row"><dt>이전 항목</dt><dd>오류와 성능 진단 정보, 그 탭의 내부 식별자. 이메일, 전화번호, 비밀번호, 카드번호, 빌링키는 보내기 전에 가립니다.</dd></div>
-          <div class="row"><dt>이전 시기</dt><dd><span data-legal="transfers.sentry.timing">[이전 시기]</span></dd></div>
-          <div class="row"><dt>이전 방법</dt><dd><span data-legal="transfers.sentry.method">[이전 방법]</span></dd></div>
-          <div class="row"><dt>보유 기간</dt><dd><span data-legal="transfers.sentry.retention">[보유기간]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.sentry.timing"><dt>이전 시기</dt><dd><span data-legal="transfers.sentry.timing">[이전 시기]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.sentry.method"><dt>이전 방법</dt><dd><span data-legal="transfers.sentry.method">[이전 방법]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.sentry.retention"><dt>보유 기간</dt><dd><span data-legal="transfers.sentry.retention">[보유기간]</span></dd></div>
         </dl>
       </article>
 
       <article class="transfer">
         <h3>Google LLC</h3>
         <dl>
-          <div class="row"><dt>이전 국가</dt><dd><span data-legal="transfers.googleFonts.country">[이전 국가]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.googleFonts.country"><dt>이전 국가</dt><dd><span data-legal="transfers.googleFonts.country">[이전 국가]</span></dd></div>
           <div class="row"><dt>이전 항목</dt><dd>글꼴 파일을 받을 때의 IP 주소 등 접속 정보</dd></div>
-          <div class="row"><dt>이전 시기</dt><dd><span data-legal="transfers.googleFonts.timing">[이전 시기]</span></dd></div>
-          <div class="row"><dt>이전 방법</dt><dd><span data-legal="transfers.googleFonts.method">[이전 방법]</span></dd></div>
-          <div class="row"><dt>보유 기간</dt><dd><span data-legal="transfers.googleFonts.retention">[보유기간]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.googleFonts.timing"><dt>이전 시기</dt><dd><span data-legal="transfers.googleFonts.timing">[이전 시기]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.googleFonts.method"><dt>이전 방법</dt><dd><span data-legal="transfers.googleFonts.method">[이전 방법]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.googleFonts.retention"><dt>보유 기간</dt><dd><span data-legal="transfers.googleFonts.retention">[보유기간]</span></dd></div>
         </dl>
       </article>
 
       <article class="transfer">
         <h3>jsDelivr</h3>
         <dl>
-          <div class="row"><dt>이전 국가</dt><dd><span data-legal="transfers.jsdelivr.country">[이전 국가]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.jsdelivr.country"><dt>이전 국가</dt><dd><span data-legal="transfers.jsdelivr.country">[이전 국가]</span></dd></div>
           <div class="row"><dt>이전 항목</dt><dd>앱 라이브러리를 받을 때의 IP 주소 등 접속 정보</dd></div>
-          <div class="row"><dt>이전 시기</dt><dd><span data-legal="transfers.jsdelivr.timing">[이전 시기]</span></dd></div>
-          <div class="row"><dt>이전 방법</dt><dd><span data-legal="transfers.jsdelivr.method">[이전 방법]</span></dd></div>
-          <div class="row"><dt>보유 기간</dt><dd><span data-legal="transfers.jsdelivr.retention">[보유기간]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.jsdelivr.timing"><dt>이전 시기</dt><dd><span data-legal="transfers.jsdelivr.timing">[이전 시기]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.jsdelivr.method"><dt>이전 방법</dt><dd><span data-legal="transfers.jsdelivr.method">[이전 방법]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.jsdelivr.retention"><dt>보유 기간</dt><dd><span data-legal="transfers.jsdelivr.retention">[보유기간]</span></dd></div>
         </dl>
       </article>
 
       <article class="transfer">
         <h3>토스페이먼츠(Toss Payments)</h3>
         <dl>
-          <div class="row"><dt>이전 국가</dt><dd><span data-legal="transfers.toss.country">[이전 국가]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.toss.country"><dt>이전 국가</dt><dd><span data-legal="transfers.toss.country">[이전 국가]</span></dd></div>
           <div class="row"><dt>이전 항목</dt><dd>관장 이메일, 체육관 이름, 결제 금액, 주문 정보, 빌링키. 회원 이름·연락처·주소는 포함하지 않습니다.</dd></div>
-          <div class="row"><dt>이전 시기</dt><dd><span data-legal="transfers.toss.timing">[이전 시기]</span></dd></div>
-          <div class="row"><dt>이전 방법</dt><dd><span data-legal="transfers.toss.method">[이전 방법]</span></dd></div>
-          <div class="row"><dt>보유 기간</dt><dd><span data-legal="transfers.toss.retention">[보유기간]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.toss.timing"><dt>이전 시기</dt><dd><span data-legal="transfers.toss.timing">[이전 시기]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.toss.method"><dt>이전 방법</dt><dd><span data-legal="transfers.toss.method">[이전 방법]</span></dd></div>
+          <div class="row" data-legal-omit="transfers.toss.retention"><dt>보유 기간</dt><dd><span data-legal="transfers.toss.retention">[보유기간]</span></dd></div>
         </dl>
       </article>
     </section>
@@ -187,7 +187,7 @@
       <p>정보주체는 자신의 개인정보에 대해 열람, 정정, 삭제, 처리정지, 동의 철회를 요청할 수 있습니다. 법정대리인도 같은 권리를 행사할 수 있습니다.</p>
       <ul>
         <li>관장이 입력한 회원 정보: 앱의 회원 수정과 회원 삭제로 바로 고치거나 지울 수 있습니다.</li>
-        <li>관장 계정, 동의, 결제 기록: <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span>로 요청합니다.</li>
+        <li>관장 계정, 동의, 결제 기록: <span data-legal="contact">Hoyaj4102@gmail.com</span>로 요청합니다.<span data-legal-omit="privacyOfficer"> 보호책임자 <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span>.</span></li>
       </ul>
       <p>가입 시 필수 동의를 철회하면 계정을 유지하기 어렵습니다. 이미 이뤄진 처리에는 철회 전까지의 근거가 남습니다.</p>
       <p>회원 본인의 권리를 이 앱이 대신 받지 않습니다. 회원은 해당 체육관에 요청합니다. 만 14세 미만 아동의 정보를 넣으려면 관장이 법령상 근거를 갖춰야 합니다. 이 앱의 가입자는 체육관 운영자입니다.</p>
@@ -208,8 +208,8 @@
 
     <section id="officer">
       <h2>10. 개인정보 보호책임자</h2>
-      <p>개인정보 보호책임자: <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span></p>
-      <p>문의 연락처: <span data-legal="contact">[연락처]</span></p>
+      <p data-legal-omit="privacyOfficer">개인정보 보호책임자: <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span></p>
+      <p>문의 연락처: <span data-legal="contact">Hoyaj4102@gmail.com</span></p>
       <p>권리 침해 신고는 개인정보침해 신고센터, 개인정보 분쟁조정위원회, 경찰청 등 관계 기관에도 할 수 있습니다.</p>
     </section>
 
@@ -230,18 +230,18 @@
 
     <section id="changes">
       <h2>12. 변경 고지</h2>
-      <p>이 방침을 바꾸면 이 페이지에 바뀐 내용을 올립니다. 시행일은 <span data-legal="effectiveDate">[시행일]</span>로 표시합니다. 고지 방법은 <span data-legal="changeNotice">[변경 고지 방법]</span>입니다. 현재 버전은 <span data-legal="policyVersion">draft</span>입니다.</p>
+      <p>이 방침을 바꾸면 이 페이지에 바뀐 내용을 올립니다.<span data-legal-omit="effectiveDate"> 시행일은 <span data-legal="effectiveDate">[시행일]</span>로 표시합니다.</span><span data-legal-omit="changeNotice"> 고지 방법은 <span data-legal="changeNotice">[변경 고지 방법]</span>입니다.</span> 현재 버전은 <span data-legal="policyVersion">draft</span>입니다.</p>
     </section>
 
     <section id="business">
       <h2>13. 사업자 정보</h2>
       <dl>
-        <div class="row"><dt>상호</dt><dd><span data-legal="businessName">[사업자 상호]</span></dd></div>
-        <div class="row"><dt>대표자</dt><dd><span data-legal="representative">[대표자]</span></dd></div>
-        <div class="row"><dt>사업자등록번호</dt><dd><span data-legal="businessRegistrationNumber">[사업자등록번호]</span></dd></div>
-        <div class="row"><dt>주소</dt><dd><span data-legal="address">[주소]</span></dd></div>
-        <div class="row"><dt>연락처</dt><dd><span data-legal="contact">[연락처]</span></dd></div>
-        <div class="row"><dt>보호책임자</dt><dd><span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span></dd></div>
+        <div class="row" data-legal-omit="businessName"><dt>상호</dt><dd><span data-legal="businessName">[사업자 상호]</span></dd></div>
+        <div class="row" data-legal-omit="representative"><dt>대표자</dt><dd><span data-legal="representative">[대표자]</span></dd></div>
+        <div class="row" data-legal-omit="businessRegistrationNumber"><dt>사업자등록번호</dt><dd><span data-legal="businessRegistrationNumber">[사업자등록번호]</span></dd></div>
+        <div class="row" data-legal-omit="address"><dt>주소</dt><dd><span data-legal="address">[주소]</span></dd></div>
+        <div class="row" data-legal-omit="contact"><dt>연락처</dt><dd><span data-legal="contact">Hoyaj4102@gmail.com</span></dd></div>
+        <div class="row" data-legal-omit="privacyOfficer"><dt>보호책임자</dt><dd><span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span></dd></div>
       </dl>
     </section>
 
@@ -254,7 +254,7 @@
     </div>
     <div data-lang-panel="en" hidden lang="en">
       <h1>Privacy Policy</h1>
-      <p class="lead">re;member is a member, renewal, and attendance app for gym owners. This draft explains how personal information is handled. Bracketed values are not confirmed. Effective date <span data-legal="effectiveDate">[시행일]</span>, version <span data-legal="policyVersion">draft</span>.</p>
+      <p class="lead">re;member is a member, renewal, and attendance app for gym owners. This draft explains how personal information is handled. Version <span data-legal="policyVersion">draft</span>.<span data-legal-omit="effectiveDate"> Effective date <span data-legal="effectiveDate">[시행일]</span>.</span></p>
       <nav class="nav-links" aria-label="Legal">
         <a href="/terms?lang=en">Terms of Service</a>
         <a href="/?lang=en">Back to login</a>
@@ -285,7 +285,7 @@
         <ul>
           <li>Member and attendance records: until the gym owner deletes that member. Deleting a member also deletes the linked attendance.</li>
           <li>The gym-owner account, gym, and subscription: until a deletion request. The app has no in-app account-delete button.</li>
-          <li>Payment records: <span data-legal="paymentRetention">[결제 기록 보유기간]</span></li>
+          <li data-legal-omit="paymentRetention">Payment records: <span data-legal="paymentRetention">[결제 기록 보유기간]</span></li>
           <li>Encrypted database backups: kept up to 30 days in a private backup store abroad (GitHub), then deleted automatically. A backup file the owner downloaded stays on that device.</li>
           <li>Signup-source values: removed from that browser’s sessionStorage after signup. Only the sanitized values linked to the account remain.</li>
           <li>Demo data: not stored on the server.</li>
@@ -294,7 +294,7 @@
 
       <section>
         <h2>4. Deletion</h2>
-        <p>Deleting a member removes that member and attendance from the database immediately. There is no trash. A deletion request for the account goes to <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span>. The operator then deletes the auth account, gym, members, attendance, and payment records. Nothing is auto-deleted on a timer except the encrypted backups.</p>
+        <p>Deleting a member removes that member and attendance from the database immediately. There is no trash. A deletion request for the account goes to <span data-legal="contact">Hoyaj4102@gmail.com</span>. The operator then deletes the auth account, gym, members, attendance, and payment records. Nothing is auto-deleted on a timer except the encrypted backups.</p>
         <p>Database backups are encrypted and kept in a private backup store abroad (GitHub). Those copies are deleted automatically after at most 30 days.</p>
       </section>
 
@@ -305,7 +305,7 @@
 
       <section>
         <h2>6. Processors</h2>
-        <p><span data-legal="businessName">[사업자 상호]</span> needs to confirm that each processor stays within the job below and does not use the data for advertising.</p>
+        <p>Each processor below is limited to the listed job and does not use the data for advertising.<span data-legal-omit="businessName"> Confirmed by <span data-legal="businessName">[사업자 상호]</span>.</span></p>
         <ul>
           <li>Supabase, Inc.: signup, sign-in, and database storage</li>
           <li>Vercel Inc.: website hosting and web analytics</li>
@@ -324,19 +324,19 @@
         <article class="transfer">
           <h3>Supabase, Inc.</h3>
           <dl>
-            <div class="row"><dt>Country</dt><dd><span data-legal="transfers.supabase.country">[이전 국가]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.supabase.country"><dt>Country</dt><dd><span data-legal="transfers.supabase.country">[이전 국가]</span></dd></div>
             <div class="row"><dt>Items</dt><dd>Gym-owner account, member name, phone, address, notes, registration, attendance, subscription and payment records, signup source</dd></div>
-            <div class="row"><dt>Timing</dt><dd><span data-legal="transfers.supabase.timing">[이전 시기]</span></dd></div>
-            <div class="row"><dt>Method</dt><dd><span data-legal="transfers.supabase.method">[이전 방법]</span></dd></div>
-            <div class="row"><dt>Retention</dt><dd><span data-legal="transfers.supabase.retention">[보유기간]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.supabase.timing"><dt>Timing</dt><dd><span data-legal="transfers.supabase.timing">[이전 시기]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.supabase.method"><dt>Method</dt><dd><span data-legal="transfers.supabase.method">[이전 방법]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.supabase.retention"><dt>Retention</dt><dd><span data-legal="transfers.supabase.retention">[보유기간]</span></dd></div>
           </dl>
         </article>
         <article class="transfer">
           <h3>GitHub, Inc.</h3>
           <dl>
-            <div class="row"><dt>Country</dt><dd>Abroad (<span data-legal="transfers.github.country">[이전 국가]</span>)</dd></div>
+            <div class="row"><dt>Country</dt><dd>Abroad<span data-legal-omit="transfers.github.country"> (<span data-legal="transfers.github.country">[이전 국가]</span>)</span></dd></div>
             <div class="row"><dt>Items</dt><dd>Encrypted database backup, which can include the gym-owner account, member name, phone, address, attendance, and subscription or payment records</dd></div>
-            <div class="row"><dt>Timing</dt><dd><span data-legal="transfers.github.timing">[이전 시기]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.github.timing"><dt>Timing</dt><dd><span data-legal="transfers.github.timing">[이전 시기]</span></dd></div>
             <div class="row"><dt>Method</dt><dd>Encrypted backup file kept in a private repository</dd></div>
             <div class="row"><dt>Retention</dt><dd>Deleted automatically after at most 30 days</dd></div>
           </dl>
@@ -344,51 +344,51 @@
         <article class="transfer">
           <h3>Vercel Inc.</h3>
           <dl>
-            <div class="row"><dt>Country</dt><dd><span data-legal="transfers.vercel.country">[이전 국가]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.vercel.country"><dt>Country</dt><dd><span data-legal="transfers.vercel.country">[이전 국가]</span></dd></div>
             <div class="row"><dt>Items</dt><dd>Connection details when a page opens, which can include the page, referrer, browser, and IP address. The member database is not moved to this company.</dd></div>
-            <div class="row"><dt>Timing</dt><dd><span data-legal="transfers.vercel.timing">[이전 시기]</span></dd></div>
-            <div class="row"><dt>Method</dt><dd><span data-legal="transfers.vercel.method">[이전 방법]</span></dd></div>
-            <div class="row"><dt>Retention</dt><dd><span data-legal="transfers.vercel.retention">[보유기간]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.vercel.timing"><dt>Timing</dt><dd><span data-legal="transfers.vercel.timing">[이전 시기]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.vercel.method"><dt>Method</dt><dd><span data-legal="transfers.vercel.method">[이전 방법]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.vercel.retention"><dt>Retention</dt><dd><span data-legal="transfers.vercel.retention">[보유기간]</span></dd></div>
           </dl>
         </article>
         <article class="transfer">
           <h3>Functional Software, Inc. (Sentry)</h3>
           <dl>
-            <div class="row"><dt>Country</dt><dd><span data-legal="transfers.sentry.country">[이전 국가]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.sentry.country"><dt>Country</dt><dd><span data-legal="transfers.sentry.country">[이전 국가]</span></dd></div>
             <div class="row"><dt>Items</dt><dd>Error and performance diagnostics and an in-tab identifier. Email, phone, password, card number, and billing key are masked before sending. IP addresses are scrubbed.</dd></div>
-            <div class="row"><dt>Timing</dt><dd><span data-legal="transfers.sentry.timing">[이전 시기]</span></dd></div>
-            <div class="row"><dt>Method</dt><dd><span data-legal="transfers.sentry.method">[이전 방법]</span></dd></div>
-            <div class="row"><dt>Retention</dt><dd><span data-legal="transfers.sentry.retention">[보유기간]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.sentry.timing"><dt>Timing</dt><dd><span data-legal="transfers.sentry.timing">[이전 시기]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.sentry.method"><dt>Method</dt><dd><span data-legal="transfers.sentry.method">[이전 방법]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.sentry.retention"><dt>Retention</dt><dd><span data-legal="transfers.sentry.retention">[보유기간]</span></dd></div>
           </dl>
         </article>
         <article class="transfer">
           <h3>Google LLC</h3>
           <dl>
-            <div class="row"><dt>Country</dt><dd><span data-legal="transfers.googleFonts.country">[이전 국가]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.googleFonts.country"><dt>Country</dt><dd><span data-legal="transfers.googleFonts.country">[이전 국가]</span></dd></div>
             <div class="row"><dt>Items</dt><dd>Connection details such as an IP address when a font file is loaded</dd></div>
-            <div class="row"><dt>Timing</dt><dd><span data-legal="transfers.googleFonts.timing">[이전 시기]</span></dd></div>
-            <div class="row"><dt>Method</dt><dd><span data-legal="transfers.googleFonts.method">[이전 방법]</span></dd></div>
-            <div class="row"><dt>Retention</dt><dd><span data-legal="transfers.googleFonts.retention">[보유기간]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.googleFonts.timing"><dt>Timing</dt><dd><span data-legal="transfers.googleFonts.timing">[이전 시기]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.googleFonts.method"><dt>Method</dt><dd><span data-legal="transfers.googleFonts.method">[이전 방법]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.googleFonts.retention"><dt>Retention</dt><dd><span data-legal="transfers.googleFonts.retention">[보유기간]</span></dd></div>
           </dl>
         </article>
         <article class="transfer">
           <h3>jsDelivr</h3>
           <dl>
-            <div class="row"><dt>Country</dt><dd><span data-legal="transfers.jsdelivr.country">[이전 국가]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.jsdelivr.country"><dt>Country</dt><dd><span data-legal="transfers.jsdelivr.country">[이전 국가]</span></dd></div>
             <div class="row"><dt>Items</dt><dd>Connection details such as an IP address when an app library file is loaded</dd></div>
-            <div class="row"><dt>Timing</dt><dd><span data-legal="transfers.jsdelivr.timing">[이전 시기]</span></dd></div>
-            <div class="row"><dt>Method</dt><dd><span data-legal="transfers.jsdelivr.method">[이전 방법]</span></dd></div>
-            <div class="row"><dt>Retention</dt><dd><span data-legal="transfers.jsdelivr.retention">[보유기간]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.jsdelivr.timing"><dt>Timing</dt><dd><span data-legal="transfers.jsdelivr.timing">[이전 시기]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.jsdelivr.method"><dt>Method</dt><dd><span data-legal="transfers.jsdelivr.method">[이전 방법]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.jsdelivr.retention"><dt>Retention</dt><dd><span data-legal="transfers.jsdelivr.retention">[보유기간]</span></dd></div>
           </dl>
         </article>
         <article class="transfer">
           <h3>Toss Payments</h3>
           <dl>
-            <div class="row"><dt>Country</dt><dd><span data-legal="transfers.toss.country">[이전 국가]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.toss.country"><dt>Country</dt><dd><span data-legal="transfers.toss.country">[이전 국가]</span></dd></div>
             <div class="row"><dt>Items</dt><dd>Gym-owner email, gym name, amount, order information, and billing key. Member name, phone, and address are not included.</dd></div>
-            <div class="row"><dt>Timing</dt><dd><span data-legal="transfers.toss.timing">[이전 시기]</span></dd></div>
-            <div class="row"><dt>Method</dt><dd><span data-legal="transfers.toss.method">[이전 방법]</span></dd></div>
-            <div class="row"><dt>Retention</dt><dd><span data-legal="transfers.toss.retention">[보유기간]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.toss.timing"><dt>Timing</dt><dd><span data-legal="transfers.toss.timing">[이전 시기]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.toss.method"><dt>Method</dt><dd><span data-legal="transfers.toss.method">[이전 방법]</span></dd></div>
+            <div class="row" data-legal-omit="transfers.toss.retention"><dt>Retention</dt><dd><span data-legal="transfers.toss.retention">[보유기간]</span></dd></div>
           </dl>
         </article>
       </section>
@@ -398,7 +398,7 @@
         <p>A person can ask to access, correct, delete, or stop processing of their information, or to withdraw consent. A legal representative can make the same request.</p>
         <ul>
           <li>Member records the gym owner entered: the owner can edit or delete them in the app.</li>
-          <li>The gym-owner account, consents, and payment records: ask <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span>.</li>
+          <li>The gym-owner account, consents, and payment records: ask <span data-legal="contact">Hoyaj4102@gmail.com</span>.<span data-legal-omit="privacyOfficer"> Privacy officer <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span>.</span></li>
         </ul>
         <p>Withdrawing a required signup consent makes it impractical to keep the account. Processing that already happened keeps its basis up to the withdrawal. A gym member asks their gym, not this app, to exercise rights about records the gym entered. The account holder is a gym operator.</p>
       </section>
@@ -418,9 +418,9 @@
 
       <section>
         <h2>10. Privacy contact</h2>
-        <p>Privacy officer: <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span></p>
-        <p>Contact: <span data-legal="contact">[연락처]</span></p>
-        <p>No credit card is required for the Free plan. Through December 31, 2026 (Korea Standard Time) there is no member limit. From January 1, 2027 the Free plan stays free for up to 20 members. Paid plans for more than 20 members are currently available in Korea only. An early overseas beta gym that needs more than 20 members can contact <span data-legal="contact">[연락처]</span> to have that limit lifted for free.</p>
+        <p data-legal-omit="privacyOfficer">Privacy officer: <span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span></p>
+        <p>Contact: <span data-legal="contact">Hoyaj4102@gmail.com</span></p>
+        <p>Re;Member is currently free for every gym, with no member limit and no credit card. We will give advance notice before any change to this.</p>
       </section>
 
       <section>
@@ -438,18 +438,18 @@
 
       <section>
         <h2>12. Changes</h2>
-        <p>Updates to this policy are posted on this page. The effective date is shown as <span data-legal="effectiveDate">[시행일]</span>. How a change is announced: <span data-legal="changeNotice">[변경 고지 방법]</span>. The current version is <span data-legal="policyVersion">draft</span>.</p>
+        <p>Updates to this policy are posted on this page.<span data-legal-omit="effectiveDate"> The effective date is <span data-legal="effectiveDate">[시행일]</span>.</span><span data-legal-omit="changeNotice"> How a change is announced: <span data-legal="changeNotice">[변경 고지 방법]</span>.</span> The current version is <span data-legal="policyVersion">draft</span>.</p>
       </section>
 
       <section>
         <h2>13. Business details</h2>
         <dl>
-          <div class="row"><dt>Business name</dt><dd><span data-legal="businessName">[사업자 상호]</span></dd></div>
-          <div class="row"><dt>Representative</dt><dd><span data-legal="representative">[대표자]</span></dd></div>
-          <div class="row"><dt>Registration no.</dt><dd><span data-legal="businessRegistrationNumber">[사업자등록번호]</span></dd></div>
-          <div class="row"><dt>Address</dt><dd><span data-legal="address">[주소]</span></dd></div>
-          <div class="row"><dt>Contact</dt><dd><span data-legal="contact">[연락처]</span></dd></div>
-          <div class="row"><dt>Privacy officer</dt><dd><span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span></dd></div>
+          <div class="row" data-legal-omit="businessName"><dt>Business name</dt><dd><span data-legal="businessName">[사업자 상호]</span></dd></div>
+          <div class="row" data-legal-omit="representative"><dt>Representative</dt><dd><span data-legal="representative">[대표자]</span></dd></div>
+          <div class="row" data-legal-omit="businessRegistrationNumber"><dt>Registration no.</dt><dd><span data-legal="businessRegistrationNumber">[사업자등록번호]</span></dd></div>
+          <div class="row" data-legal-omit="address"><dt>Address</dt><dd><span data-legal="address">[주소]</span></dd></div>
+          <div class="row" data-legal-omit="contact"><dt>Contact</dt><dd><span data-legal="contact">Hoyaj4102@gmail.com</span></dd></div>
+          <div class="row" data-legal-omit="privacyOfficer"><dt>Privacy officer</dt><dd><span data-legal="privacyOfficer">[개인정보 보호책임자 성명·연락처]</span></dd></div>
         </dl>
       </section>
 

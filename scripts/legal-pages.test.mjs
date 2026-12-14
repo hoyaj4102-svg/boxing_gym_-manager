@@ -12,7 +12,6 @@ const vercel = JSON.parse(readFileSync('vercel.json', 'utf8'));
 const PLACEHOLDERS = [
   '[사업자 상호]',
   '[대표자]',
-  '[연락처]',
   '[주소]',
   '[시행일]',
   '[개인정보 보호책임자 성명·연락처]',
@@ -35,7 +34,8 @@ test('privacy and terms drafts use placeholders and cover the service', () => {
     for (const placeholder of PLACEHOLDERS) {
       assert.equal(html.includes(placeholder), true, placeholder);
     }
-    assert.equal(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(html), false);
+    const emails = html.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || [];
+    assert.deepEqual([...new Set(emails)], ['Hoyaj4102@gmail.com']);
     assert.equal(/\b\d{1,5}\s+[A-Z][a-z]+ (Street|St|Ave|Road|Rd)\b/.test(html), false);
   }
 
@@ -49,14 +49,15 @@ test('privacy and terms drafts use placeholders and cover the service', () => {
   assert.match(privacy, /encrypted/i);
   assert.match(privacy, /no credit card/i);
   assert.match(privacy, /delet/i);
-  assert.match(privacy, /December 31, 2026/);
-  assert.match(privacy, /20 members/);
+  assert.match(privacy, /currently free/i);
+  assert.equal(privacy.includes('December 31, 2026'), false);
+  assert.equal(privacy.includes('20 members'), false);
 
-  assert.match(terms, /Free plan/i);
+  assert.match(terms, /currently free/i);
+  assert.match(terms, /advance notice/i);
   assert.match(terms, /no credit card/i);
-  assert.match(terms, /December 31, 2026/);
-  assert.match(terms, /20 members/);
-  assert.match(terms, /Korea only/i);
+  assert.equal(terms.includes('December 31, 2026'), false);
+  assert.equal(terms.includes('20 members'), false);
   assert.match(terms, /Supabase/);
   assert.match(terms, /Vercel/);
   assert.match(terms, /Sentry/);
@@ -98,22 +99,20 @@ test('English billing copy states the free plan and drops won and Toss prices', 
     assert.equal(typeof en[key], 'string', key);
     assert.doesNotMatch(en[key], /₩|Toss|KRW|10,000|원/, key);
   }
-  assert.match(en.authFreeNote, /Dec 31, 2026/);
-  assert.match(en.authFreeNote, /20 members/);
-  assert.match(en.authFreeNote, /no credit card required/i);
-  assert.match(en.authFreeNote, /lifted for free/);
-  assert.equal(en.authFreeNote.includes('@'), false);
-  assert.match(en.billingSubtitle, /20 members/);
-  assert.match(en.billingSubtitle, /no credit card/i);
-  assert.match(en.billingSubtitle, /lift that limit for free/);
-  assert.match(en.billingNoteDefault, /Korea only/);
+  assert.match(en.authFreeNote, /Currently free, with no member limit/);
+  assert.match(en.authFreeNote, /advance notice/);
+  assert.equal(en.authFreeNote.includes('20'), false);
+  assert.equal(en.authFreeNote.includes('Dec 31'), false);
+  assert.match(en.billingSubtitle, /Currently free, with no member limit/);
+  assert.equal(en.billingSubtitle.includes('20'), false);
+  assert.match(en.billingNoteDefault, /advance notice/);
   assert.match(en.billingNoteDefault, /no credit card/i);
-  assert.match(en.billingNoteDefault, /lifted for free/);
   assert.match(en.demoBanner, /no credit card/i);
-  assert.equal(ko.billingSubtitle, 'Free 20명 · Pro 월간 구독 (토스)');
-  assert.equal(ko.billingSubtitlePromo, '2026년 12월 31일까지 회원 수 제한 없이 무료');
-  assert.match(ko.billingNoteDefault, /10,000원/);
-  assert.match(ko.authFreeNote, /2026년 12월 31일까지 회원 수 제한 없이 무료/);
+  assert.equal(ko.billingSubtitle, '지금은 회원 수 제한 없이 무료입니다.');
+  assert.equal(ko.billingSubtitlePromo, '지금은 회원 수 제한 없이 무료입니다.');
+  assert.equal(ko.billingNoteDefault, '지금은 회원 수 제한 없이 무료입니다. 바뀌기 전에 미리 알려 드립니다. 카드는 필요하지 않습니다.');
+  assert.equal(ko.billingNoteDefault.includes('10,000'), false);
+  assert.equal(ko.authFreeNote, '지금은 회원 수 제한 없이 무료입니다. 바뀌기 전에 미리 알려 드립니다.');
   assert.equal(ko.privacyLink, '개인정보');
   assert.equal(ko.termsLink, '이용약관');
   assert.equal(en.privacyLink, 'Privacy');
