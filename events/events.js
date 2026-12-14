@@ -14,6 +14,8 @@
     if (disabledPanel) disabledPanel.hidden = true;
     if (gate) gate.hidden = true;
     if (app) app.hidden = false;
+    var header = byId('eventsAppHeader');
+    if (header) header.hidden = false;
     var banner = byId('eventsDemoBanner');
     if (banner) banner.hidden = false;
     byId('eventFormTitle').textContent = '행사 만들기';

@@ -50,7 +50,7 @@ function bootCoach(hostname, search) {
       getElementById(id) {
         if (!elements[id]) {
           const el = make(id);
-          if (id === 'eventsApp' || id === 'eventsGate' || id === 'eventsDemoBanner' || id === 'registrationPanel') {
+          if (id === 'eventsApp' || id === 'eventsGate' || id === 'eventsDemoBanner' || id === 'registrationPanel' || id === 'eventsAppHeader') {
             el.hidden = true;
           }
           elements[id] = el;
@@ -80,6 +80,7 @@ test('the coach preview fills a fake form and does not call the network', () => 
   const preview = bootCoach(PREVIEW, '?demo=1');
   assert.equal(preview.fetches, 0);
   assert.equal(preview.elements.eventsDemoBanner.hidden, false);
+  assert.equal(preview.elements.eventsAppHeader.hidden, false);
   assert.equal(preview.elements.eventTitle.value, '예시 행사');
   assert.equal(preview.elements.eventAccount.value, '예시은행 000-0000-0000 (예시)');
   assert.equal(preview.elements.eventSave.disabled, true);
@@ -95,7 +96,59 @@ test('the coach preview fills a fake form and does not call the network', () => 
   assert.equal(production.fetches, 0);
   assert.equal(production.elements.eventsDisabled.hidden, false);
   assert.equal(production.elements.eventsApp.hidden, true);
+  assert.equal(production.elements.eventsAppHeader, undefined);
   assert.equal(production.elements.eventSave, undefined);
+});
+
+test('the dashboard event card is visible only in the preview demo', () => {
+  const page = readFileSync('index.html', 'utf8');
+  assert.match(page, /id="eventsDashboardCard"[^>]*hidden/);
+  assert.match(page, /행사 안내·신청/);
+  const handler = page.slice(page.indexOf('function selectDashboardList'), page.indexOf('function showDeferredPanel'));
+  assert.match(handler, /key === 'events'/);
+  assert.match(handler, /RememberEventDemo\.allows\(location\.hostname, location\.search\)/);
+  assert.match(handler, /location\.assign\('\/events\/\?demo=1'\)/);
+  assert.equal(handler.includes('fetch('), false);
+
+  function boot(hostname, search) {
+    const card = { id: 'eventsDashboardCard', hidden: true };
+    const link = { id: 'eventsMenuLink', hidden: true };
+    const sandbox = {
+      document: {
+        readyState: 'complete',
+        getElementById(id) {
+          if (id === 'eventsDashboardCard') return card;
+          if (id === 'eventsMenuLink') return link;
+          return null;
+        },
+        addEventListener() {},
+      },
+      location: { hostname, search },
+      console,
+    };
+    sandbox.window = sandbox;
+    vm.runInNewContext(`${readFileSync('js/event-demo.js', 'utf8')}\n${readFileSync('js/events-config.js', 'utf8')}`, sandbox);
+    return { card, link };
+  }
+
+  const preview = boot(PREVIEW, '?demo=1');
+  assert.equal(preview.card.hidden, false);
+  assert.equal(preview.link.hidden, true);
+  assert.equal(boot(PREVIEW, '').card.hidden, true);
+  assert.equal(boot('boxing-gym-manager.vercel.app', '?demo=1').card.hidden, true);
+  assert.equal(boot('remember-gym.vercel.app', '?demo=1').card.hidden, true);
+  assert.equal(boot('remembergym.com', '?demo=1').card.hidden, true);
+  assert.equal(boot('www.remembergym.com', '?demo=1').card.hidden, true);
+  assert.equal(boot('localhost', '?demo=1').card.hidden, true);
+});
+
+test('the event demo page links back to the app demo and the public preview', () => {
+  const html = readFileSync('events/index.html', 'utf8');
+  assert.match(html, /id="eventsDemoBack"[^>]*href="\/\?demo=1"/);
+  assert.match(html, /대시보드로 돌아가기/);
+  assert.match(html, /id="eventsDemoPreview"[^>]*href="\/e\/demo\?demo=1"/);
+  assert.match(html, /회원에게 보낼 링크 미리보기/);
+  assert.match(html, /class="brand-wordmark"/);
 });
 
 test('demo is requested only by the exact demo=1 flag on a preview host', () => {
