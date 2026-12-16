@@ -54,7 +54,21 @@ const addedKeys = [
   'serviceProfileMissing',
   'serviceGymMissing',
   'serviceNotConfigured',
-  'serviceLoginRequired'
+  'serviceLoginRequired',
+  'privacyPolicyLink',
+  'termsLink',
+  'legalNavLabel',
+  'consentHeading',
+  'consentRequiredMark',
+  'consentTermsLabel',
+  'consentTermsLink',
+  'consentPrivacyLabel',
+  'consentPrivacyLink',
+  'consentPrivacySummary',
+  'consentTransferLabel',
+  'consentTransferLink',
+  'consentTransferSummary',
+  'consentRequiredError'
 ];
 
 test('every locale has the newly translated keys', () => {
@@ -142,6 +156,37 @@ test('phone placeholders follow the language', () => {
   assert.match(page, /id="authGymPhone"[^>]*data-i18n-placeholder="authPhonePlaceholder"/);
   assert.match(page, /id="phone"[^>]*data-i18n-placeholder="phonePlaceholder"/);
   assert.match(page, /id="editPhone"[^>]*data-i18n-placeholder="phonePlaceholder"/);
+});
+
+test('signup consent strings exist in every language', () => {
+  const consentKeys = addedKeys.filter((key) => key.startsWith('consent') || key.endsWith('Link') || key === 'legalNavLabel');
+  for (const language of Object.keys(dictionaries)) {
+    for (const key of consentKeys) {
+      const value = dictionaries[language][key];
+      assert.equal(typeof value, 'string', `${language}.${key}`);
+      assert.notEqual(value, '', `${language}.${key}`);
+      if (language !== 'ko') assert.doesNotMatch(value, /[가-힣]/, `${language}.${key}`);
+    }
+  }
+  assert.equal(dictionaries.ko.privacyPolicyLink, '개인정보처리방침');
+  assert.equal(dictionaries.ko.termsLink, '이용약관');
+  assert.match(dictionaries.ko.consentPrivacySummary, /삭제 요청 시까지/);
+  assert.match(dictionaries.ko.consentPrivacySummary, /거부하면 계정을 만들 수 없습니다/);
+  assert.match(dictionaries.ko.consentTransferSummary, /Google Fonts/);
+  assert.match(dictionaries.ko.consentTransferSummary, /jsDelivr/);
+  assert.match(dictionaries.ko.consentTransferSummary, /백업 가동 확인 후 표기/);
+  assert.match(dictionaries.ko.consentTransferSummary, /국외 이전/);
+  assert.equal(dictionaries.ko.consentTransferSummary.includes('자동 삭제됩니다.'), false);
+  assert.match(dictionaries.en.consentTransferSummary, /Google Fonts/);
+  assert.match(dictionaries.en.consentTransferSummary, /jsDelivr/);
+  assert.match(dictionaries.en.consentPrivacySummary, /until you request deletion/);
+  assert.match(dictionaries.en.consentTransferSummary, /GitHub/);
+  assert.match(dictionaries.en.consentTermsLabel, /Terms of Service/);
+  assert.match(page, /id="consentTerms"/);
+  assert.match(page, /id="consentPrivacy"/);
+  assert.match(page, /id="consentTransfer"/);
+  assert.match(page, /data-i18n="consentPrivacySummary"/);
+  assert.match(page, /data-i18n="privacyPolicyLink"/);
 });
 
 test('dashboard hints and install steps are translated through keys', () => {
