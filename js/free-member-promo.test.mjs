@@ -83,3 +83,21 @@ test('Korean and English free copy does not state a member cap or an end date', 
   assert.match(html, /showsOwnerCancel/);
   assert.equal(html.includes('resumeSubscription('), false);
 });
+
+test('paid payment history and subscription/refund policy sections are hidden while every gym is free', () => {
+  assert.match(html, /<div class="payment-history" id="paymentHistorySection" hidden>/);
+  assert.match(html, /<div class="billing-policy" id="billingPolicySection" hidden>/);
+  assert.match(html, /\.payment-history\[hidden\],\s*\.billing-policy\[hidden\] \{\s*display: none !important;/);
+  // Payment logic stays in the page, only the display is hidden.
+  assert.match(html, /async function refreshPaymentHistory\(\)/);
+  assert.match(html, /async function handleCancelSubscription\(\)/);
+  assert.match(html, /data-i18n="billingPolicyRefund1"/);
+});
+
+test('the pricing note fallback no longer shows the old monthly auto-pay price', () => {
+  const note = html.match(/id="billingNote"[^>]*>([^<]*)</);
+  assert.ok(note, 'billingNote element');
+  assert.equal(note[1].includes('10,000'), false);
+  assert.match(note[1], /지금은 회원 수 제한 없이 무료입니다/);
+  assert.equal(html.includes('월 10,000원 자동결제입니다. 해지해도'), false);
+});
