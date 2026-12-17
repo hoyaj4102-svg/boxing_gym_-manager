@@ -60,6 +60,142 @@
     }
   }
 
+  function capacityParts(count, max) {
+    var status = capacityStatus(count, max);
+    if (!status.text) return { text: '', percent: 0, full: false, signed: 0, cap: 0, remaining: 0, split: false };
+    var signed = Math.floor(Number(count));
+    var cap = Math.floor(Number(max));
+    if (!isFinite(signed) || signed < 0) signed = 0;
+    return {
+      text: status.text,
+      percent: status.percent,
+      full: status.full,
+      signed: signed,
+      cap: cap,
+      remaining: Math.max(0, cap - signed),
+      split: !status.full
+    };
+  }
+
+  function createCountPoller(options) {
+    var settings = options || {};
+    var intervalMs = settings.intervalMs > 0 ? settings.intervalMs : 30000;
+    var doc = settings.doc || (typeof document !== 'undefined' ? document : null);
+    var schedule = settings.setTimeout || function (fn, ms) { return setTimeout(fn, ms); };
+    var cancel = settings.clearTimeout || function (id) { return clearTimeout(id); };
+    var fetchEvent = settings.fetchEvent;
+    var apply = settings.apply || function () {};
+    var timer = null;
+    var inFlight = false;
+    var rerun = false;
+    var started = false;
+
+    function isHidden() {
+      return !!doc && doc.hidden === true;
+    }
+
+    function clearTimer() {
+      if (timer !== null) {
+        cancel(timer);
+        timer = null;
+      }
+    }
+
+    function arm() {
+      clearTimer();
+      if (!started || isHidden()) return;
+      timer = schedule(function () {
+        timer = null;
+        refresh();
+      }, intervalMs);
+    }
+
+    function refresh(force) {
+      if (!started) return Promise.resolve(false);
+      if (isHidden() && force !== true) {
+        clearTimer();
+        return Promise.resolve(false);
+      }
+      if (inFlight) {
+        if (force === true) rerun = true;
+        return Promise.resolve(false);
+      }
+      inFlight = true;
+      var request;
+      try {
+        request = Promise.resolve(fetchEvent());
+      } catch (error) {
+        request = Promise.reject(error);
+      }
+      return request.then(function (event) {
+        if (event && typeof event === 'object' && !Array.isArray(event)) apply(event);
+        return !!event;
+      }, function () {
+        return false;
+      }).then(function (ok) {
+        inFlight = false;
+        if (rerun) {
+          rerun = false;
+          refresh(true);
+        }
+        arm();
+        return ok;
+      });
+    }
+
+    function onVisibility() {
+      if (isHidden()) {
+        clearTimer();
+        return;
+      }
+      refresh();
+    }
+
+    function start() {
+      if (started || typeof fetchEvent !== 'function') return;
+      started = true;
+      if (doc && typeof doc.addEventListener === 'function') {
+        doc.addEventListener('visibilitychange', onVisibility);
+      }
+      arm();
+    }
+
+    function stop() {
+      started = false;
+      rerun = false;
+      clearTimer();
+      if (doc && typeof doc.removeEventListener === 'function') {
+        doc.removeEventListener('visibilitychange', onVisibility);
+      }
+    }
+
+    return {
+      start: start,
+      stop: stop,
+      refresh: refresh,
+      refreshNow: function () { return refresh(true); },
+      isBusy: function () { return inFlight; }
+    };
+  }
+
+  function publicEventRequest(config) {
+    var page = config || {};
+    if (!page.supabaseUrl || !page.anonKey || !page.slug) return null;
+    return {
+      url: String(page.supabaseUrl).replace(/\/$/, '') + '/rest/v1/rpc/get_public_event',
+      init: {
+        method: 'POST',
+        cache: 'no-store',
+        headers: {
+          apikey: page.anonKey,
+          authorization: 'Bearer ' + page.anonKey,
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({ p_slug: page.slug })
+      }
+    };
+  }
+
   function shareMemberLink(options) {
     var settings = options || {};
     var link = memberDemoLink(settings.origin, settings.hostname);
@@ -150,6 +286,9 @@
     allows: allows,
     capacityStatus: capacityStatus,
     capacityLine: capacityLine,
+    capacityParts: capacityParts,
+    createCountPoller: createCountPoller,
+    publicEventRequest: publicEventRequest,
     memberDemoLink: memberDemoLink,
     shareMemberLink: shareMemberLink
   };

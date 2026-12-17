@@ -76,7 +76,7 @@ test('preview demo renders fake screens without a network call', async () => {
   assert.match(notice.body, /정원 30명 중 12명 신청/);
   assert.match(notice.body, /aria-valuenow="40"/);
   assert.match(notice.body, /width:40%/);
-  assert.match(notice.body, /\.desc:not\(:empty\) \{ margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var\(--line\); \}/);
+  assert.match(notice.body, /\.desc:not\(:empty\) \{ margin: 0 0 6px; padding-bottom: 14px; border-bottom: 1px solid var\(--soft\); \}/);
   assert.match(notice.body, /safe-area-inset-bottom/);
   assert.equal(/\.badge \{[^}]*position:\s*fixed/.test(notice.body), false);
   assert.match(done.body, /정원 30명 중 12명 신청/);
@@ -180,7 +180,7 @@ test('the public notice escapes text, sets preview tags, and hides the bank acco
   assert.match(result.body, /정원 500명 중 2명 신청/);
   assert.equal(result.body.includes('신청 2 / 500'), false);
   assert.match(result.body, /Re;Member 행사 안내문\(체험판\)/);
-  assert.match(result.body, /\.desc:not\(:empty\) \{ margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var\(--line\); \}/);
+  assert.match(result.body, /\.desc:not\(:empty\) \{ margin: 0 0 6px; padding-bottom: 14px; border-bottom: 1px solid var\(--soft\); \}/);
   assert.equal(/\.badge \{[^}]*position:\s*fixed/.test(result.body), false);
   assert.match(result.body, new RegExp(escapeHtml(page.NOTE_GUIDANCE).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.match(result.body, new RegExp(escapeHtml(page.UNDER14_COPY).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
@@ -261,4 +261,49 @@ test('the consent version is one label aligned with the privacy policy draft', (
   assert.equal(page.SHOW_BACKUP_RETENTION, false);
   assert.equal(page.CONSENT_OVERSEAS.includes('국외 이전'), true);
   assert.equal(page.CONSENT_REFUSAL.includes('거부하면 신청할 수 없습니다'), true);
+});
+
+test('the public page carries the capacity refresh hooks and polls the anon read every 30 seconds', async () => {
+  const result = await page.handleEventPage({
+    method: 'GET',
+    query: { slug: SLUG },
+  }, {
+    env: enabledEnv(),
+    fetch: async () => ({
+      ok: true,
+      json: async () => ({
+        title: '행사',
+        description: '',
+        max_participants: 30,
+        registration_count: 12,
+        registration_open: true,
+        status: 'open',
+      }),
+    }),
+  });
+  assert.equal(result.status, 200);
+  assert.match(result.body, /id="capacityBox" data-capacity="30" data-count="12"/);
+  assert.match(result.body, /정원 30명 중 <strong id="capacityCount">12<\/strong>명 신청/);
+  assert.match(result.body, /id="capacityTrack"/);
+  assert.match(result.body, /id="capacityBar"/);
+  assert.match(result.body, /남은 자리 18명/);
+  assert.match(result.body, /<script src="\/js\/event-demo\.js"><\/script>/);
+  assert.match(result.body, /intervalMs: 30000/);
+  assert.match(result.body, /rpc\/get_public_event|publicEventRequest/);
+  assert.match(result.body, /EVENT_CAPACITY\.refreshNow\(\)/);
+  assert.equal(result.body.includes('service-role-key'), false);
+  assert.equal(result.headers['Cache-Control'], 'no-store');
+});
+
+test('the preview demo page updates its fake count locally and never fetches', async () => {
+  const notice = await page.handleEventPage({
+    method: 'GET',
+    query: { slug: 'demo', demo: '1' },
+    headers: { host: 'boxing-gym-manager-git-cursor-de-2ee628-hoyaj4102-svgs-projects.vercel.app' },
+  }, { env: { EVENTS_ENABLED: 'false' }, fetch: async () => { throw new Error('no network'); } });
+  assert.equal(notice.status, 200);
+  assert.match(notice.body, /id="capacityBox" data-capacity="30" data-count="12"/);
+  assert.match(notice.body, /var mode = "demo"/);
+  assert.equal(notice.body.includes('intervalMs'), false);
+  assert.equal(notice.body.includes('fetch('), false);
 });

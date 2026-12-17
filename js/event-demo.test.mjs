@@ -209,3 +209,159 @@ test('demo is requested only by the exact demo=1 flag on a preview host', () => 
   assert.equal(demo.allows('remembergym.com', '?demo=1'), false);
   assert.equal(demo.queryFlag('?demo=1&done=1', 'done'), '1');
 });
+
+// DEC-214: public capacity auto-refresh
+function fakeClock() {
+  let nextId = 1;
+  const timers = new Map();
+  return {
+    setTimeout(fn, ms) {
+      const id = nextId++;
+      timers.set(id, { fn, ms });
+      return id;
+    },
+    clearTimeout(id) {
+      timers.delete(id);
+    },
+    pending() {
+      return [...timers.values()];
+    },
+    fire() {
+      const entries = [...timers.entries()];
+      timers.clear();
+      entries.forEach(([, timer]) => timer.fn());
+    },
+  };
+}
+
+function fakeDoc(hidden) {
+  const listeners = new Set();
+  return {
+    hidden,
+    addEventListener(name, fn) { if (name === 'visibilitychange') listeners.add(fn); },
+    removeEventListener(name, fn) { listeners.delete(fn); },
+    setHidden(value) {
+      this.hidden = value;
+      listeners.forEach((fn) => fn());
+    },
+  };
+}
+
+const flush = () => new Promise((resolve) => setImmediate(resolve));
+
+test('capacity parts keep the count wording and expose remaining seats', () => {
+  assert.deepEqual(
+    { ...demo.capacityParts(12, 30) },
+    { text: '정원 30명 중 12명 신청', percent: 40, full: false, signed: 12, cap: 30, remaining: 18, split: true },
+  );
+  assert.equal(demo.capacityParts(30, 30).split, false);
+  assert.equal(demo.capacityParts(30, 30).remaining, 0);
+  assert.equal(demo.capacityParts(1, 0).text, '');
+});
+
+test('the public count request reuses the anon get_public_event read without caching', () => {
+  const request = demo.publicEventRequest({ supabaseUrl: 'https://example.supabase.co/', anonKey: 'anon-key', slug: 'abc' });
+  assert.equal(request.url, 'https://example.supabase.co/rest/v1/rpc/get_public_event');
+  assert.equal(request.init.method, 'POST');
+  assert.equal(request.init.cache, 'no-store');
+  assert.equal(request.init.body, JSON.stringify({ p_slug: 'abc' }));
+  assert.equal(request.init.headers.apikey, 'anon-key');
+  assert.equal(demo.publicEventRequest({ anonKey: 'anon-key', slug: 'abc' }), null);
+});
+
+test('the count poller refreshes every 30 seconds', async () => {
+  const clock = fakeClock();
+  let calls = 0;
+  const applied = [];
+  const poller = demo.createCountPoller({
+    doc: fakeDoc(false),
+    setTimeout: clock.setTimeout,
+    clearTimeout: clock.clearTimeout,
+    fetchEvent: async () => { calls += 1; return { registration_count: calls, max_participants: 30 }; },
+    apply: (event) => applied.push(event.registration_count),
+  });
+  poller.start();
+  assert.equal(calls, 0);
+  assert.equal(clock.pending().length, 1);
+  assert.equal(clock.pending()[0].ms, 30000);
+  clock.fire();
+  await flush();
+  assert.equal(calls, 1);
+  assert.deepEqual(applied, [1]);
+  assert.equal(clock.pending()[0].ms, 30000);
+  clock.fire();
+  await flush();
+  assert.equal(calls, 2);
+  poller.stop();
+  assert.equal(clock.pending().length, 0);
+});
+
+test('the count poller pauses while hidden and refreshes once when visible again', async () => {
+  const clock = fakeClock();
+  const doc = fakeDoc(false);
+  let calls = 0;
+  const poller = demo.createCountPoller({
+    doc,
+    setTimeout: clock.setTimeout,
+    clearTimeout: clock.clearTimeout,
+    fetchEvent: async () => { calls += 1; return { registration_count: 1 }; },
+  });
+  poller.start();
+  doc.setHidden(true);
+  assert.equal(clock.pending().length, 0);
+  clock.fire();
+  await flush();
+  assert.equal(calls, 0);
+  doc.setHidden(false);
+  await flush();
+  assert.equal(calls, 1);
+  assert.equal(clock.pending().length, 1);
+});
+
+test('the count poller never overlaps requests and re-reads after a forced refresh', async () => {
+  const clock = fakeClock();
+  let calls = 0;
+  const resolvers = [];
+  const poller = demo.createCountPoller({
+    doc: fakeDoc(false),
+    setTimeout: clock.setTimeout,
+    clearTimeout: clock.clearTimeout,
+    fetchEvent: () => {
+      calls += 1;
+      return new Promise((resolve) => resolvers.push(resolve));
+    },
+  });
+  poller.start();
+  const first = poller.refreshNow();
+  assert.equal(calls, 1);
+  await poller.refreshNow();
+  assert.equal(calls, 1);
+  assert.equal(poller.isBusy(), true);
+  resolvers.shift()({ registration_count: 1 });
+  await first;
+  await flush();
+  await flush();
+  assert.equal(calls, 2);
+  resolvers.shift()({ registration_count: 2 });
+  await flush();
+  await flush();
+  assert.equal(poller.isBusy(), false);
+  assert.equal(clock.pending().length, 1);
+});
+
+test('a failed count read keeps the last value and schedules the next refresh', async () => {
+  const clock = fakeClock();
+  let applied = 0;
+  const poller = demo.createCountPoller({
+    doc: fakeDoc(false),
+    setTimeout: clock.setTimeout,
+    clearTimeout: clock.clearTimeout,
+    fetchEvent: async () => { throw new Error('offline'); },
+    apply: () => { applied += 1; },
+  });
+  poller.start();
+  clock.fire();
+  await flush();
+  assert.equal(applied, 0);
+  assert.equal(clock.pending().length, 1);
+});

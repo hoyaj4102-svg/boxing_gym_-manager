@@ -249,6 +249,68 @@
       font-size: .72rem;
     }
 
+    #eventsDashboardCard.stat-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #8f2424;
+      border-color: #d4c4ae;
+      background:
+        linear-gradient(#fffaf3, #fffaf3) padding-box,
+        linear-gradient(160deg, #fffaf3, #f6ecdc) border-box;
+      box-shadow: 0 10px 28px rgba(60, 40, 10, .16);
+    }
+
+    #eventsDashboardCard::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: #8f2424;
+    }
+
+    #eventsDashboardCard::after {
+      background: #8f2424;
+      opacity: .06;
+    }
+
+    #eventsDashboardCard .event-card-kicker {
+      margin-bottom: auto;
+      color: #8f2424;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .22em;
+    }
+
+    #eventsDashboardCard .label {
+      margin-top: 14px;
+      color: #1c1612;
+      font-size: .95rem;
+      letter-spacing: -.02em;
+    }
+
+    #eventsDashboardCard .hint {
+      color: #5c5348;
+      font-size: .72rem;
+    }
+
+    #eventsDashboardCard .event-card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      align-self: flex-start;
+      margin-top: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #8f2424;
+      color: #fffaf3;
+      font-size: .72rem;
+      font-weight: 800;
+    }
+
     .stat-card-compact {
       display: none;
       align-items: center;
@@ -2438,9 +2500,10 @@
         <div class="hint" data-i18n="memberListHint">검색 및 상세</div>
       </article>
       <article class="stat-card action" id="eventsDashboardCard" data-dashboard-key="events" role="button" tabindex="0" hidden>
-        <div class="value">문</div>
+        <span class="event-card-kicker" aria-hidden="true">EVENT</span>
         <div class="label">행사 안내·신청</div>
         <div class="hint">미리보기</div>
+        <span class="event-card-cta" aria-hidden="true">열어보기 <span>›</span></span>
       </article>
     </section>
 
