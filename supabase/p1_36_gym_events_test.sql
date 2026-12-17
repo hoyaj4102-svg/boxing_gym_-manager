@@ -68,6 +68,172 @@ revoke all on function pg_temp.p1_33_expect(text, boolean, text) from public;
 revoke all on function pg_temp.p1_33_call_error(text, text) from public;
 revoke all on function pg_temp.p1_33_user(uuid, text) from public;
 
+-- DEC-218: server-side switch. Default OFF, then ON. Gym and applicant
+-- values below are synthetic.
+do $$
+declare
+  v_user uuid := gen_random_uuid();
+  v_other uuid := gen_random_uuid();
+  v_gym uuid;
+  v_event uuid;
+  v_slug text;
+  v_reg uuid;
+  v_public jsonb;
+  v_seen integer;
+  v_regs integer;
+  v_changed integer;
+  v_deleted integer;
+  v_reg_deleted integer;
+  v_error text;
+begin
+  perform pg_temp.p1_33_expect(
+    'switch defaults to off and only the owner can change it',
+    public.gym_events_enabled() = false
+      and (select count(*) from private.gym_event_settings) = 1
+      and has_table_privilege('anon', 'private.gym_event_settings', 'SELECT') = false
+      and has_table_privilege('authenticated', 'private.gym_event_settings', 'SELECT') = false
+      and has_table_privilege('authenticated', 'private.gym_event_settings', 'UPDATE') = false
+      and has_table_privilege('service_role', 'private.gym_event_settings', 'UPDATE') = false
+      and has_function_privilege('anon', 'public.gym_events_enabled()', 'EXECUTE') = false,
+    coalesce(public.gym_events_enabled()::text, 'null')
+  );
+
+  perform pg_temp.p1_33_user(v_user, 'switch-owner');
+  perform pg_temp.p1_33_user(v_other, 'switch-other');
+  select gym_id into v_gym from public.profiles where id = v_user;
+
+  insert into public.gym_events (gym_id, title, starts_at, ends_at, fee_amount, bank_account)
+  values (v_gym, '스위치 행사', timestamptz '2027-03-01 10:00:00+09', timestamptz '2027-03-01 12:00:00+09', 1000, 'SWITCH-ACCOUNT')
+  returning id, slug into v_event, v_slug;
+
+  insert into public.gym_event_registrations (
+    event_id, gym_id, applicant_name, applicant_phone, participant_name,
+    phone_key, name_key, idempotency_key, consent_version, consented_at
+  ) values (
+    v_event, v_gym, '가짜신청', '010-0000-0000', '가짜참가',
+    '01000000000', '가짜참가', 'switch-test-0001', 'event-registration-2026-12-13', pg_catalog.now()
+  ) returning id into v_reg;
+
+  execute 'set local role anon';
+  execute 'select public.get_public_event($1)' into v_public using v_slug;
+  execute 'reset role';
+  perform pg_temp.p1_33_expect(
+    'switch off: anon public lookup returns nothing',
+    v_public is null,
+    coalesce(v_public::text, 'null')
+  );
+
+  v_error := pg_temp.p1_33_call_error('anon', 'select public.gym_events_enabled()');
+  perform pg_temp.p1_33_expect(
+    'anon cannot call the switch reader',
+    v_error ilike 'permission denied%',
+    v_error
+  );
+
+  perform set_config('request.jwt.claim.sub', v_user::text, true);
+  perform set_config('request.jwt.claim.role', 'authenticated', true);
+  execute 'set local role authenticated';
+  select count(*) into v_seen from public.gym_events;
+  select count(*) into v_regs from public.gym_event_registrations;
+  update public.gym_events set title = '바뀐 제목' where id = v_event;
+  get diagnostics v_changed = row_count;
+  delete from public.gym_event_registrations where id = v_reg;
+  get diagnostics v_reg_deleted = row_count;
+  delete from public.gym_events where id = v_event;
+  get diagnostics v_deleted = row_count;
+  execute 'reset role';
+  perform pg_temp.p1_33_expect(
+    'switch off: owner cannot read update or delete events or signups',
+    v_seen = 0 and v_regs = 0 and v_changed = 0 and v_reg_deleted = 0 and v_deleted = 0
+      and exists (select 1 from public.gym_events where id = v_event and title = '스위치 행사')
+      and exists (select 1 from public.gym_event_registrations where id = v_reg),
+    v_seen || '/' || v_regs || '/' || v_changed || '/' || v_reg_deleted || '/' || v_deleted
+  );
+
+  v_error := pg_temp.p1_33_call_error(
+    'authenticated',
+    $q$insert into public.gym_events (title, starts_at) values ('꺼진 상태 행사', timestamptz '2027-03-02 10:00:00+09')$q$
+  );
+  perform pg_temp.p1_33_expect(
+    'switch off: owner cannot create an event',
+    v_error ilike '%row-level security%'
+      and not exists (select 1 from public.gym_events where title = '꺼진 상태 행사'),
+    v_error
+  );
+
+  v_error := pg_temp.p1_33_call_error(
+    'authenticated',
+    format('select public.confirm_gym_event_fee_paid(%L::uuid, true)', v_reg)
+  );
+  perform pg_temp.p1_33_expect(
+    'switch off: deposit confirmation refuses',
+    v_error = 'EVENTS_DISABLED'
+      and exists (select 1 from public.gym_event_registrations where id = v_reg and fee_paid_confirmed = false),
+    v_error
+  );
+
+  v_error := pg_temp.p1_33_call_error(
+    'service_role',
+    format(
+      'select public.submit_gym_event_registration(%L, %L, %L, %L, %L, %L, true, false, false, %L, %L)',
+      v_slug, '꺼짐신청', '010-1234-0000', '꺼짐참가', '', '', 'switch-test-0002', 'event-registration-2026-12-13'
+    )
+  );
+  perform pg_temp.p1_33_expect(
+    'switch off: registration refuses',
+    v_error = 'EVENTS_DISABLED'
+      and (select count(*) from public.gym_event_registrations where event_id = v_event) = 1,
+    v_error
+  );
+
+  update private.gym_event_settings set events_enabled = true, updated_at = pg_catalog.now() where id;
+
+  execute 'set local role anon';
+  execute 'select public.get_public_event($1)' into v_public using v_slug;
+  execute 'reset role';
+  perform pg_temp.p1_33_expect(
+    'switch on: anon public lookup returns the notice without the account',
+    v_public->>'title' = '스위치 행사'
+      and (v_public->>'registration_count')::integer = 1
+      and position('SWITCH-ACCOUNT' in v_public::text) = 0,
+    coalesce(v_public::text, 'null')
+  );
+
+  perform set_config('request.jwt.claim.sub', v_user::text, true);
+  execute 'set local role authenticated';
+  select count(*) into v_seen from public.gym_events where id = v_event;
+  select count(*) into v_regs from public.gym_event_registrations where id = v_reg;
+  update public.gym_events set title = '켜진 제목' where id = v_event;
+  get diagnostics v_changed = row_count;
+  execute 'reset role';
+
+  perform set_config('request.jwt.claim.sub', v_other::text, true);
+  execute 'set local role authenticated';
+  select count(*) into v_deleted from public.gym_events where id = v_event;
+  execute 'reset role';
+  perform pg_temp.p1_33_expect(
+    'switch on: owner reads and updates own event, another gym still sees nothing',
+    v_seen = 1 and v_regs = 1 and v_changed = 1 and v_deleted = 0,
+    v_seen || '/' || v_regs || '/' || v_changed || '/' || v_deleted
+  );
+
+  perform set_config('request.jwt.claim.sub', v_user::text, true);
+  v_error := pg_temp.p1_33_call_error(
+    'authenticated',
+    format('select public.confirm_gym_event_fee_paid(%L::uuid, true)', v_reg)
+  );
+  perform pg_temp.p1_33_expect(
+    'switch on: owner can confirm a deposit',
+    v_error = 'call returned'
+      and exists (select 1 from public.gym_event_registrations where id = v_reg and fee_paid_confirmed = true),
+    v_error
+  );
+
+  delete from public.gym_events where id = v_event;
+  perform set_config('request.jwt.claim.sub', '', true);
+end;
+$$;
+
 do $$
 declare
   v_user_a uuid := gen_random_uuid();
@@ -533,7 +699,7 @@ begin
 end;
 $$;
 
-\ir p1_33_gym_events.sql
+\ir p1_36_gym_events.sql
 
 do $$
 declare
@@ -544,8 +710,10 @@ begin
   where title = '유지되는 행사' and bank_account = 'KEEP-ACCOUNT';
 
   perform pg_temp.p1_33_expect(
-    'reapplying the migration keeps the stored event',
+    'reapplying the migration keeps the stored event and the switch value',
     v_count = 1
+      and public.gym_events_enabled() = true
+      and (select count(*) from private.gym_event_settings) = 1
       and exists (
         select 1
         from pg_trigger
@@ -557,7 +725,7 @@ begin
 end;
 $$;
 
-\ir p1_33_gym_events_rollback.sql
+\ir p1_36_gym_events_rollback.sql
 
 do $$
 declare
@@ -572,6 +740,8 @@ begin
       and to_regprocedure('public.get_public_event(text)') is null
       and to_regprocedure('public.submit_gym_event_registration(text, text, text, text, text, text, boolean, boolean, boolean, text, text)') is null
       and to_regprocedure('public.purge_expired_gym_events()') is null
+      and to_regprocedure('public.gym_events_enabled()') is null
+      and to_regclass('private.gym_event_settings') is null
       and exists (select 1 from public.profiles)
       and exists (select 1 from public.gyms)
       and v_gyms >= 2
@@ -582,7 +752,20 @@ begin
 end;
 $$;
 
-\ir p1_33_gym_events.sql
+\ir p1_36_gym_events.sql
+
+do $$
+begin
+  perform pg_temp.p1_33_expect(
+    'a fresh apply starts with the switch off',
+    public.gym_events_enabled() = false
+      and public.get_public_event(repeat('a', 32)) is null,
+    coalesce(public.gym_events_enabled()::text, 'null')
+  );
+end;
+$$;
+
+update private.gym_event_settings set events_enabled = true, updated_at = pg_catalog.now() where id;
 
 do $$
 declare

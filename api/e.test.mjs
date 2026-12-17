@@ -249,7 +249,7 @@ test('a full event says the capacity is closed', async () => {
 test('the consent version is one label aligned with the privacy policy draft', () => {
   const pageSource = readFileSync(new URL('./e.js', import.meta.url), 'utf8');
   const handlerSource = readFileSync(new URL('../supabase/functions/event-register/handler.ts', import.meta.url), 'utf8');
-  const sqlSource = readFileSync(new URL('../supabase/p1_33_gym_events.sql', import.meta.url), 'utf8');
+  const sqlSource = readFileSync(new URL('../supabase/p1_36_gym_events.sql', import.meta.url), 'utf8');
   assert.equal(page.CONSENT_VERSION, 'event-registration-2026-12-13');
   assert.equal(pageSource.match(/event-registration-2026-12-13/g).length, 1);
   assert.equal(handlerSource.match(/event-registration-2026-12-13/g).length, 1);

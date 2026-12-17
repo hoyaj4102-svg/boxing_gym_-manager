@@ -1,5 +1,5 @@
 // Keep this single label aligned with supabase/functions/event-register/handler.ts
-// and the consent_version check in supabase/p1_33_gym_events.sql.
+// and the consent_version check in supabase/p1_36_gym_events.sql.
 // When the privacy policy takes effect, change it to that policy's version.
 // The draft policy uses privacy-[시행일] until the effective date is set.
 const CONSENT_VERSION = 'event-registration-2026-12-13';

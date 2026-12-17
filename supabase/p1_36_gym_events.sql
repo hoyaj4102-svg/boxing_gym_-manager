@@ -1,5 +1,7 @@
 -- =============================================================================
--- p1_33 Gym event notices and public registration (DEC-194).
+-- p1_36 Gym event notices and public registration (DEC-194).
+-- Renamed from p1_33_gym_events.sql. Hosted history already has
+-- p1_33_unlimited_free, so this file uses the next free number.
 --
 -- Isolated tables for the embedded event notice feature. This file does not
 -- alter gyms, profiles, members, attendance, checkout, subscriptions,
@@ -9,6 +11,21 @@
 -- get_public_event(text), which returns public notice fields and an
 -- aggregate registration count. It does not return bank_account, gym_id,
 -- or applicant data.
+--
+-- Server-side switch (DEC-218). private.gym_event_settings holds one row
+-- with events_enabled, default false. anon, authenticated, and
+-- service_role have no grant on that table, so only the table owner
+-- (postgres, through a reviewed migration) can change it.
+-- public.gym_events_enabled() reads it. While it is false:
+--   * get_public_event returns null for every slug.
+--   * the gym owner RLS policies match no row, so authenticated cannot
+--     insert, update, delete, or select gym_events, and cannot select or
+--     delete gym_event_registrations through PostgREST.
+--   * confirm_gym_event_fee_paid and submit_gym_event_registration refuse
+--     with EVENTS_DISABLED.
+-- Re-applying this file keeps the stored switch value. Turning it on is a
+-- separate approval:
+--   update private.gym_event_settings set events_enabled = true, updated_at = now() where id;
 --
 -- Bank account text is returned only by submit_gym_event_registration,
 -- which service_role calls after a registration is stored.
@@ -22,10 +39,8 @@
 -- purge_expired_gym_events hard-deletes events whose purge_after has
 -- passed (registrations cascade) and stale rate buckets.
 --
--- pg_cron is optional. The schedule block is skipped when the extension
--- is absent, so a throwaway Postgres without pg_cron still applies this
--- file. Production scheduling stays a separate approval. The statement
--- to run there is:
+-- This file does not schedule anything. Production scheduling with pg_cron
+-- stays a separate approval. The statement to run there is:
 --
 --   select cron.schedule(
 --     'purge-expired-gym-events',
@@ -41,8 +56,38 @@
 -- supabase/migrations history for a hosted integration to apply. Run it
 -- on a local disposable database until a separate approval.
 --
--- Undo with supabase/p1_33_gym_events_rollback.sql.
+-- Undo with supabase/p1_36_gym_events_rollback.sql.
 -- =============================================================================
+
+create schema if not exists private;
+
+create table if not exists private.gym_event_settings (
+  id boolean primary key default true,
+  events_enabled boolean not null default false,
+  updated_at timestamptz not null default pg_catalog.now(),
+  constraint gym_event_settings_single_row check (id)
+);
+
+insert into private.gym_event_settings (id, events_enabled)
+values (true, false)
+on conflict (id) do nothing;
+
+alter table private.gym_event_settings enable row level security;
+alter table private.gym_event_settings force row level security;
+revoke all on table private.gym_event_settings from public, anon, authenticated, service_role;
+
+create or replace function public.gym_events_enabled()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $fn$
+  select coalesce(
+    (select s.events_enabled from private.gym_event_settings s where s.id),
+    false
+  );
+$fn$;
 
 create table if not exists public.gym_events (
   id uuid primary key default gen_random_uuid(),
@@ -360,6 +405,10 @@ declare
   v_event public.gym_events%rowtype;
   v_count integer;
 begin
+  if not public.gym_events_enabled() then
+    return null;
+  end if;
+
   if p_slug is null or p_slug !~ '^[a-f0-9]{10,64}$' then
     return null;
   end if;
@@ -436,6 +485,10 @@ declare
   v_count integer;
   v_id uuid;
 begin
+  if not public.gym_events_enabled() then
+    raise exception 'EVENTS_DISABLED' using errcode = '42501';
+  end if;
+
   -- Same label as api/e.js CONSENT_VERSION. Align it with the privacy policy version when that policy takes effect.
   if p_consent_version is distinct from 'event-registration-2026-12-13' then
     raise exception 'CONSENT_REQUIRED' using errcode = '22023';
@@ -694,6 +747,10 @@ declare
   v_confirmed boolean;
   v_confirmed_at timestamptz;
 begin
+  if not public.gym_events_enabled() then
+    raise exception 'EVENTS_DISABLED' using errcode = '42501';
+  end if;
+
   if p_registration_id is null or p_confirmed is null then
     raise exception 'INVALID_INPUT' using errcode = '22023';
   end if;
@@ -747,22 +804,22 @@ create policy "Gym owners manage own events"
 on public.gym_events
 for all
 to authenticated
-using (gym_id = (select public.current_gym_id()))
-with check (gym_id = (select public.current_gym_id()));
+using ((select public.gym_events_enabled()) and gym_id = (select public.current_gym_id()))
+with check ((select public.gym_events_enabled()) and gym_id = (select public.current_gym_id()));
 
 drop policy if exists "Gym owners read own event registrations" on public.gym_event_registrations;
 create policy "Gym owners read own event registrations"
 on public.gym_event_registrations
 for select
 to authenticated
-using (gym_id = (select public.current_gym_id()));
+using ((select public.gym_events_enabled()) and gym_id = (select public.current_gym_id()));
 
 drop policy if exists "Gym owners delete own event registrations" on public.gym_event_registrations;
 create policy "Gym owners delete own event registrations"
 on public.gym_event_registrations
 for delete
 to authenticated
-using (gym_id = (select public.current_gym_id()));
+using ((select public.gym_events_enabled()) and gym_id = (select public.current_gym_id()));
 
 -- Hosted Supabase grants execute on a new public function to anon,
 -- authenticated, and service_role, plus the Postgres default public grant.
@@ -775,6 +832,10 @@ revoke all on function public.gym_event_normalize_name(text) from public, anon, 
 revoke all on function public.gym_event_display_name(text) from public, anon, authenticated, service_role;
 revoke all on function public.gym_event_note_has_health(text) from public, anon, authenticated, service_role;
 revoke all on function public.gym_events_before_write() from public, anon, authenticated, service_role;
+
+revoke all on function public.gym_events_enabled() from public, anon, authenticated, service_role;
+-- The gym owner RLS policies call this as authenticated. It returns only the switch value.
+grant execute on function public.gym_events_enabled() to authenticated;
 
 revoke all on function public.get_public_event(text) from public, anon, authenticated, service_role;
 grant execute on function public.get_public_event(text) to anon;
@@ -791,28 +852,3 @@ grant execute on function public.purge_expired_gym_events() to service_role;
 revoke all on function public.confirm_gym_event_fee_paid(uuid, boolean) from public, anon, authenticated, service_role;
 grant execute on function public.confirm_gym_event_fee_paid(uuid, boolean) to authenticated;
 
--- Optional scheduler. Skipped when pg_cron is not installed.
-do $schedule$
-begin
-  if exists (select 1 from pg_catalog.pg_extension where extname = 'pg_cron')
-     and pg_catalog.to_regprocedure('cron.schedule(text,text,text)') is not null then
-    if exists (
-      select 1
-      from cron.job
-      where jobname = 'purge-expired-gym-events'
-    ) then
-      perform cron.unschedule(jobid)
-      from cron.job
-      where jobname = 'purge-expired-gym-events';
-    end if;
-    perform cron.schedule(
-      'purge-expired-gym-events',
-      '17 18 * * *',
-      'select public.purge_expired_gym_events()'
-    );
-  end if;
-exception
-  when undefined_table or undefined_function or undefined_object or insufficient_privilege then
-    null;
-end
-$schedule$;
