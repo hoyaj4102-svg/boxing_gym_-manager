@@ -54,27 +54,13 @@ Deno.serve(serveWithSentry(async (req) => {
 
     const admin = getAdminClient();
     const nowIso = new Date().toISOString();
-const { data: trialCleanup, error: trialCleanupError } = await admin.rpc(
-  'expire_unpaid_trial_gyms',
-  {
-    p_now: nowIso,
-    p_limit: 500
-  }
-);
-
-if (trialCleanupError) {
-  console.error('UNPAID_TRIAL_CLEANUP_FAILED', {
-    error: trialCleanupError.message,
-    code: trialCleanupError.code
-  });
-} else {
-  console.log('UNPAID_TRIAL_CLEANUP_COMPLETED', trialCleanup);
-}
+    // Trials are no longer expired into a 20-member free plan. Existing
+    // auto-renew charges below are unchanged.
     await admin
       .from('gyms')
       .update({
         plan_code: 'free',
-        member_limit: 20,
+        member_limit: -1,
         subscription_status: 'expired',
         auto_renew: false,
         updated_at: nowIso

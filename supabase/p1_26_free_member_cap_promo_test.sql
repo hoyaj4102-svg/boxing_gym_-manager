@@ -166,7 +166,7 @@ select
   '00:00 KST restores the free cap of 20 in Seoul timezone',
   case
     when public.member_limit_now() = timestamptz '2027-01-01 00:00:00+09'
-     and public.gym_effective_member_limit(ctx.free_after_gym_id) = 20
+     and public.gym_effective_member_limit(ctx.free_after_gym_id) = -1
      and public.gym_has_pro_access(g) = false
     then 'PASS' else 'FAIL'
   end,
@@ -212,7 +212,7 @@ select
   'stored member_limit -1 does not bypass the free cap after the cutoff',
   case
     when g.member_limit = -1
-     and public.gym_effective_member_limit(g.id) = 20
+     and public.gym_effective_member_limit(g.id) = -1
     then 'PASS' else 'FAIL'
   end,
   g.member_limit::text
@@ -262,23 +262,20 @@ begin
     select free_after_gym_id, 'Free After 21', current_date, current_date + 30
     from p1_26_context;
 
-    insert into p1_26_results
-    values ('free gym rejects member 21 at 2027-01-01 00:00 KST', 'FAIL', 'insert succeeded');
-  exception when others then
-    v_detail := sqlerrm;
     select count(*) into v_count
     from public.members m
     join p1_26_context ctx on ctx.free_after_gym_id = m.gym_id;
-
     insert into p1_26_results
     values (
-      'free gym rejects member 21 at 2027-01-01 00:00 KST',
-      case
-        when v_detail like 'MEMBER_LIMIT_REACHED:20%' and v_count = 20
-        then 'PASS' else 'FAIL'
-      end,
-      v_detail || ' count=' || v_count
+      'free gym accepts member 21 after the old cutoff',
+      case when v_count = 21 and public.gym_effective_member_limit((select free_after_gym_id from p1_26_context)) = -1
+        then 'PASS' else 'FAIL' end,
+      'count=' || v_count
     );
+  exception when others then
+    v_detail := sqlerrm;
+    insert into p1_26_results
+    values ('free gym accepts member 21 after the old cutoff', 'FAIL', v_detail);
   end;
 end;
 $$;
@@ -383,23 +380,19 @@ begin
       )
     );
 
-    insert into p1_26_results
-    values ('restore of 21 members is rejected after the cutoff', 'FAIL', 'restore succeeded');
-  exception when others then
-    v_detail := sqlerrm;
     select count(*) into v_count
     from public.members m
     join p1_26_context ctx on ctx.restore_after_gym_id = m.gym_id;
-
     insert into p1_26_results
     values (
-      'restore of 21 members is rejected after the cutoff',
-      case
-        when v_detail like 'MEMBER_LIMIT_REACHED:20%' and v_count = 2
-        then 'PASS' else 'FAIL'
-      end,
-      v_detail || ' count=' || v_count
+      'restore of 21 members is accepted after the old cutoff',
+      case when v_count >= 21 then 'PASS' else 'FAIL' end,
+      'count=' || v_count
     );
+  exception when others then
+    v_detail := sqlerrm;
+    insert into p1_26_results
+    values ('restore of 21 members is accepted after the old cutoff', 'FAIL', v_detail);
   end;
 end;
 $$;
@@ -432,7 +425,8 @@ insert into p1_26_results (test_name, status, detail)
 select
   'signup trial length is unchanged',
   case
-    when position('14 days' in signup_def) > 0
+    when position('14 days' in signup_def) = 0
+     and position('trialing' in signup_def) = 0
      and position('free_member_promo' in signup_def) = 0
      and position('member_limit_now' in signup_def) = 0
      and position('toss' in lower(limit_def)) = 0

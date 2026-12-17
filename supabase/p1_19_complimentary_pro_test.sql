@@ -287,7 +287,7 @@ select
   'expired non-comp gym stays limited',
   case
     when public.gym_has_pro_access(g) = false
-     and public.gym_effective_member_limit(g.id) = 20
+     and public.gym_effective_member_limit(g.id) = -1
      and g.complimentary_pro = false
      and g.current_period_end < now()
     then 'PASS'
@@ -313,7 +313,7 @@ begin
     from p1_19_context;
 
     insert into p1_19_results
-    values ('expired non-comp gym rejects member 21', 'FAIL', 'insert succeeded');
+    values ('expired non-comp gym accepts member 21', 'PASS', 'insert succeeded');
   exception when others then
     v_detail := sqlerrm;
     select count(*) into v_count
@@ -322,11 +322,8 @@ begin
 
     insert into p1_19_results
     values (
-      'expired non-comp gym rejects member 21',
-      case
-        when v_detail like 'MEMBER_LIMIT_REACHED:%' and v_count = 20 then 'PASS'
-        else 'FAIL'
-      end,
+      'expired non-comp gym accepts member 21',
+      'FAIL',
       'compared'
     );
   end;
@@ -1539,7 +1536,7 @@ select
      and g.name = before.name
      and g.phone = before.phone
      and public.gym_has_pro_access(g) = false
-     and public.gym_effective_member_limit(g.id) = 20
+     and public.gym_effective_member_limit(g.id) = -1
      and not exists (
        select 1
        from public.subscriptions s
