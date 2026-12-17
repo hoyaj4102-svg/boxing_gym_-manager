@@ -59,6 +59,14 @@ function isSharePreviewPath(pathname) {
   return path === '/share' || path.startsWith('/share/');
 }
 
+// DEC-219: the 시합 감량 케어 trial at /cut/ is a separate static page behind
+// its own switch. This worker never caches or answers it, so the switch state
+// and the closed page always come from the network.
+function isFightCutPath(pathname) {
+  const path = String(pathname || '').toLowerCase();
+  return path === '/cut' || path.startsWith('/cut/');
+}
+
 // Public event notices are rendered per request. Do not answer /e/ from the
 // app shell or from a cached document.
 function isEventNoticePath(pathname) {
@@ -94,6 +102,7 @@ function fetchStrategy(request) {
   if (insightsPath === '/_vercel/insights' || insightsPath.startsWith('/_vercel/insights/')) return 'bypass';
   if (isSharePreviewPath(url.pathname)) return 'bypass';
   if (isEventNoticePath(url.pathname)) return 'bypass';
+  if (isFightCutPath(url.pathname)) return 'bypass';
   if (isSensitiveRequest(url, request)) return 'bypass';
   if (isNetworkFirstRequest(request, url)) return 'network-first';
   return 'stale-while-revalidate';

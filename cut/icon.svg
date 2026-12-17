@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset="1" stop-color="#d6202f"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#g)"/>
+<g transform="translate(0 0) scale(1)">
+<text x="250" y="330" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-weight="900" font-size="250" fill="#fff">5</text>
+<text x="360" y="330" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="72" fill="#fff">kg</text>
+<path d="M150 380 H362" stroke="#c6f432" stroke-width="22" stroke-linecap="round"/>
+<path d="M330 352 L362 380 L330 408" stroke="#c6f432" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="256" y="140" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="56" fill="#fff" opacity=".9">1W</text>
+</g></svg>

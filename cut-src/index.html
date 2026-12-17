@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#070b14" />
+    <meta name="description" content="re;member 시합 감량 케어 시험판" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <title>시합 감량 케어 · re;member</title>
+    <style>
+      body { margin: 0; background: #070b14; color: #f4f6fb; font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', system-ui, sans-serif; }
+      .cut-closed { max-width: 420px; margin: 18vh auto 0; padding: 22px; border: 1px solid #2a3852; border-radius: 16px; background: #121a2b; }
+      .cut-closed h1 { font-size: 20px; margin: 0 0 8px; }
+      .cut-closed p { margin: 0; color: #9aa6bd; font-size: 14px; }
+    </style>
+    <!-- The switch (default OFF) and the preview-only ?demo=1 host check. Not bundled. -->
+    <script src="/js/event-demo.js"></script>
+    <script src="/js/cut-config.js"></script>
+  </head>
+  <body>
+    <section id="cutDisabled" class="cut-closed" data-testid="cut-disabled">
+      <h1>기능이 닫혀 있습니다</h1>
+      <p>시합 감량 케어는 아직 열리지 않았습니다.</p>
+    </section>
+    <div id="root" hidden></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
