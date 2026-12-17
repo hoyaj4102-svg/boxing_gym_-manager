@@ -5642,7 +5642,6 @@
     let activeDashboardKey = '';
     let selectedCalendarDate = '';
     let authMode = 'login';
-    let authStateBound = false;
     let recoverySessionReady = false;
     let pendingSignedOutMessage = '';
     let hadAuthenticatedSession = false;
@@ -5787,14 +5786,6 @@
       if (!window.RememberLanguage.isSupportedLanguage(language)) return;
       currentLanguage = language;
       if (options.persist !== false) localStorage.setItem(LANGUAGE_KEY, language);
-      if (isDemoMode() && window.RememberDemo && typeof RememberDemo.reseed === 'function') {
-        const store = RememberDemo.reseed(language);
-        if (store) {
-          members = migrateMembers(store.fetchMembers());
-          const gymLabel = document.getElementById('gymNameLabel');
-          if (gymLabel) gymLabel.textContent = store.gym().name || t('gymFallbackName');
-        }
-      }
       applyTranslations();
       setAuthMode(authMode);
       refreshAll();
@@ -5900,8 +5891,7 @@
       RememberDemo.activate({
         db: window.SweatManagerDB,
         sentry: window.Sentry || null,
-        now: new Date(),
-        language: currentLanguage
+        now: new Date()
       });
       const banner = document.getElementById('demoBanner');
       if (banner) banner.hidden = false;
@@ -5920,10 +5910,6 @@
       const search = document.getElementById('searchInput');
       if (search) search.value = '';
       refreshAll();
-      if (window.SweatManagerDB && typeof SweatManagerDB.initClient === 'function' && !SweatManagerDB.isConfigured()) {
-        SweatManagerDB.initClient();
-      }
-      ensureAuthStateListener();
       setAuthMode(mode);
       showAuthGate('');
       if (mode === 'signup') {
@@ -5952,11 +5938,9 @@
       if (periodEl) periodEl.textContent = '-';
       if (noteEl) {
         noteEl.hidden = false;
-        noteEl.textContent = currentLanguage === 'en' ? t('billingNoteDefault') : t('demoBillingDisabled');
+        noteEl.textContent = t('demoBillingDisabled');
       }
-      if (subtitle) {
-        subtitle.textContent = currentLanguage === 'en' ? t('authFreeNote') : t('demoBillingDisabled');
-      }
+      if (subtitle) subtitle.textContent = t('demoBillingDisabled');
       if (subscribeButton) {
         subscribeButton.hidden = true;
         subscribeButton.disabled = true;
@@ -6472,90 +6456,7 @@
       showAuthGate(message);
     }
 
-    function hasStoredSupabaseSession() {
-      try {
-        for (let i = 0; i < localStorage.length; i += 1) {
-          const key = localStorage.key(i) || '';
-          if (!/^sb-[a-z0-9]+-auth-token$/.test(key)) continue;
-          const raw = localStorage.getItem(key);
-          if (!raw || raw === 'null') continue;
-          const parsed = JSON.parse(raw);
-          const token = parsed && (
-            parsed.access_token ||
-            (parsed.currentSession && parsed.currentSession.access_token)
-          );
-          if (token) return true;
-        }
-      } catch (error) {
-        return true;
-      }
-      return false;
-    }
-
-    // A logged-out ?demo=1 visit must not construct the Supabase client.
-    // The client would refresh a session and call Supabase before demo mode
-    // can block the network. A stored session still goes through the real check.
-    function shouldOpenLoggedOutDemo() {
-      if (!window.RememberDemo || typeof RememberDemo.wantsDemo !== 'function') return false;
-      if (!RememberDemo.wantsDemo(window.location.search)) return false;
-      if (authMode === 'recovery' || isRecoveryRoute() || hasRecoveryUrlToken()) return false;
-      return hasStoredSupabaseSession() !== true;
-    }
-
-    function ensureAuthStateListener() {
-      if (authStateBound || !window.SweatManagerDB || typeof SweatManagerDB.onAuthStateChange !== 'function') return;
-      if (typeof SweatManagerDB.isConfigured === 'function' && !SweatManagerDB.isConfigured()) return;
-      authStateBound = true;
-      const suppressInitialSession = isBootstrapping !== true;
-      SweatManagerDB.onAuthStateChange(async (event, session) => {
-        if (suppressInitialSession && event === 'INITIAL_SESSION') return;
-        if (isDemoMode()) return;
-        if (event === 'PASSWORD_RECOVERY' && session?.user) {
-          recoverySessionReady = true;
-          settleLanguage(session.user, true);
-          setAuthMode('recovery');
-          cleanAuthUrl('/reset-password');
-          showAuthGate(t('authRecoveryReady'), 'success');
-          return;
-        }
-
-        if (isBootstrapping && event === 'INITIAL_SESSION') return;
-        if (authMode === 'recovery') return;
-        if (session?.user) {
-          hadAuthenticatedSession = true;
-          settleLanguage(session.user, true);
-          await handleSignedIn(session.user);
-        } else {
-          const announce = window.RememberLanguage.shouldAnnounceSignedOut({
-            event,
-            bootstrapping: isBootstrapping,
-            hadSession: hadAuthenticatedSession,
-            pendingMessage: pendingSignedOutMessage
-          });
-          if (!announce) {
-            if (isBootstrapping || authMode === 'recovery') return;
-            pendingSignedOutMessage = '';
-            await handleSignedOut('');
-            return;
-          }
-          const message = pendingSignedOutMessage || t('authSignedOut');
-          pendingSignedOutMessage = '';
-          hadAuthenticatedSession = false;
-          await handleSignedOut(message);
-        }
-      });
-    }
-
     async function initAuth() {
-      if (shouldOpenLoggedOutDemo()) {
-        const decision = RememberDemo.startupGate().finish({ wantsDemo: true });
-        syncDemoEntry();
-        if (decision.enterFromQuery) await enterDemoMode();
-        else showAuthGate();
-        isBootstrapping = false;
-        return;
-      }
-
       SweatManagerDB.initClient();
 
       if (!SweatManagerDB.isConfigured()) {
@@ -6620,7 +6521,42 @@
         showAuthGate(friendlyAuthError(error), 'error');
       }
 
-      ensureAuthStateListener();
+      SweatManagerDB.onAuthStateChange(async (event, session) => {
+        if (isDemoMode()) return;
+        if (event === 'PASSWORD_RECOVERY' && session?.user) {
+          recoverySessionReady = true;
+          settleLanguage(session.user, true);
+          setAuthMode('recovery');
+          cleanAuthUrl('/reset-password');
+          showAuthGate(t('authRecoveryReady'), 'success');
+          return;
+        }
+
+        if (isBootstrapping && event === 'INITIAL_SESSION') return;
+        if (authMode === 'recovery') return;
+        if (session?.user) {
+          hadAuthenticatedSession = true;
+          settleLanguage(session.user, true);
+          await handleSignedIn(session.user);
+        } else {
+          const announce = window.RememberLanguage.shouldAnnounceSignedOut({
+            event,
+            bootstrapping: isBootstrapping,
+            hadSession: hadAuthenticatedSession,
+            pendingMessage: pendingSignedOutMessage
+          });
+          if (!announce) {
+            if (isBootstrapping || authMode === 'recovery') return;
+            pendingSignedOutMessage = '';
+            await handleSignedOut('');
+            return;
+          }
+          const message = pendingSignedOutMessage || t('authSignedOut');
+          pendingSignedOutMessage = '';
+          hadAuthenticatedSession = false;
+          await handleSignedOut(message);
+        }
+      });
 
       isBootstrapping = false;
     }
