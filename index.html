@@ -505,7 +505,15 @@
     .auth-card .lead {
       color: var(--text-muted);
       font-size: .9rem;
-      margin-bottom: 18px;
+      margin-bottom: 8px;
+    }
+
+    .auth-free-note {
+      margin: 0 0 16px;
+      color: var(--text);
+      font-size: .82rem;
+      font-weight: 700;
+      line-height: 1.45;
     }
 
     .auth-language {
@@ -2302,6 +2310,7 @@
         <p class="brand-tagline" data-i18n="brandTagline">재등록 관리에 특화된 가장 간단한 회비관리앱</p>
       </div>
       <p class="lead" data-i18n="authLead">체육관 계정으로 로그인하면 회원 데이터가 안전하게 분리 저장됩니다.</p>
+      <p class="auth-free-note" data-i18n="authFreeNote">지금은 회원 수 제한 없이 무료입니다. 바뀌기 전에 미리 알려 드립니다.</p>
 
       <div class="auth-tabs" role="tablist">
         <button type="button" class="auth-tab active" data-auth-tab="login" data-i18n="authTabLogin">로그인</button>
@@ -2652,7 +2661,7 @@
           <div class="panel-header">
             <div>
               <h2 data-i18n="billingTitle">요금제</h2>
-              <p class="panel-subtitle" data-i18n="billingSubtitle">2026년 12월 31일까지 회원 수 제한 없이 무료</p>
+              <p class="panel-subtitle" data-i18n="billingSubtitle">지금은 회원 수 제한 없이 무료입니다.</p>
             </div>
           </div>
           <div class="panel-body">
@@ -2675,7 +2684,7 @@
               </div>
             </div>
             <div class="billing-actions">
-              <button type="button" class="btn btn-primary" id="subscribeButton" data-i18n="subscribeButton">구독</button>
+              <button type="button" class="btn btn-primary" id="subscribeButton" data-i18n="subscribeButton" hidden>구독</button>
               <button type="button" class="btn btn-ghost" id="openCancelPanelButton" data-i18n="openCancelPanelButton">해지</button>
             </div>
             <div class="billing-cancel-panel" id="billingCancelPanel" hidden>
@@ -3010,6 +3019,7 @@
         dataSubtitle: 'Supabase에 저장되며 백업 파일로 저장하거나 복원할 수 있습니다.',
         authTitle: '체육관 로그인',
         authLead: '체육관 계정으로 로그인하면 회원 데이터가 안전하게 분리 저장됩니다.',
+        authFreeNote: '지금은 회원 수 제한 없이 무료입니다. 바뀌기 전에 미리 알려 드립니다.',
         demoTryButton: '로그인 없이 체험하기',
         demoBanner: '체험 중 · 저장 안 됨',
         demoSignupButton: '가입하고 내 체육관 시작하기',
@@ -3090,14 +3100,14 @@
         authPasswordShow: '비밀번호 표시',
         authPasswordHide: '비밀번호 숨기기',
         billingTitle: '요금제',
-        billingSubtitle: 'Free 20명 · Pro 월간 구독 (토스)',
-        billingSubtitlePromo: '2026년 12월 31일까지 회원 수 제한 없이 무료',
+        billingSubtitle: '지금은 회원 수 제한 없이 무료입니다.',
+        billingSubtitlePromo: '지금은 회원 수 제한 없이 무료입니다.',
         billingPlanLabel: '현재 플랜',
         billingStatusLabel: '상태',
         billingUsageLabel: '회원 수',
         billingTrialLabel: '체험 종료',
         billingPeriodLabel: '이용 종료일',
-        billingNoteDefault: '월 10,000원 자동결제입니다. 해지해도 현재 결제 기간 종료일까지 사용할 수 있습니다.',
+        billingNoteDefault: '지금은 회원 수 제한 없이 무료입니다. 바뀌기 전에 미리 알려 드립니다. 카드는 필요하지 않습니다.',
         billingComplimentaryPro: '무료 이용 · 기한 없음',
         paymentHistoryTitle: '결제내역',
         paymentHistorySubtitle: '최근 결제 처리 내역입니다.',
@@ -3132,7 +3142,7 @@
         planStatusCanceledActive: '해지 예정',
         planStatusCanceled: '해지됨',
         billingPolicySubscribeTitle: '구독 정책',
-        billingPolicySubscribe1: '월간 자동결제 방식입니다.',
+        billingPolicySubscribe1: '지금은 회원 수 제한 없이 무료입니다. 바뀌기 전에 미리 알려 드립니다.',
         billingPolicySubscribe2: '언제든지 구독을 해지할 수 있습니다.',
         billingPolicySubscribe3: '해지 후에도 현재 결제 기간 종료일까지 계속 이용할 수 있습니다.',
         billingPolicySubscribe4: '다음 결제일부터 자동결제가 중단됩니다.',
@@ -3160,7 +3170,7 @@
         planStatusPastDue: '결제 필요',
         planStatusFree: 'Free 플랜',
         billingCheckoutNotConfigured: '결제 엔드포인트가 아직 없습니다. BILLING.md의 Edge Function 연동 후 js/billing-config.js에 checkoutEndpoint를 넣으세요. (월 {amount})',
-        memberLimitReached: 'Free 플랜 회원 한도({limit}명)에 도달했습니다. Pro로 업그레이드하세요.',
+        memberLimitReached: '회원 수 제한은 없습니다.',
         billingLoadFailed: '요금제 정보를 불러오지 못했습니다. supabase/billing.sql 실행 여부를 확인하세요.',
         billingNoTrial: '해당 없음',
         registerHint: "빠른 등록",
@@ -3297,7 +3307,7 @@
         importInvalid: '올바른 JSON 파일이 아닙니다.'
       },
       en: {
-        documentTitle: 're;member — Simplest membership app for renewals',
+        documentTitle: 're;member — Free gym member and attendance tracker',
         languageLabel: 'Language',
         brandName: 're;member',
         brandTagline: 'The simplest membership app focused on renewals',
@@ -3361,8 +3371,9 @@
         dataSubtitle: 'Saved in Supabase. Back up or restore with a backup file.',
         authTitle: 'Gym login',
         authLead: 'Sign in with your gym account. Member data is isolated per gym.',
+        authFreeNote: 'Currently free, with no member limit. No credit card is required. We will give advance notice before any change.',
         demoTryButton: 'Try without logging in',
-        demoBanner: 'Demo · nothing is saved',
+        demoBanner: 'Demo · nothing is saved · Free, no credit card',
         demoSignupButton: 'Sign up and start your gym',
         demoBillingDisabled: 'Payments are off in the demo',
         demoPlanLabel: 'Demo',
@@ -3441,14 +3452,14 @@
         authPasswordShow: 'Show password',
         authPasswordHide: 'Hide password',
         billingTitle: 'Billing',
-        billingSubtitle: 'Free 20 · Pro monthly (Toss)',
-        billingSubtitlePromo: 'Free with no member limit through December 31, 2026',
+        billingSubtitle: 'Currently free, with no member limit.',
+        billingSubtitlePromo: 'Currently free, with no member limit.',
         billingPlanLabel: 'Current plan',
         billingStatusLabel: 'Status',
         billingUsageLabel: 'Members',
         billingTrialLabel: 'Trial ends',
         billingPeriodLabel: 'Access ends',
-        billingNoteDefault: '₩10,000 / month auto-pay. After cancel, access continues until period end.',
+        billingNoteDefault: 'Currently free, with no member limit. No credit card is required. We will give advance notice before any change.',
         billingComplimentaryPro: 'Free access · no end date',
         paymentHistoryTitle: 'Payment history',
         paymentHistorySubtitle: 'Recent payment processing history.',
@@ -3469,8 +3480,8 @@
         closeCancelPanelButton: 'Close',
         upgradeMonthlyButton: 'Start Pro monthly',
         upgradeYearlyButton: 'Start Pro yearly',
-        upgradeTossMonthlyButton: 'Toss Monthly',
-        upgradeTossYearlyButton: 'Toss Yearly',
+        upgradeTossMonthlyButton: 'Pro monthly (Korea only)',
+        upgradeTossYearlyButton: 'Pro yearly (Korea only)',
         cancelSubscriptionButton: 'Cancel subscription',
         cancelSubscriptionConfirm: 'Cancel subscription? You can keep using Pro until the current period ends.',
         cancelSubscriptionDone: 'Subscription canceled. Access continues until period end.',
@@ -3483,7 +3494,7 @@
         planStatusCanceledActive: 'Cancellation scheduled',
         planStatusCanceled: 'Canceled',
         billingPolicySubscribeTitle: 'Subscription policy',
-        billingPolicySubscribe1: 'Monthly auto-renewal billing.',
+        billingPolicySubscribe1: 'Currently free, with no member limit. We will give advance notice before any change.',
         billingPolicySubscribe2: 'You can cancel anytime.',
         billingPolicySubscribe3: 'After cancel, you can use the service until the current period ends.',
         billingPolicySubscribe4: 'Auto-renewal stops from the next billing date.',
@@ -3494,13 +3505,13 @@
         billingPolicyRefund4: 'Duplicate charges or system errors are fully refunded after review.',
         upgradeStripeMonthlyButton: 'Stripe Monthly',
         upgradeStripeYearlyButton: 'Stripe Yearly',
-        billingTossOpening: 'Opening Toss checkout...',
+        billingTossOpening: 'Currently free. Existing subscriptions can still be managed.',
         billingPaymentSuccess: 'Payment completed. Pro will be activated.',
         billingAlreadyActive: 'This Pro subscription still has time left. No new payment was started.',
         billingEntitlementNotActive: 'Pro was not activated. Check the subscription period.',
         billingPaymentFailed: 'Payment was canceled or failed.',
         billingNeedLoginAfterPay: 'Please sign in again after payment.',
-        billingTossReturnIncomplete: 'Missing Toss paymentKey/amount in the return URL. Try the test payment again.',
+        billingTossReturnIncomplete: 'Payment confirmation details were incomplete. International billing is not available yet.',
         planFreeName: 'Free',
         planProName: 'Pro',
         planUnlimitedMembers: 'Unlimited',
@@ -3510,8 +3521,8 @@
         planStatusActive: 'Subscribed',
         planStatusPastDue: 'Payment required',
         planStatusFree: 'Free plan',
-        billingCheckoutNotConfigured: 'Checkout endpoint is not set yet. After Edge Function setup, add checkoutEndpoint in js/billing-config.js. (Monthly {amount})',
-        memberLimitReached: 'Free plan member limit ({limit}) reached. Please upgrade to Pro.',
+        billingCheckoutNotConfigured: 'Currently free, with no member limit. No credit card is required.',
+        memberLimitReached: 'There is no member limit.',
         billingLoadFailed: 'Could not load billing info. Make sure supabase/billing.sql was run.',
         billingNoTrial: 'N/A',
         registerHint: "Quick add",
@@ -3712,6 +3723,7 @@
         dataSubtitle: 'Guardado en Supabase. Crea o restaura una copia de seguridad.',
         authTitle: 'Inicio de sesión del gimnasio',
         authLead: 'Inicia sesión con la cuenta del gimnasio. Los datos se separan por gimnasio.',
+        authFreeNote: 'Ahora es gratis, sin límite de miembros. Avisaremos antes de cualquier cambio. No se requiere tarjeta.',
         demoTryButton: 'Probar sin iniciar sesión',
         demoBanner: 'Demo · no se guarda nada',
         demoSignupButton: 'Regístrate y abre tu gimnasio',
@@ -3773,13 +3785,13 @@
         authPasswordTooShort: 'La contraseña debe tener al menos 10 caracteres.',
         authPasswordLoginPlaceholder: 'Contraseña',
         billingTitle: 'Suscripción',
-        billingSubtitle: 'Free 20 · Pro mensual (Toss)',
-        billingSubtitlePromo: 'Gratis y sin límite de miembros hasta el 31 de diciembre de 2026',
+        billingSubtitle: 'Ahora es gratis, sin límite de miembros.',
+        billingSubtitlePromo: 'Ahora es gratis, sin límite de miembros.',
         billingPlanLabel: 'Plan actual',
         billingStatusLabel: 'Estado',
         billingUsageLabel: 'Miembros',
         billingTrialLabel: 'Fin de prueba',
-        billingNoteDefault: 'Pago mensual automático con Toss. Tras cancelar, acceso hasta fin de período.',
+        billingNoteDefault: 'Ahora es gratis, sin límite de miembros. Avisaremos antes de cualquier cambio. No se requiere tarjeta.',
         billingComplimentaryPro: 'Acceso gratuito · sin fecha de fin',
         paymentHistoryTitle: 'Historial de pagos',
         paymentHistorySubtitle: 'Historial reciente de procesamiento de pagos.',
@@ -3839,7 +3851,7 @@
         planStatusPastDue: 'Pago pendiente',
         planStatusFree: 'Plan Free',
         billingCheckoutNotConfigured: 'Falta checkoutEndpoint en js/billing-config.js. (Mensual {amount})',
-        memberLimitReached: 'Límite Free ({limit}) alcanzado. Actualiza a Pro.',
+        memberLimitReached: 'No hay límite de miembros.',
         billingLoadFailed: 'No se pudo cargar facturación. Ejecuta supabase/billing.sql.',
         billingNoTrial: 'N/D',
         registerHint: "Quick add",
@@ -4040,6 +4052,7 @@
         dataSubtitle: 'Данные в Supabase. Можно создать или восстановить резервную копию.',
         authTitle: 'Вход в зал',
         authLead: 'Войдите в аккаунт зала. Данные разделены по залам.',
+        authFreeNote: 'Сейчас бесплатно, без лимита участников. Сообщим заранее, если это изменится. Карта не нужна.',
         demoTryButton: 'Попробовать без входа',
         demoBanner: 'Демо · ничего не сохраняется',
         demoSignupButton: 'Зарегистрироваться и открыть зал',
@@ -4101,13 +4114,13 @@
         authPasswordTooShort: 'Пароль должен содержать не менее 10 символов.',
         authPasswordLoginPlaceholder: 'Пароль',
         billingTitle: 'Тариф',
-        billingSubtitle: 'Free 20 · Pro месяц (Toss)',
-        billingSubtitlePromo: 'Бесплатно и без лимита участников до 31 декабря 2026',
+        billingSubtitle: 'Сейчас бесплатно, без лимита участников.',
+        billingSubtitlePromo: 'Сейчас бесплатно, без лимита участников.',
         billingPlanLabel: 'Текущий план',
         billingStatusLabel: 'Статус',
         billingUsageLabel: 'Клиенты',
         billingTrialLabel: 'Конец триала',
-        billingNoteDefault: 'Ежемесячный автоплатеж Toss. После отмены доступ до конца периода.',
+        billingNoteDefault: 'Сейчас бесплатно, без лимита участников. Сообщим заранее, если это изменится. Карта не нужна.',
         billingComplimentaryPro: 'Бесплатный доступ · без срока',
         paymentHistoryTitle: 'История платежей',
         paymentHistorySubtitle: 'Недавняя история обработки платежей.',
@@ -4167,7 +4180,7 @@
         planStatusPastDue: 'Нужна оплата',
         planStatusFree: 'Free',
         billingCheckoutNotConfigured: 'Не задан checkoutEndpoint в js/billing-config.js. (В месяц {amount})',
-        memberLimitReached: 'Лимит Free ({limit}) исчерпан. Перейдите на Pro.',
+        memberLimitReached: 'Лимита участников нет.',
         billingLoadFailed: 'Не удалось загрузить тариф. Выполните supabase/billing.sql.',
         billingNoTrial: 'Н/Д',
         registerHint: "Quick add",
@@ -4368,6 +4381,7 @@
         dataSubtitle: 'Supabase-д хадгална. Нөөц файл үүсгэж эсвэл сэргээнэ.',
         authTitle: 'Гимназийн нэвтрэлт',
         authLead: 'Гимназийн бүртгэлээр нэвтэрнэ. Өгөгдөл гимназиар тусгаарлагдана.',
+        authFreeNote: 'Одоо гишүүний хязгааргүй үнэгүй. Өөрчлөхөөс өмнө мэдэгдэнэ. Карт шаардлагагүй.',
         demoTryButton: 'Нэвтрэхгүй турших',
         demoBanner: 'Туршилт · хадгалахгүй',
         demoSignupButton: 'Бүртгүүлж заалаа эхлүүлэх',
@@ -4429,13 +4443,13 @@
         authPasswordTooShort: 'Нууц үг хамгийн багадаа 10 тэмдэгт байх ёстой.',
         authPasswordLoginPlaceholder: 'Нууц үг',
         billingTitle: 'Төлбөрийн төлөвлөгөө',
-        billingSubtitle: 'Free 20 · Pro сар (Toss)',
-        billingSubtitlePromo: '2026 оны 12-р сарын 31 хүртэл гишүүний хязгааргүй үнэгүй',
+        billingSubtitle: 'Одоо гишүүний хязгааргүй үнэгүй.',
+        billingSubtitlePromo: 'Одоо гишүүний хязгааргүй үнэгүй.',
         billingPlanLabel: 'Одоогийн төлөвлөгөө',
         billingStatusLabel: 'Төлөв',
         billingUsageLabel: 'Гишүүн',
         billingTrialLabel: 'Туршилт дуусах',
-        billingNoteDefault: 'Toss сарын авто төлбөр. Цуцалсны дараа хугацаа дуустал ашиглана.',
+        billingNoteDefault: 'Одоо гишүүний хязгааргүй үнэгүй. Өөрчлөхөөс өмнө мэдэгдэнэ. Карт шаардлагагүй.',
         billingComplimentaryPro: 'Үнэгүй эрх · хугацаагүй',
         paymentHistoryTitle: 'Төлбөрийн түүх',
         paymentHistorySubtitle: 'Сүүлийн төлбөр боловсруулалтын түүх.',
@@ -4495,7 +4509,7 @@
         planStatusPastDue: 'Төлбөр хэрэгтэй',
         planStatusFree: 'Free',
         billingCheckoutNotConfigured: 'js/billing-config.js дээр checkoutEndpoint байхгүй. (Сар {amount})',
-        memberLimitReached: 'Free хязгаар ({limit}) хүрлээ. Pro руу шилжэнэ үү.',
+        memberLimitReached: 'Гишүүний хязгааргүй.',
         billingLoadFailed: 'Төлбөрийн мэдээлэл ачаалагдсангүй. supabase/billing.sql ажиллуулна уу.',
         billingNoTrial: 'Байхгүй',
         registerHint: "Quick add",
@@ -4696,6 +4710,7 @@
         dataSubtitle: '数据保存在 Supabase，可保存或恢复备份文件。',
         authTitle: '健身房登录',
         authLead: '使用健身房账号登录后，会员数据会按健身房隔离保存。',
+        authFreeNote: '目前免费，不限会员人数。如有变更会提前通知。无需信用卡。',
         demoTryButton: '免登录试用',
         demoBanner: '试用中 · 不会保存',
         demoSignupButton: '注册并开始我的健身房',
@@ -4757,13 +4772,13 @@
         authPasswordTooShort: '密码至少需要10个字符。',
         authPasswordLoginPlaceholder: '密码',
         billingTitle: '套餐',
-        billingSubtitle: 'Free 20人 · Pro 月付（Toss）',
-        billingSubtitlePromo: '2026年12月31日前免费，不限会员人数',
+        billingSubtitle: '目前免费，不限会员人数。',
+        billingSubtitlePromo: '目前免费，不限会员人数。',
         billingPlanLabel: '当前套餐',
         billingStatusLabel: '状态',
         billingUsageLabel: '会员数',
         billingTrialLabel: '试用结束',
-        billingNoteDefault: 'Toss 月付自动续费。取消后仍可使用至当前周期结束。',
+        billingNoteDefault: '目前免费，不限会员人数。如有变更会提前通知。无需信用卡。',
         billingComplimentaryPro: '免费使用 · 无期限',
         paymentHistoryTitle: '付款记录',
         paymentHistorySubtitle: '最近的付款处理记录。',
@@ -4823,7 +4838,7 @@
         planStatusPastDue: '需要付款',
         planStatusFree: 'Free 套餐',
         billingCheckoutNotConfigured: '尚未配置 checkoutEndpoint（js/billing-config.js）。（月费 {amount}）',
-        memberLimitReached: '已达 Free 上限（{limit}人），请升级 Pro。',
+        memberLimitReached: '没有会员人数上限。',
         billingLoadFailed: '无法加载套餐信息，请确认已执行 supabase/billing.sql。',
         billingNoTrial: '无',
         registerHint: "Quick add",
@@ -5024,6 +5039,7 @@
         dataSubtitle: 'Supabase में सेव; बैकअप फाइल सेव या रिस्टोर करें।',
         authTitle: 'जिम लॉगिन',
         authLead: 'जिम अकाउंट से लॉगिन करें। सदस्य डेटा जिम के अनुसार अलग रहता है।',
+        authFreeNote: 'अभी मुफ्त है, सदस्य सीमा नहीं। बदलाव से पहले बताएंगे। कार्ड की ज़रूरत नहीं।',
         demoTryButton: 'बिना लॉगिन आज़माएँ',
         demoBanner: 'डेमो · कुछ सहेजा नहीं जाता',
         demoSignupButton: 'साइन अप करें और अपना जिम शुरू करें',
@@ -5085,13 +5101,13 @@
         authPasswordTooShort: 'पासवर्ड कम से कम 10 अक्षर का होना चाहिए।',
         authPasswordLoginPlaceholder: 'पासवर्ड',
         billingTitle: 'प्लान',
-        billingSubtitle: 'Free 20 · Pro मासिक (Toss)',
-        billingSubtitlePromo: '31 दिसंबर 2026 तक मुफ्त, सदस्य सीमा नहीं',
+        billingSubtitle: 'अभी मुफ्त है, सदस्य सीमा नहीं।',
+        billingSubtitlePromo: 'अभी मुफ्त है, सदस्य सीमा नहीं।',
         billingPlanLabel: 'वर्तमान प्लान',
         billingStatusLabel: 'स्थिति',
         billingUsageLabel: 'सदस्य',
         billingTrialLabel: 'ट्रायल समाप्ति',
-        billingNoteDefault: 'Toss मासिक ऑटो-पे। रद्द के बाद अवधि अंत तक उपयोग जारी।',
+        billingNoteDefault: 'अभी मुफ्त है, सदस्य सीमा नहीं। बदलाव से पहले बताएंगे। कार्ड की ज़रूरत नहीं।',
         billingComplimentaryPro: 'मुफ़्त उपयोग · कोई समाप्ति तिथि नहीं',
         paymentHistoryTitle: 'पेमेंट हिस्ट्री',
         paymentHistorySubtitle: 'हाल की पेमेंट प्रोसेसिंग हिस्ट्री।',
@@ -5151,7 +5167,7 @@
         planStatusPastDue: 'पेमेंट जरूरी',
         planStatusFree: 'Free प्लान',
         billingCheckoutNotConfigured: 'checkoutEndpoint सेट नहीं है (js/billing-config.js)। (मासिक {amount})',
-        memberLimitReached: 'Free लिमिट ({limit}) पूरी हो गई। Pro में अपग्रेड करें।',
+        memberLimitReached: 'सदस्य सीमा नहीं है।',
         billingLoadFailed: 'बिलिंग लोड नहीं हुई। supabase/billing.sql चलाएँ।',
         billingNoTrial: 'N/A',
         registerHint: "Quick add",
@@ -5352,6 +5368,7 @@
         dataSubtitle: 'Enregistré sur Supabase. Sauvegardez ou restaurez avec un fichier de sauvegarde.',
         authTitle: 'Connexion salle',
         authLead: 'Connectez-vous avec le compte de la salle. Les données sont isolées par salle.',
+        authFreeNote: 'Actuellement gratuit, sans limite de membres. Nous préviendrons avant tout changement. Aucune carte requise.',
         demoTryButton: 'Essayer sans connexion',
         demoBanner: 'Démo · rien n\'est enregistré',
         demoSignupButton: 'Créer un compte et ouvrir votre salle',
@@ -5413,13 +5430,13 @@
         authPasswordTooShort: 'Le mot de passe doit contenir au moins 10 caractères.',
         authPasswordLoginPlaceholder: 'Mot de passe',
         billingTitle: 'Formule',
-        billingSubtitle: 'Free 20 · Pro mensuel (Toss)',
-        billingSubtitlePromo: 'Gratuit sans limite de membres jusqu’au 31 décembre 2026',
+        billingSubtitle: 'Actuellement gratuit, sans limite de membres.',
+        billingSubtitlePromo: 'Actuellement gratuit, sans limite de membres.',
         billingPlanLabel: 'Formule actuelle',
         billingStatusLabel: 'Statut',
         billingUsageLabel: 'Membres',
         billingTrialLabel: 'Fin d’essai',
-        billingNoteDefault: 'Paiement mensuel automatique Toss. Après résiliation, accès jusqu’à la fin de période.',
+        billingNoteDefault: 'Actuellement gratuit, sans limite de membres. Nous préviendrons avant tout changement. Aucune carte requise.',
         billingComplimentaryPro: 'Accès gratuit · sans date de fin',
         paymentHistoryTitle: 'Historique des paiements',
         paymentHistorySubtitle: 'Historique récent du traitement des paiements.',
@@ -5479,7 +5496,7 @@
         planStatusPastDue: 'Paiement requis',
         planStatusFree: 'Formule Free',
         billingCheckoutNotConfigured: 'checkoutEndpoint manquant dans js/billing-config.js. (Mensuel {amount})',
-        memberLimitReached: 'Limite Free ({limit}) atteinte. Passez à Pro.',
+        memberLimitReached: 'Il n’y a pas de limite de membres.',
         billingLoadFailed: 'Impossible de charger la facturation. Exécutez supabase/billing.sql.',
         billingNoTrial: 'N/A',
         registerHint: "Quick add",
@@ -5925,10 +5942,8 @@
       }
       if (subtitle) subtitle.textContent = t('demoBillingDisabled');
       if (subscribeButton) {
-        subscribeButton.hidden = false;
+        subscribeButton.hidden = true;
         subscribeButton.disabled = true;
-        subscribeButton.classList.add('is-demo-locked');
-        subscribeButton.textContent = t('demoBillingDisabled');
       }
       if (openCancelButton) openCancelButton.hidden = true;
       if (cancelPanel) cancelPanel.hidden = true;
@@ -6710,7 +6725,7 @@
         if (noteEl) noteEl.hidden = false;
         if (subscribeButton) {
           subscribeButton.disabled = true;
-          subscribeButton.hidden = false;
+          subscribeButton.hidden = true;
         }
         if (openCancelButton) openCancelButton.hidden = true;
         if (cancelPanel) cancelPanel.hidden = true;
@@ -6719,7 +6734,6 @@
 
       try {
         billingSummary = await SweatManagerBilling.fetchBillingSummary(SweatManagerDB);
-        const billingActions = SweatManagerBilling.actionState(billingSummary);
         planEl.textContent = billingSummary.hasPro ? t('planProName') : t('planFreeName');
         statusEl.textContent = SweatManagerBilling.statusLabel(billingSummary, t);
         usageEl.textContent = SweatManagerBilling.limitLabel(billingSummary, t);
@@ -6749,14 +6763,11 @@
           billingSummary.currentPeriodEnd;
 
         if (subscribeButton) {
-          subscribeButton.textContent = billingActions.canResume
-            ? t('resumeSubscriptionButton')
-            : t('subscribeButton');
-          subscribeButton.disabled = Boolean(billingActions.isSubscribedAuto);
-          subscribeButton.hidden = false;
+          subscribeButton.disabled = true;
+          subscribeButton.hidden = true;
         }
         if (openCancelButton) {
-          openCancelButton.hidden = !billingActions.canCancel;
+          openCancelButton.hidden = !SweatManagerBilling.showsOwnerCancel(billingSummary);
         }
 
         if (cancelPanelStatus) {
@@ -6766,17 +6777,12 @@
           cancelPanelPeriod.textContent = periodDate ? formatDateTime(periodDate) : t('billingNoTrial');
         }
         if (confirmCancelButton) {
-          confirmCancelButton.disabled = !billingActions.canCancel;
+          confirmCancelButton.disabled = !SweatManagerBilling.showsOwnerCancel(billingSummary);
         }
 
         if (isCancelPending) {
           noteEl.textContent = t('cancelPendingNote', {
             date: formatDateTime(billingSummary.currentPeriodEnd)
-          });
-        } else if (!SweatManagerBilling.getBillingConfig().startBillingAuthEndpoint &&
-            !SweatManagerBilling.getBillingConfig().checkoutEndpoint) {
-          noteEl.textContent = t('billingCheckoutNotConfigured', {
-            amount: SweatManagerBilling.formatKrw(SweatManagerBilling.PLANS.pro.priceKrwMonthly)
           });
         } else {
           noteEl.textContent = t('billingNoteDefault');
@@ -6954,44 +6960,9 @@
         showToast(t('demoBillingDisabled'), 'warning');
         return;
       }
-      if (!requireAuth()) return;
       if (billingSummary?.complimentaryPro) return;
-      if (isSubscribing) return;
-      const subscribeButton = document.getElementById('subscribeButton');
-      isSubscribing = true;
-      if (subscribeButton) {
-        subscribeButton.disabled = true;
-        subscribeButton.textContent = t('billingTossOpening');
-      }
-      try {
-        if (billingSummary?.canResume) {
-          if (!confirm(t('resumeSubscriptionConfirm'))) return;
-          await SweatManagerBilling.resumeSubscription(SweatManagerDB);
-          showToast(t('resumeSubscriptionDone'));
-          await refreshBillingSummary();
-          return;
-        }
-
-        const result = await SweatManagerBilling.startSubscribe();
-        if (result?.mode === 'manual') {
-          showToast(t('billingCheckoutNotConfigured', {
-            amount: SweatManagerBilling.formatKrw(result.amountKrw || SweatManagerBilling.PLANS.pro.priceKrwMonthly)
-          }), 'warning');
-        } else if (result?.mode === 'toss_billing_auth' || result?.mode === 'toss_widget') {
-          showToast(t('billingTossOpening'));
-        }
-      } catch (error) {
-        showToast(error.message || String(error), 'warning');
-      } finally {
-        isSubscribing = false;
-        if (subscribeButton) {
-          const billingActions = SweatManagerBilling.actionState(billingSummary);
-          subscribeButton.textContent = billingActions.canResume
-            ? t('resumeSubscriptionButton')
-            : t('subscribeButton');
-          subscribeButton.disabled = Boolean(billingActions.isSubscribedAuto);
-        }
-      }
+      // Paid checkout and resume-auto-renew are not offered in the app.
+      return;
     }
 
     async function handleUpgrade(interval, provider) {

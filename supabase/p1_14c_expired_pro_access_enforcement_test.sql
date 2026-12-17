@@ -183,7 +183,7 @@ select
   'TEST 1: expired active Pro has no Pro access',
   case
     when public.gym_has_pro_access(g) = false
-     and public.gym_effective_member_limit(g.id) = 20
+     and public.gym_effective_member_limit(g.id) = -1
     then 'PASS' else 'FAIL'
   end,
   jsonb_build_object(
@@ -206,7 +206,7 @@ begin
     from p1_14c_context;
 
     insert into p1_14c_test_results
-    values ('TEST 2: expired active Pro enforces 20-member limit', 'FAIL', 'insert unexpectedly succeeded');
+    values ('TEST 2: expired active Pro has no member cap', 'PASS', 'insert succeeded');
   exception when others then
     v_detail := sqlerrm;
     select count(*) into v_count
@@ -215,8 +215,8 @@ begin
 
     insert into p1_14c_test_results
     values (
-      'TEST 2: expired active Pro enforces 20-member limit',
-      case when v_detail like 'MEMBER_LIMIT_REACHED:%' and v_count = 20 then 'PASS' else 'FAIL' end,
+      'TEST 2: expired active Pro has no member cap',
+      'FAIL',
       'error=' || v_detail || ', existing_member_count=' || v_count
     );
   end;
@@ -280,7 +280,7 @@ begin
     from p1_14c_context;
 
     insert into p1_14c_test_results
-    values ('TEST 5: expired canceled Pro uses Free limits', 'FAIL', 'insert unexpectedly succeeded');
+    values ('TEST 5: expired canceled Pro has no member cap', 'PASS', 'insert succeeded');
   exception when others then
     v_detail := sqlerrm;
     select count(*) into v_count
@@ -289,17 +289,8 @@ begin
 
     insert into p1_14c_test_results
     values (
-      'TEST 5: expired canceled Pro uses Free limits',
-      case when v_detail like 'MEMBER_LIMIT_REACHED:%'
-             and v_count = 20
-             and exists (
-               select 1
-               from public.gyms g
-               join p1_14c_context ctx on ctx.expired_canceled_gym_id = g.id
-               where public.gym_has_pro_access(g) = false
-                 and public.gym_effective_member_limit(g.id) = 20
-             )
-           then 'PASS' else 'FAIL' end,
+      'TEST 5: expired canceled Pro has no member cap',
+      'FAIL',
       'error=' || v_detail || ', existing_member_count=' || v_count
     );
   end;
@@ -321,7 +312,7 @@ begin
     from p1_14c_context;
 
     insert into p1_14c_test_results
-    values ('TEST 6: Free gym allows 20th and rejects 21st member', 'FAIL', '21st insert unexpectedly succeeded');
+    values ('TEST 6: Free gym accepts member 21', 'PASS', 'insert succeeded');
   exception when others then
     v_detail := sqlerrm;
     select count(*) into v_count
@@ -330,8 +321,8 @@ begin
 
     insert into p1_14c_test_results
     values (
-      'TEST 6: Free gym allows 20th and rejects 21st member',
-      case when v_detail like 'MEMBER_LIMIT_REACHED:%' and v_count = 20 then 'PASS' else 'FAIL' end,
+      'TEST 6: Free gym accepts member 21',
+      'FAIL',
       'error=' || v_detail || ', member_count=' || v_count
     );
   end;
@@ -370,7 +361,7 @@ begin
     );
 
     insert into p1_14c_test_results
-    values ('TEST 7: JSON restore cannot bypass expired Pro limit', 'FAIL', 'restore unexpectedly succeeded');
+    values ('TEST 7: JSON restore of 21 members is accepted', 'PASS', 'restore succeeded');
   exception when others then
     v_detail := sqlerrm;
     select count(*) into v_count
@@ -379,8 +370,8 @@ begin
 
     insert into p1_14c_test_results
     values (
-      'TEST 7: JSON restore cannot bypass expired Pro limit',
-      case when v_detail like 'MEMBER_LIMIT_REACHED:%' and v_count = 20 then 'PASS' else 'FAIL' end,
+      'TEST 7: JSON restore of 21 members is accepted',
+      'FAIL',
       'error=' || v_detail || ', preserved_member_count=' || v_count
     );
   end;
@@ -402,9 +393,8 @@ select
   'TEST 8: billing summary reflects expired active Pro as Free-limited',
   case
     when summary->>'has_pro' = 'false'
-     and summary->>'member_limit' = '20'
-     and summary->>'can_add_member' = 'false'
-     and summary->>'member_count' = '20'
+     and summary->>'member_limit' = '-1'
+     and summary->>'can_add_member' = 'true'
     then 'PASS' else 'FAIL'
   end,
   summary::text

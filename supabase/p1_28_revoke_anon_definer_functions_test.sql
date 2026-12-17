@@ -350,11 +350,11 @@ begin
 
   insert into p1_28_results
   values (
-    'member insert still stops at 20 after the promo cutoff',
+    'member insert stays unlimited after the old promo cutoff',
     case
-      when v_message ilike 'MEMBER_LIMIT_REACHED:20%'
-       and v_count = 20
-       and public.gym_effective_member_limit((select gym_id from p1_28_context)) = 20
+      when v_message = 'insert succeeded'
+       and v_count = 21
+       and public.gym_effective_member_limit((select gym_id from p1_28_context)) = -1
       then 'PASS' else 'FAIL'
     end,
     v_message || ' count ' || v_count::text
@@ -389,14 +389,14 @@ begin
 
   insert into p1_28_results
   values (
-    'logged-in member insert still hits the limit without execute on the trigger',
+    'logged-in member insert is not capped and is not a permission error',
     case
-      when v_message ilike 'MEMBER_LIMIT_REACHED:20%'
+      when v_message = 'insert succeeded'
        and v_message not ilike 'permission denied%'
-       and v_count = 20
+       and v_count = 22
       then 'PASS' else 'FAIL'
     end,
-    v_message
+    v_message || ' count ' || coalesce(v_count::text, 'null')
   );
 end;
 $$;
@@ -435,7 +435,7 @@ begin
     'logged-in member insert still succeeds during the promo',
     case
       when v_message = 'insert succeeded'
-       and v_count = 21
+       and v_count = 23
        and public.gym_effective_member_limit((select gym_id from p1_28_context)) = -1
       then 'PASS' else 'FAIL'
     end,

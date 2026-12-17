@@ -77,7 +77,7 @@ async function markCanceled(admin: ReturnType<typeof getAdminClient>, subscripti
     .from('gyms')
     .update({
       plan_code: 'free',
-      member_limit: 20,
+      member_limit: -1,
       subscription_status: 'canceled',
       billing_subscription_id: subscription.id
     })

@@ -419,7 +419,10 @@ test('demo query is explicit and the page wires the guard ahead of billing calls
 
   assert.ok(before('fetchBillingSummary', 'isDemoMode()', 'async function refreshBillingSummary', 'function paymentHistoryTypeLabel'));
   assert.ok(before('fetchPaymentHistory', 'isDemoMode()', 'async function refreshPaymentHistory', 'function openCancelPanel'));
-  assert.ok(before('startSubscribe', 'isDemoMode()', 'async function handleSubscribe', 'async function handleUpgrade'));
+  assert.ok(before('return;', 'isDemoMode()', 'async function handleSubscribe', 'async function handleUpgrade'));
+  const subscribeBody = page.slice(page.indexOf('async function handleSubscribe'), page.indexOf('async function handleUpgrade'));
+  assert.equal(subscribeBody.includes('resumeSubscription'), false);
+  assert.equal(subscribeBody.includes('startSubscribe'), false);
   assert.ok(before('SweatManagerBilling.cancelSubscription', 'isDemoMode()', 'async function handleCancelSubscription', 'async function handleSubscribe'));
   assert.ok(before('confirmTossFromUrl', 'isDemoMode()', 'async function handleBillingReturn', 'async function migrateLocalData'));
 });

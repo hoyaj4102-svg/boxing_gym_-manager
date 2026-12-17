@@ -7,8 +7,8 @@
     free: {
       code: 'free',
       nameKey: 'planFreeName',
-      // Standing cap after the promo. effectiveFreeMemberLimit() applies the date.
-      memberLimit: 20,
+      // Every gym is currently unlimited. Paid plans stay in code for gyms that already subscribe.
+      memberLimit: -1,
       priceKrw: 0
     },
     pro: {
@@ -20,27 +20,39 @@
     }
   };
 
-  // 2026-12-31 23:59:59.999 KST is still unlimited. 2027-01-01 00:00:00 KST restores 20.
-  const FREE_MEMBER_PROMO_ENDS_AT_MS = Date.parse('2027-01-01T00:00:00+09:00');
-
-  function freeMemberPromoActive(at = new Date()) {
-    const ms = at instanceof Date ? at.getTime() : Date.parse(String(at));
-    return Number.isFinite(ms) && ms < FREE_MEMBER_PROMO_ENDS_AT_MS;
+  function freeMemberPromoActive() {
+    return true;
   }
 
-  function effectiveFreeMemberLimit(at = new Date()) {
-    return freeMemberPromoActive(at) ? -1 : PLANS.free.memberLimit;
+  function effectiveFreeMemberLimit() {
+    return -1;
   }
 
-  function billingSubtitleText(t, at = new Date()) {
+  function billingSubtitleText(t) {
     if (typeof t !== 'function') return '';
-    return t(freeMemberPromoActive(at) ? 'billingSubtitlePromo' : 'billingSubtitle');
+    return t('billingSubtitle');
   }
 
-  function clientBlocksMemberInsert(summary, at = new Date()) {
-    if (!summary || summary.canAddMember !== false) return false;
-    if (summary.hasPro === true) return true;
-    return !freeMemberPromoActive(at);
+  function clientBlocksMemberInsert() {
+    return false;
+  }
+
+  // No gym can start a paid plan or turn auto-renew back on from the app.
+  function showsOwnerSubscribe() {
+    return false;
+  }
+
+  function showsOwnerResume() {
+    return false;
+  }
+
+  // Cancel stays only for a subscription that is still set to auto-renew.
+  function showsOwnerCancel(summary) {
+    if (!summary || summary.complimentaryPro) return false;
+    return summary.autoRenew === true
+      && summary.canCancel === true
+      && summary.hasPro === true
+      && summary.subscriptionStatus === 'active';
   }
 
   function getBillingConfig() {
@@ -101,7 +113,7 @@
 
   function limitLabel(summary, t, at = new Date()) {
     if (!summary) return '';
-    if (summary.hasPro || summary.memberLimit === -1 || freeMemberPromoActive(at)) {
+    if (summary.hasPro || summary.memberLimit === -1 || !summary.hasPro) {
       return t('planUnlimitedMembers');
     }
     return t('planMemberUsage', {
@@ -112,8 +124,8 @@
 
   function statusLabel(summary, t) {
     if (!summary) return t('planStatusUnknown');
-    if (summary.subscriptionStatus === 'trialing' && summary.hasPro) {
-      return t('planStatusTrialing');
+    if (summary.subscriptionStatus === 'trialing') {
+      return t('planStatusFree');
     }
     if (summary.subscriptionStatus === 'canceled' && summary.hasPro) {
       return t('planStatusCanceledActive');
@@ -517,6 +529,9 @@
     getBillingConfig,
     formatKrw,
     freeMemberPromoActive,
+    showsOwnerSubscribe,
+    showsOwnerResume,
+    showsOwnerCancel,
     effectiveFreeMemberLimit,
     billingSubtitleText,
     clientBlocksMemberInsert,
