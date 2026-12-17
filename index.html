@@ -2400,6 +2400,7 @@
           <strong id="gymNameLabel">체육관</strong>
           <span id="accountEmailLabel">-</span>
         </div>
+        <a class="btn btn-ghost btn-sm" id="eventsMenuLink" href="/events/" hidden>행사 안내문</a>
         <button type="button" class="btn btn-ghost btn-sm" id="signOutButton" data-i18n="signOutButton">로그아웃</button>
         <div class="today-pill" id="todayLabel">오늘</div>
       </div>
@@ -2416,11 +2417,6 @@
         <div class="label" data-i18n="statExpiredLabel">만기 지난 회원</div>
         <div class="hint" data-i18n="statExpiredHint">별도 연락 목록</div>
       </article>
-      <article class="stat-card absent" data-dashboard-key="absent" role="button" tabindex="0">
-        <div class="value" id="statAbsent">0</div>
-        <div class="label" data-i18n="statAbsentLabel">장기 미방문</div>
-        <div class="hint" data-i18n="statAbsentHint">14일 이상 미방문</div>
-      </article>
       <article class="stat-card today" data-dashboard-key="today" role="button" tabindex="0">
         <div class="value" id="statToday">0</div>
         <div class="label" data-i18n="statTodayLabel">오늘 출석 인원</div>
@@ -2435,6 +2431,11 @@
         <div class="value">⌕</div>
         <div class="label" data-i18n="memberListTitle">회원 목록</div>
         <div class="hint" data-i18n="memberListHint">검색 및 상세</div>
+      </article>
+      <article class="stat-card action" id="eventsDashboardCard" data-dashboard-key="events" role="button" tabindex="0" hidden>
+        <div class="value" aria-hidden="true">▤</div>
+        <div class="label">행사 안내·신청</div>
+        <div class="hint">미리보기</div>
       </article>
     </section>
 
@@ -2954,6 +2955,8 @@
   <script src="./js/month-picker.js"></script>
   <script src="./js/acquisition.js"></script>
   <script src="./js/demo-data.js"></script>
+  <script src="./js/event-demo.js"></script>
+  <script src="./js/events-config.js"></script>
   <script>
     const STORAGE_KEY = 'boxing_gym_members'; // legacy local-only migration source
     const LANGUAGE_KEY = 'boxing_gym_language';
@@ -7200,12 +7203,10 @@
     function updateDashboard() {
       const urgentTargets = members.filter(isUrgentExpiry);
       const expiredTargets = members.filter(isExpired);
-      const absentTargets = members.filter(m => isLongAbsent(m, 14));
 
       document.getElementById('todayLabel').textContent = `${t('todayPrefix')} ${formatDateOnly(getTodayDateOnly())}`;
       document.getElementById('statUrgent').textContent = urgentTargets.length;
       document.getElementById('statExpired').textContent = expiredTargets.length;
-      document.getElementById('statAbsent').textContent = absentTargets.length;
       document.getElementById('statToday').textContent = getTodayCount();
       const renewalSummary = document.getElementById('renewalSummary');
       if (renewalSummary) {
@@ -7252,6 +7253,13 @@
     }
 
     function selectDashboardList(key) {
+      if (key === 'events') {
+        if (window.RememberEventDemo && window.RememberEventDemo.allows(location.hostname, location.search)) {
+          location.assign('/events/?demo=1');
+        }
+        return;
+      }
+
       if (key === 'register') {
         showDeferredPanel('registerPanel', 'name');
         activeDashboardKey = '';

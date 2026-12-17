@@ -165,6 +165,11 @@ test('icons revalidate in the background and API responses are never cached', ()
   assert.equal(policy.fetchStrategy(new Request(`${origin}/rest/v1/members`)), 'bypass');
   assert.equal(policy.fetchStrategy(new Request(`${origin}/functions/v1/create-checkout`)), 'bypass');
   assert.equal(policy.fetchStrategy(new Request(`${origin}/api/payments`)), 'bypass');
+  assert.equal(policy.fetchStrategy(new Request(`${origin}/api/e?slug=abc`)), 'bypass');
+  assert.equal(policy.fetchStrategy(new Request(`${origin}/e`)), 'bypass');
+  assert.equal(policy.fetchStrategy(new Request(`${origin}/e/abc123`)), 'bypass');
+  assert.equal(policy.fetchStrategy(new Request(`${origin}/events`)), 'network-first');
+  assert.equal(policy.fetchStrategy(new Request(`${origin}/events/`)), 'network-first');
   assert.equal(policy.fetchStrategy(new Request(`${origin}/payments`)), 'bypass');
   assert.equal(policy.fetchStrategy(new Request('https://project.example.supabase.co/rest/v1/members')), 'bypass');
   assert.equal(policy.fetchStrategy(new Request('https://project.example.supabase.co/functions/v1/confirm-toss-payment')), 'bypass');

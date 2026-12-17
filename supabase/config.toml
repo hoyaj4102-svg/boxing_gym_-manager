@@ -21,3 +21,7 @@ verify_jwt = false
 
 [functions.toss-webhook]
 verify_jwt = false
+
+# Public registration. The function checks EVENTS_ENABLED before any database call.
+[functions.event-register]
+verify_jwt = false
