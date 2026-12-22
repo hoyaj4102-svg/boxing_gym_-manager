@@ -4,7 +4,7 @@ updates:
     directory: "/cut-src"
     schedule:
       interval: "weekly"
+    # /cut-src requires rebuilding static /cut output, so automatic dependency PRs are disabled.
+    open-pull-requests-limit: 0
     ignore:
       - dependency-name: "*"
-        update-types:
-          - "version-update:semver-major"
