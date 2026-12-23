@@ -6058,14 +6058,29 @@
       return { ok: true, message: t('authPasswordMatch') };
     }
 
+    function setAuthControlState(input, visible, required) {
+      if (!input) return;
+      input.disabled = !visible;
+      input.required = Boolean(visible && required);
+    }
+
+    function setPasswordMinLength(input, enabled) {
+      if (!input) return;
+      if (enabled) input.minLength = 10;
+      else input.removeAttribute('minlength');
+    }
+
     function syncAuthPasswordValidation() {
       const confirmField = document.getElementById('authPasswordConfirmField');
+      const confirmInput = document.getElementById('authPasswordConfirm');
       const hint = document.getElementById('authPasswordHint');
       const submit = document.getElementById('authSubmitButton');
       const needsConfirm = authMode === 'signup' || authMode === 'recovery';
 
       if (!needsConfirm) {
         confirmField.hidden = true;
+        setAuthControlState(confirmInput, false, false);
+        setPasswordMinLength(confirmInput, false);
         hint.textContent = '';
         hint.className = 'auth-field-hint';
         submit.disabled = false;
@@ -6073,6 +6088,8 @@
       }
 
       confirmField.hidden = false;
+      setAuthControlState(confirmInput, true, true);
+      setPasswordMinLength(confirmInput, true);
       const password = document.getElementById('authPassword').value;
       const confirm = document.getElementById('authPasswordConfirm').value;
 
@@ -6119,27 +6136,31 @@
       });
 
       const emailField = document.getElementById('authEmail');
-      document.getElementById('authEmailField').hidden = mode === 'recovery';
-      emailField.required = mode !== 'recovery';
+      const emailVisible = mode !== 'recovery';
+      document.getElementById('authEmailField').hidden = !emailVisible;
+      setAuthControlState(emailField, emailVisible, true);
       const passwordField = document.getElementById('authPassword');
       const passwordConfirmField = document.getElementById('authPasswordConfirm');
       const passwordFieldWrap = document.getElementById('authPasswordField');
       const passwordLabel = document.getElementById('authPasswordLabel');
       const confirmLabel = document.getElementById('authPasswordConfirmLabel');
       const isPasswordMode = mode === 'login' || mode === 'signup' || mode === 'recovery';
+      const needsNewPassword = mode === 'signup' || mode === 'recovery';
 
-      passwordField.required = isPasswordMode;
-      passwordConfirmField.required = mode === 'signup' || mode === 'recovery';
       passwordFieldWrap.hidden = !isPasswordMode;
+      setAuthControlState(passwordField, isPasswordMode, true);
+      setPasswordMinLength(passwordField, needsNewPassword);
+      setAuthControlState(passwordConfirmField, needsNewPassword, true);
+      setPasswordMinLength(passwordConfirmField, needsNewPassword);
+      document.querySelectorAll('.signup-only input').forEach((input) => {
+        setAuthControlState(input, mode === 'signup', input.required);
+      });
       passwordField.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
       passwordLabel.textContent = mode === 'recovery' ? t('authNewPasswordLabel') : t('authPasswordLabel');
       confirmLabel.textContent = mode === 'recovery' ? t('authNewPasswordConfirmLabel') : t('authPasswordConfirmLabel');
       const passwordPlaceholderKey = mode === 'login' ? 'authPasswordLoginPlaceholder' : 'authPasswordPlaceholder';
       passwordField.dataset.i18nPlaceholder = passwordPlaceholderKey;
       passwordField.placeholder = t(passwordPlaceholderKey);
-      if (mode === 'login') passwordField.removeAttribute('minlength');
-      else passwordField.minLength = 10;
-      passwordConfirmField.minLength = 10;
 
       const submit = document.getElementById('authSubmitButton');
       if (mode === 'signup') submit.textContent = t('authSubmitSignup');
