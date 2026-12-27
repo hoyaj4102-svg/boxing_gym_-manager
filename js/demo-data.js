@@ -7,22 +7,53 @@
 (function (window) {
   const BLOCKED_HOSTS = ['supabase.co', 'tosspayments.com', 'toss.im'];
   const BLOCKED_PATHS = ['/auth/v1/', '/rest/v1/', '/functions/v1/', '/storage/v1/', '/realtime/v1/'];
-  const FEE_MEMO = {
-    'display-paid': '회비 표시: 납부(체험) · 화면 전용',
-    'display-unpaid': '회비 표시: 미납(체험) · 화면 전용'
-  };
-
-  const DEMO_GYM = {
-    id: 'demo-gym',
-    name: '하늘빛 복싱 (체험용)',
-    owner_name: '체험 관장',
-    phone: '010-0000-0000',
-    plan_code: 'demo',
-    member_limit: null,
-    subscription_status: 'demo',
-    trial_ends_at: null,
-    current_period_end: null,
-    billing_provider: null
+  // Korean stays the default so existing demo stores keep the original sample.
+  // English is used for en and for every other non-Korean UI language.
+  const SAMPLE = {
+    ko: {
+      gymName: '하늘빛 복싱 (체험용)',
+      ownerName: '체험 관장',
+      gymPhone: '010-0000-0000',
+      feeMemo: {
+        'display-paid': '회비 표시: 납부(체험) · 화면 전용',
+        'display-unpaid': '회비 표시: 미납(체험) · 화면 전용'
+      },
+      address: (index) => `체험시 가짜구 데모로 ${index}`,
+      members: [
+        ['김하늘', '010-0000-0001'],
+        ['이바다', '010-0000-0002'],
+        ['박구름', '010-0000-0003'],
+        ['최별빛', '010-0000-0004'],
+        ['정노을', '010-0000-0005'],
+        ['한소리', '010-0000-0006'],
+        ['윤다온', '010-0000-0007'],
+        ['서하람', '010-0000-0008'],
+        ['조은결', '010-0000-0009'],
+        ['문가온', '010-0000-0010']
+      ]
+    },
+    en: {
+      gymName: 'Skyline Boxing (Demo)',
+      ownerName: 'Demo Coach',
+      gymPhone: '555-0100',
+      feeMemo: {
+        'display-paid': 'Fee shown as paid (demo) · display only',
+        'display-unpaid': 'Fee shown as unpaid (demo) · display only'
+      },
+      address: (index) => `${100 + index} Demo Street, Sample City`,
+      members: [
+        ['Avery Quinn', '555-0101'],
+        ['Blake Rivera', '555-0102'],
+        ['Casey Morgan', '555-0103'],
+        ['Drew Hale', '555-0104'],
+        ['Emery Walsh', '555-0105'],
+        ['Finley Brooks', '555-0106'],
+        ['Gray Sutton', '555-0107'],
+        ['Harper Lane', '555-0108'],
+        ['Indigo Shaw', '555-0109'],
+        ['Jordan Ellis', '555-0110']
+      ]
+    }
   };
 
   const DEMO_USER = {
@@ -30,25 +61,52 @@
     email: 'owner@example.invalid'
   };
 
-  const DEMO_PROFILE = {
-    id: 'demo-profile',
-    gym_id: 'demo-gym',
-    name: '체험 관장'
-  };
-
   // Offsets are days from the demo "today". Attendance and fees are display only.
   const SEED = [
-    ['demo-m-01', '김하늘', '010-0000-0001', -40, 2, 0, 10, 8, 'display-paid'],
-    ['demo-m-02', '이바다', '010-0000-0002', -28, 0, -1, 10, 3, 'display-paid'],
-    ['demo-m-03', '박구름', '010-0000-0003', -21, 6, -3, 12, 5, 'display-unpaid'],
-    ['demo-m-04', '최별빛', '010-0000-0004', -60, 12, -5, 8, 2, 'display-paid'],
-    ['demo-m-05', '정노을', '010-0000-0005', -15, 40, 0, 10, 9, 'display-paid'],
-    ['demo-m-06', '한소리', '010-0000-0006', -50, -5, -20, 10, 0, 'display-unpaid'],
-    ['demo-m-07', '윤다온', '010-0000-0007', -70, -18, -30, 8, 1, 'display-unpaid'],
-    ['demo-m-08', '서하람', '010-0000-0008', -45, 25, -16, 10, 4, 'display-paid'],
-    ['demo-m-09', '조은결', '010-0000-0009', -80, 50, -40, 10, 6, 'display-unpaid'],
-    ['demo-m-10', '문가온', '010-0000-0010', -18, 10, -2, 10, 7, 'display-paid']
+    ['demo-m-01', -40, 2, 0, 10, 8, 'display-paid'],
+    ['demo-m-02', -28, 0, -1, 10, 3, 'display-paid'],
+    ['demo-m-03', -21, 6, -3, 12, 5, 'display-unpaid'],
+    ['demo-m-04', -60, 12, -5, 8, 2, 'display-paid'],
+    ['demo-m-05', -15, 40, 0, 10, 9, 'display-paid'],
+    ['demo-m-06', -50, -5, -20, 10, 0, 'display-unpaid'],
+    ['demo-m-07', -70, -18, -30, 8, 1, 'display-unpaid'],
+    ['demo-m-08', -45, 25, -16, 10, 4, 'display-paid'],
+    ['demo-m-09', -80, 50, -40, 10, 6, 'display-unpaid'],
+    ['demo-m-10', -18, 10, -2, 10, 7, 'display-paid']
   ];
+
+  function normalizeDemoLanguage(language) {
+    if (language == null || language === '') return 'ko';
+    return String(language).toLowerCase() === 'ko' ? 'ko' : 'en';
+  }
+
+  function samplePack(language) {
+    return SAMPLE[normalizeDemoLanguage(language)];
+  }
+
+  function demoGym(language) {
+    const pack = samplePack(language);
+    return {
+      id: 'demo-gym',
+      name: pack.gymName,
+      owner_name: pack.ownerName,
+      phone: pack.gymPhone,
+      plan_code: 'demo',
+      member_limit: null,
+      subscription_status: 'demo',
+      trial_ends_at: null,
+      current_period_end: null,
+      billing_provider: null
+    };
+  }
+
+  function demoProfile(language) {
+    return {
+      id: 'demo-profile',
+      gym_id: 'demo-gym',
+      name: samplePack(language).ownerName
+    };
+  }
 
   const runtime = {
     active: false,
@@ -261,22 +319,28 @@
     return root.__rememberDemoGuard;
   }
 
-  function seedMembers(today) {
+  function seedIndexFor(id) {
+    return SEED.findIndex((row) => row[0] === id);
+  }
+
+  function seedMembers(today, language) {
+    const pack = samplePack(language);
     return SEED.map((row, index) => {
-      const startDate = addDays(today, row[3]);
-      const expireDate = addDays(today, row[4]);
-      const lastVisit = addDays(today, row[5]);
-      const feeStatus = row[8];
+      const startDate = addDays(today, row[1]);
+      const expireDate = addDays(today, row[2]);
+      const lastVisit = addDays(today, row[3]);
+      const feeStatus = row[6];
+      const person = pack.members[index];
       return {
         id: row[0],
-        name: row[1],
-        phone: row[2],
-        address: `체험시 가짜구 데모로 ${index + 1}`,
+        name: person[0],
+        phone: person[1],
+        address: pack.address(index + 1),
         startDate,
         expireDate,
-        ptTotal: row[6],
-        ptRemaining: row[7],
-        memo: FEE_MEMO[feeStatus],
+        ptTotal: row[4],
+        ptRemaining: row[5],
+        memo: pack.feeMemo[feeStatus],
         feeStatus,
         lastVisit,
         totalVisits: 1,
@@ -296,7 +360,8 @@
   function createStore(options) {
     const settings = options || {};
     const today = settings.today || formatToday(settings.now);
-    let members = seedMembers(today);
+    let language = normalizeDemoLanguage(settings.language);
+    let members = seedMembers(today, language);
     let sequence = SEED.length;
 
     function nextId(prefix) {
@@ -337,12 +402,34 @@
       };
     }
 
+    function relocalize(nextLanguage) {
+      const previous = samplePack(language);
+      language = normalizeDemoLanguage(nextLanguage);
+      const next = samplePack(language);
+      members = members.map((member) => {
+        const seedIndex = seedIndexFor(member.id);
+        if (seedIndex < 0) return member;
+        const updated = { ...member };
+        const previousPerson = previous.members[seedIndex];
+        const nextPerson = next.members[seedIndex];
+        const feeStatus = SEED[seedIndex][6];
+        if (member.name === previousPerson[0]) updated.name = nextPerson[0];
+        if (member.phone === previousPerson[1]) updated.phone = nextPerson[1];
+        if (member.address === previous.address(seedIndex + 1)) updated.address = next.address(seedIndex + 1);
+        if (member.memo === previous.feeMemo[feeStatus]) updated.memo = next.feeMemo[feeStatus];
+        return updated;
+      });
+      return sortCopy();
+    }
+
     return {
       today: () => today,
-      gym: () => clone(DEMO_GYM),
+      language: () => language,
+      gym: () => clone(demoGym(language)),
       user: () => clone(DEMO_USER),
-      profile: () => clone(DEMO_PROFILE),
+      profile: () => clone(demoProfile(language)),
       fetchMembers: () => sortCopy(),
+      relocalize,
       createMember(input) {
         const member = normalizeMember(input);
         if (!member.name || !member.phone) {
@@ -490,7 +577,7 @@
     if (settings.target) installGuard(settings.target);
     runtime.pausedClient = readClient(settings.db);
     stopRefresh(runtime.pausedClient);
-    runtime.store = createStore({ today: settings.today, now: settings.now });
+    runtime.store = createStore({ today: settings.today, now: settings.now, language: settings.language });
     runtime.restoreDb = swapDatabase(settings.db, runtime.store);
     runtime.active = true;
     tagSentry(settings.sentry, true);
@@ -511,6 +598,11 @@
     if (runtime.store && typeof runtime.store.clear === 'function') runtime.store.clear();
     runtime.store = null;
     tagSentry(settings.sentry, false);
+  }
+
+  function relocalize(language) {
+    if (!runtime.store || typeof runtime.store.relocalize !== 'function') return null;
+    return runtime.store.relocalize(language);
   }
 
   function wantsDemo(search) {
@@ -562,6 +654,8 @@
     startupGate,
     activate,
     deactivate,
+    relocalize,
+    normalizeDemoLanguage,
     blockedLabels: () => runtime.blocked.slice(),
     clearBlocked: () => {
       runtime.blocked = [];

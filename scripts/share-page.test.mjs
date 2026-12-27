@@ -55,6 +55,7 @@ function loadWorkerPolicy() {
 }
 
 test('the English share page exposes X card tags', () => {
+  assert.doesNotMatch(shareHtml, /[가-힣]/);
   assert.match(shareHtml, /<html lang="en">/);
   assert.match(shareHtml, /<title>re;member — Simplest membership app for renewals<\/title>/);
   assert.equal(metaContent(shareHtml, 'name', 'description'), DESCRIPTION);

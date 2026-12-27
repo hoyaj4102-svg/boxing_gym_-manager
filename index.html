@@ -2400,7 +2400,7 @@
           <strong id="gymNameLabel">체육관</strong>
           <span id="accountEmailLabel">-</span>
         </div>
-        <a class="btn btn-ghost btn-sm" id="eventsMenuLink" href="/events/" hidden>행사 안내문</a>
+        <a class="btn btn-ghost btn-sm" id="eventsMenuLink" href="/events/" hidden data-i18n="eventsMenuLink">행사 안내문</a>
         <button type="button" class="btn btn-ghost btn-sm" id="signOutButton" data-i18n="signOutButton">로그아웃</button>
         <div class="today-pill" id="todayLabel">오늘</div>
       </div>
@@ -2434,8 +2434,8 @@
       </article>
       <article class="stat-card action" id="eventsDashboardCard" data-dashboard-key="events" role="button" tabindex="0" hidden>
         <div class="value" aria-hidden="true">▤</div>
-        <div class="label">행사 안내·신청</div>
-        <div class="hint">미리보기</div>
+        <div class="label" data-i18n="eventsCardLabel">행사 안내·신청</div>
+        <div class="hint" data-i18n="eventsCardHint">미리보기</div>
       </article>
     </section>
 
@@ -3036,6 +3036,9 @@
         demoBillingDisabled: '체험에서는 결제가 없어요',
         demoPlanLabel: '체험',
         demoDataLocked: '체험 중에는 저장되지 않아요',
+        eventsMenuLink: '행사 안내문',
+        eventsCardLabel: '행사 안내·신청',
+        eventsCardHint: '미리보기',
         authTabLogin: '로그인',
         authTabSignup: '회원가입',
         authTabReset: '비밀번호',
@@ -3388,6 +3391,9 @@
         demoBillingDisabled: 'Payments are off in the demo',
         demoPlanLabel: 'Demo',
         demoDataLocked: 'Nothing is saved during the demo',
+        eventsMenuLink: 'Event notices',
+        eventsCardLabel: 'Event notices · signup',
+        eventsCardHint: 'Preview',
         authTabLogin: 'Login',
         authTabSignup: 'Sign up',
         authTabReset: 'Password',
@@ -3740,6 +3746,9 @@
         demoBillingDisabled: 'En la demo no hay pagos',
         demoPlanLabel: 'Demo',
         demoDataLocked: 'En la demo no se guarda nada',
+        eventsMenuLink: 'Avisos de eventos',
+        eventsCardLabel: 'Avisos de eventos · inscripción',
+        eventsCardHint: 'Vista previa',
         authTabLogin: 'Entrar',
         authTabSignup: 'Registro',
         authTabReset: 'Contraseña',
@@ -4069,6 +4078,9 @@
         demoBillingDisabled: 'В демо нет оплаты',
         demoPlanLabel: 'Демо',
         demoDataLocked: 'В демо ничего не сохраняется',
+        eventsMenuLink: 'Объявления о событиях',
+        eventsCardLabel: 'События · запись',
+        eventsCardHint: 'Предпросмотр',
         authTabLogin: 'Вход',
         authTabSignup: 'Регистрация',
         authTabReset: 'Пароль',
@@ -4398,6 +4410,9 @@
         demoBillingDisabled: 'Туршилтад төлбөр байхгүй',
         demoPlanLabel: 'Туршилт',
         demoDataLocked: 'Туршилтын үед хадгалахгүй',
+        eventsMenuLink: 'Үйл явдлын зар',
+        eventsCardLabel: 'Үйл явдал · бүртгэл',
+        eventsCardHint: 'Урьдчилан харах',
         authTabLogin: 'Нэвтрэх',
         authTabSignup: 'Бүртгүүлэх',
         authTabReset: 'Нууц үг',
@@ -4727,6 +4742,9 @@
         demoBillingDisabled: '试用中没有付款',
         demoPlanLabel: '试用',
         demoDataLocked: '试用中不会保存',
+        eventsMenuLink: '活动通知',
+        eventsCardLabel: '活动通知 · 报名',
+        eventsCardHint: '预览',
         authTabLogin: '登录',
         authTabSignup: '注册',
         authTabReset: '密码',
@@ -5056,6 +5074,9 @@
         demoBillingDisabled: 'डेमो में भुगतान नहीं है',
         demoPlanLabel: 'डेमो',
         demoDataLocked: 'डेमो में कुछ सहेजा नहीं जाता',
+        eventsMenuLink: 'इवेंट सूचनाएँ',
+        eventsCardLabel: 'इवेंट सूचना · पंजीकरण',
+        eventsCardHint: 'पूर्वावलोकन',
         authTabLogin: 'लॉगिन',
         authTabSignup: 'साइन अप',
         authTabReset: 'पासवर्ड',
@@ -5385,6 +5406,9 @@
         demoBillingDisabled: 'Pas de paiement dans la démo',
         demoPlanLabel: 'Démo',
         demoDataLocked: 'Rien n\'est enregistré pendant la démo',
+        eventsMenuLink: 'Annonces d\'événements',
+        eventsCardLabel: 'Annonces · inscription',
+        eventsCardHint: 'Aperçu',
         authTabLogin: 'Connexion',
         authTabSignup: 'Inscription',
         authTabReset: 'Mot de passe',
@@ -5736,6 +5760,7 @@
       if (resolved.persist) localStorage.setItem(LANGUAGE_KEY, resolved.language);
       if (resolved.language === currentLanguage) return;
       currentLanguage = resolved.language;
+      syncDemoSampleLanguage();
       applyTranslations();
       setAuthMode(authMode);
       refreshAll();
@@ -5792,10 +5817,19 @@
       if (isDemoMode()) renderDemoBillingLocked();
     }
 
+    function syncDemoSampleLanguage() {
+      if (!isDemoMode() || !window.RememberDemo || typeof RememberDemo.relocalize !== 'function') return;
+      const nextMembers = RememberDemo.relocalize(currentLanguage);
+      if (Array.isArray(nextMembers)) members = migrateMembers(nextMembers);
+      const shell = document.getElementById('appShell');
+      if (shell && !shell.hidden) showAppShell();
+    }
+
     function setLanguage(language, options = {}) {
       if (!window.RememberLanguage.isSupportedLanguage(language)) return;
       currentLanguage = language;
       if (options.persist !== false) localStorage.setItem(LANGUAGE_KEY, language);
+      syncDemoSampleLanguage();
       applyTranslations();
       setAuthMode(authMode);
       refreshAll();
@@ -5901,7 +5935,8 @@
       RememberDemo.activate({
         db: window.SweatManagerDB,
         sentry: window.Sentry || null,
-        now: new Date()
+        now: new Date(),
+        language: currentLanguage
       });
       const banner = document.getElementById('demoBanner');
       if (banner) banner.hidden = false;

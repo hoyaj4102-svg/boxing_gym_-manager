@@ -416,6 +416,9 @@ test('demo query is explicit and the page wires the guard ahead of billing calls
   assert.match(page, /가입하고 내 체육관 시작하기/);
   assert.match(page, /체험에서는 결제가 없어요/);
   assert.match(page, /<script src="\.\/js\/demo-data\.js"><\/script>/);
+  assert.match(page, /language:\s*currentLanguage/);
+  assert.match(page, /RememberDemo\.relocalize\(currentLanguage\)/);
+  assert.match(page, /function syncDemoSampleLanguage/);
 
   assert.ok(before('fetchBillingSummary', 'isDemoMode()', 'async function refreshBillingSummary', 'function paymentHistoryTypeLabel'));
   assert.ok(before('fetchPaymentHistory', 'isDemoMode()', 'async function refreshPaymentHistory', 'function openCancelPanel'));
@@ -425,6 +428,223 @@ test('demo query is explicit and the page wires the guard ahead of billing calls
   assert.equal(subscribeBody.includes('startSubscribe'), false);
   assert.ok(before('SweatManagerBilling.cancelSubscription', 'isDemoMode()', 'async function handleCancelSubscription', 'async function handleSubscribe'));
   assert.ok(before('confirmTossFromUrl', 'isDemoMode()', 'async function handleBillingReturn', 'async function migrateLocalData'));
+});
+
+const HANGUL = /[가-힣]/;
+const KO_GYM = '하늘빛 복싱 (체험용)';
+const KO_COACH = '체험 관장';
+const KO_FEE_PAID = '회비 표시: 납부(체험) · 화면 전용';
+const KO_FEE_UNPAID = '회비 표시: 미납(체험) · 화면 전용';
+const KO_MEMBERS = ['김하늘', '이바다', '박구름', '최별빛', '정노을', '한소리', '윤다온', '서하람', '조은결', '문가온'];
+const EN_GYM = 'Skyline Boxing (Demo)';
+const EN_COACH = 'Demo Coach';
+const EN_FEE_PAID = 'Fee shown as paid (demo) · display only';
+const EN_FEE_UNPAID = 'Fee shown as unpaid (demo) · display only';
+const EN_MEMBERS = [
+  'Avery Quinn',
+  'Blake Rivera',
+  'Casey Morgan',
+  'Drew Hale',
+  'Emery Walsh',
+  'Finley Brooks',
+  'Gray Sutton',
+  'Harper Lane',
+  'Indigo Shaw',
+  'Jordan Ellis'
+];
+
+function collectStrings(value, out = []) {
+  if (typeof value === 'string') out.push(value);
+  else if (Array.isArray(value)) value.forEach((item) => collectStrings(item, out));
+  else if (value && typeof value === 'object') Object.values(value).forEach((item) => collectStrings(item, out));
+  return out;
+}
+
+function datasetSnapshot(store) {
+  return {
+    gym: store.gym(),
+    profile: store.profile(),
+    members: store.fetchMembers()
+  };
+}
+
+test('Korean demo sample data stays intact', () => {
+  const store = demo.createStore({ today: '2026-06-15', language: 'ko' });
+  const gym = store.gym();
+  const profile = store.profile();
+  const members = store.fetchMembers();
+
+  assert.equal(gym.name, KO_GYM);
+  assert.equal(gym.owner_name, KO_COACH);
+  assert.equal(gym.phone, '010-0000-0000');
+  assert.equal(profile.name, KO_COACH);
+  assert.deepEqual([...members.map((member) => member.name)].sort(), [...KO_MEMBERS].sort());
+  assert.equal(members.length, 10);
+
+  for (const member of members) {
+    assert.match(member.phone, /^010-0000-00\d{2}$/);
+    assert.match(member.address, /^체험시 가짜구 데모로 \d+$/);
+    assert.equal(
+      member.memo,
+      member.feeStatus === 'display-paid' ? KO_FEE_PAID : KO_FEE_UNPAID
+    );
+  }
+});
+
+test('English demo sample data has no Hangul', () => {
+  assert.equal(demo.normalizeDemoLanguage('en'), 'en');
+  assert.equal(demo.normalizeDemoLanguage('ko'), 'ko');
+  assert.equal(demo.normalizeDemoLanguage('es'), 'en');
+  assert.equal(demo.normalizeDemoLanguage(''), 'ko');
+
+  const store = demo.createStore({ today: '2026-06-15', language: 'en' });
+  const snapshot = datasetSnapshot(store);
+  const gym = snapshot.gym;
+  const members = snapshot.members;
+
+  assert.equal(gym.name, EN_GYM);
+  assert.equal(gym.owner_name, EN_COACH);
+  assert.equal(gym.phone, '555-0100');
+  assert.equal(snapshot.profile.name, EN_COACH);
+  assert.equal(members.length, 10);
+  assert.deepEqual([...members.map((member) => member.name)].sort(), [...EN_MEMBERS].sort());
+
+  for (const member of members) {
+    assert.match(member.id, /^demo-m-\d{2}$/);
+    assert.match(member.phone, /^555-01(0[1-9]|10)$/);
+    assert.match(member.address, /^\d+ Demo Street, Sample City$/);
+    assert.equal(
+      member.memo,
+      member.feeStatus === 'display-paid' ? EN_FEE_PAID : EN_FEE_UNPAID
+    );
+  }
+
+  const phones = [...members.map((member) => member.phone)].sort();
+  assert.deepEqual(phones, [
+    '555-0101',
+    '555-0102',
+    '555-0103',
+    '555-0104',
+    '555-0105',
+    '555-0106',
+    '555-0107',
+    '555-0108',
+    '555-0109',
+    '555-0110'
+  ]);
+
+  for (const text of collectStrings(snapshot)) {
+    assert.doesNotMatch(text, HANGUL, text);
+  }
+});
+
+test('demo language switch keeps unedited sample data aligned and preserves edits', () => {
+  const store = demo.createStore({ today: '2026-06-15', language: 'ko' });
+  store.updateMember({
+    id: 'demo-m-01',
+    name: 'Edited Demo Member',
+    phone: '010-0000-0001',
+    memo: KO_FEE_PAID
+  });
+  store.createMember({
+    name: 'Walk-in Guest',
+    phone: '555-0199',
+    address: '200 Demo Street, Sample City',
+    startDate: '2026-06-15',
+    expireDate: '2026-07-15',
+    ptTotal: 2,
+    ptRemaining: 2,
+    memo: 'Added during demo'
+  });
+
+  store.relocalize('en');
+  assert.equal(store.language(), 'en');
+  assert.equal(store.gym().name, EN_GYM);
+  assert.equal(store.profile().name, EN_COACH);
+
+  const afterEnglish = store.fetchMembers();
+  const edited = afterEnglish.find((member) => member.id === 'demo-m-01');
+  const untouched = afterEnglish.find((member) => member.id === 'demo-m-02');
+  const added = afterEnglish.find((member) => member.name === 'Walk-in Guest');
+
+  assert.equal(edited.name, 'Edited Demo Member');
+  assert.equal(edited.phone, '555-0101');
+  assert.equal(edited.memo, EN_FEE_PAID);
+  assert.equal(untouched.name, 'Blake Rivera');
+  assert.equal(untouched.phone, '555-0102');
+  assert.equal(added.phone, '555-0199');
+  assert.equal(added.memo, 'Added during demo');
+
+  for (const text of collectStrings({
+    gym: store.gym(),
+    profile: store.profile(),
+    members: afterEnglish.filter((member) => member.id.startsWith('demo-m-') && member.name !== 'Edited Demo Member')
+  })) {
+    assert.doesNotMatch(text, HANGUL, text);
+  }
+
+  store.relocalize('ko');
+  assert.equal(store.gym().name, KO_GYM);
+  assert.equal(store.profile().name, KO_COACH);
+  const afterKorean = store.fetchMembers();
+  assert.equal(afterKorean.find((member) => member.id === 'demo-m-01').name, 'Edited Demo Member');
+  assert.equal(afterKorean.find((member) => member.id === 'demo-m-01').phone, '010-0000-0001');
+  assert.equal(afterKorean.find((member) => member.id === 'demo-m-02').name, '이바다');
+  assert.equal(afterKorean.find((member) => member.name === 'Walk-in Guest').memo, 'Added during demo');
+});
+
+test('activating demo in English seeds English sample data', () => {
+  if (demo.isActive()) demo.deactivate({});
+  const db = {
+    client: () => null,
+    isConfigured: () => true,
+    isReady: () => false
+  };
+  const store = demo.activate({ db, today: '2026-06-15', language: 'en' });
+  assert.equal(store.gym().name, EN_GYM);
+  assert.equal(store.profile().name, EN_COACH);
+  assert.equal(store.fetchMembers().length, 10);
+  for (const text of collectStrings(datasetSnapshot(store))) {
+    assert.doesNotMatch(text, HANGUL, text);
+  }
+  const switched = demo.relocalize('ko');
+  assert.equal(store.gym().name, KO_GYM);
+  assert.equal(switched.find((member) => member.id === 'demo-m-01').name, '김하늘');
+  demo.deactivate({ db });
+  assert.equal(demo.relocalize('en'), null);
+});
+
+test('the English share to demo path does not keep leftover Korean demo copy', () => {
+  const share = readFileSync('share/index.html', 'utf8');
+  assert.doesNotMatch(share, HANGUL);
+  assert.match(share, /href="\/\?lang=en&amp;utm_source=x"/);
+
+  const dictionariesStart = page.indexOf('    const TRANSLATIONS = ');
+  const dictionariesEnd = page.indexOf('    let currentLanguage');
+  const context = {};
+  vm.runInNewContext(`${page.slice(dictionariesStart, dictionariesEnd)}\nthis.TRANSLATIONS = TRANSLATIONS;`, vm.createContext(context));
+  const english = context.TRANSLATIONS.en;
+  for (const key of [
+    'demoTryButton',
+    'demoBanner',
+    'demoSignupButton',
+    'demoBillingDisabled',
+    'demoPlanLabel',
+    'demoDataLocked',
+    'eventsMenuLink',
+    'eventsCardLabel',
+    'eventsCardHint',
+    'gymFallbackName'
+  ]) {
+    assert.equal(typeof english[key], 'string', key);
+    assert.doesNotMatch(english[key], HANGUL, key);
+  }
+
+  assert.match(page, /id="eventsMenuLink"[^>]*data-i18n="eventsMenuLink"/);
+  assert.match(page, /data-i18n="eventsCardLabel"/);
+  assert.match(page, /data-i18n="eventsCardHint"/);
+  assert.match(page, /async function enterDemoMode\(\)[\s\S]*language:\s*currentLanguage/);
+  assert.match(page, /function setLanguage[\s\S]*syncDemoSampleLanguage\(\)/);
 });
 
 function dateDiff(later, earlier) {
